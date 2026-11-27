@@ -34,7 +34,7 @@ h1{pointer-events:none!important}
 #legend i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
 #legend .note{color:var(--muted);margin-top:6px;line-height:1.35}
 #tip{position:fixed;z-index:6;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;max-width:260px}
-#card{right:max(16px,env(safe-area-inset-right,0px));top:calc(150px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.45}
+#card{z-index:7;background:#10141D!important;right:max(16px,env(safe-area-inset-right,0px));top:calc(150px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.45}
 #card h2{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin:2px 0 4px}
 #card .meta{color:var(--muted);font-size:12px}
 #card h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 4px}
@@ -43,10 +43,13 @@ h1{pointer-events:none!important}
 #card .tag{color:var(--muted);font-size:11.5px}
 #card .next{color:#F5B942;font-weight:600;font-size:11.5px}
 #card .pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:600;margin-right:6px}
-#card .x{float:right;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+#card .bar{position:sticky;top:-14px;margin:-14px -16px 8px;padding:10px 12px 10px 16px;background:#141925;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:1}
+#card .bar span{color:var(--muted);font-size:12px}
+#card .x{background:#2A3140;border:1px solid #3A4357;color:#fff;font:600 14px Inter,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
 #card a{color:#B7AEFF}
 @media (max-width:720px){
- #card{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:58vh;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ #card{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:50vh;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ .hint{display:block!important}
  #legend{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
  h1{font-size:16px}
  .sub{display:none}
@@ -63,9 +66,10 @@ h1{pointer-events:none!important}
 <canvas id="scene" aria-label="3D atlas of the RCA agent's architecture components"></canvas>
 <header class="ui">
   <h1>RCA Agent, an Atlas of Questions</h1>
-  <p class="sub">Every component of the end-to-end architecture as a building. Height = how many options it weighs. Pick a question to recolour the city; tap a building for its card. Drag to rotate, pinch or scroll to zoom.</p>
+  <p class="sub">Every component of the end-to-end architecture as a building. Height = how many options it weighs. Pick a question to recolour the city; tap a building for its card. Drag to move, scroll or pinch to zoom, right-drag or two-finger twist to rotate.</p>
   <div class="qs" id="qs" role="toolbar" aria-label="Questions"></div>
   <div class="tools"><input id="search" type="search" placeholder="Find a component, e.g. Redis, routing, EKS" aria-label="Find a component"><button id="reset" type="button">Reset view</button><span id="count" style="color:var(--muted);font-size:12px"></span></div>
+  <div class="hint" style="display:none;color:var(--muted);font-size:11.5px;margin-top:6px;pointer-events:none">Drag to move · pinch to zoom · twist with two fingers to rotate · tap a building</div>
 </header>
 <div id="legend" class="ui" aria-live="polite"></div>
 <aside id="card" class="ui" hidden></aside>
@@ -1215,7 +1219,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,innerWidth<720?1.5:2)
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#0A0D13'); scene.fog=new THREE.Fog('#0A0D13',90,190);
 const camera=new THREE.PerspectiveCamera(45,1,0.1,500);
 const controls=new THREE.OrbitControls(camera,canvas);
-controls.enableDamping=true; controls.rotateSpeed=0.9; controls.zoomSpeed=1.1; controls.panSpeed=0.9; controls.screenSpacePanning=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=12; controls.maxDistance=150;
+controls.enableDamping=true; controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}; controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE}; controls.rotateSpeed=0.9; controls.zoomSpeed=1.1; controls.panSpeed=0.9; controls.screenSpacePanning=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=12; controls.maxDistance=150;
 scene.add(new THREE.HemisphereLight('#9fb4ff','#0a0d13',0.75));
 const d1=new THREE.DirectionalLight('#ffffff',0.85); d1.position.set(40,70,30); scene.add(d1);
 const d2=new THREE.DirectionalLight('#8b7cf6',0.35); d2.position.set(-50,30,-40); scene.add(d2);
@@ -1306,7 +1310,7 @@ const card=document.getElementById('card');
 function open(b){
   selected=b; paint();
   const st={on:['#3DDC97','On today'],next:['#F5B942','Next'],off:['#5B6475','Off']}[b.status];
-  let h=`<button class="x" type="button" aria-label="Close">×</button><div class="meta">${esc(b.id)} · ${esc(b.table)} · ${esc(b.district)}</div><h2>${esc(b.name)}</h2>
+  let h=`<div class="bar"><span>Tap outside to close</span><button class="x" type="button">✕ Close</button></div><div class="meta">${esc(b.id)} · ${esc(b.table)} · ${esc(b.district)}</div><h2>${esc(b.name)}</h2>
   <span class="pill" style="background:${st[0]};color:#0A0D13">${st[1]}</span><span class="pill" style="background:${ORGC[mainOrg(b)]};color:#0A0D13">${esc(mainOrg(b))}</span>`;
   if(b.src)h+=`<div class="meta" style="margin-top:6px">${esc(b.src)}</div>`;
   if(b.input||b.output)h+=`<h3>Input → output</h3><div>${esc(b.input)} → ${esc(b.output)}</div>`;
@@ -1316,15 +1320,17 @@ function open(b){
   if(b.sd&&b.sd.length)h+=`<h3>System design inside (tables 2, 2B)</h3><ul>${b.sd.map(([t,s])=>`<li>${s==='on'?'✓':'○'} ${esc(t)} ${s==='next'?'<span class="next">next</span>':''}</li>`).join('')}</ul>`;
   if(b.cloud&&b.cloud.length)h+=`<h3>Cloud: AWS · Azure · Google Cloud</h3><ul>${b.cloud.map(c=>`<li><b>${esc(c.name)}</b>${c.status==='next'?' <span class="next">next</span>':''}<br>${esc(c.aws)} · ${esc(c.azure)} · ${esc(c.gcp)}</li>`).join('')}</ul>`;
   if(b.code)h+=`<h3>Our code</h3><div>${esc(b.code)}</div>`;
-  card.innerHTML=h; card.hidden=false; card.scrollTop=0;
-  card.querySelector('.x').onclick=()=>{card.hidden=true;selected=null;paint()};
+  card.innerHTML=h; card.hidden=false; card.scrollTop=0; legend.hidden=true;
+  card.querySelector('.x').onclick=closeCard;
 }
 // picking
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
 const tip=document.getElementById('tip');
 function pick(e){const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(meshes,false)[0];return h&&h.object.userData.b}
 canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const b=pick(e);if(b)open(b)}down=null});
+canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const b=pick(e);if(!card.hidden&&(!b||b===selected)){closeCard()}else if(b)open(b)}down=null});
+function closeCard(){card.hidden=true;legend.hidden=false;selected=null;paint()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)closeCard()});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){tip.style.display='none';return}const b=pick(e);if(b){tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.textContent=b.id+' · '+b.name;canvas.style.cursor='pointer'}else{tip.style.display='none';canvas.style.cursor='grab'}});
 let EXT=null;
 function extent(){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const k in D){const v=D[k];a=Math.min(a,v.x0);b=Math.max(b,v.x0+v.w);c=Math.min(c,v.z0);d=Math.max(d,v.z0+v.d)}return {cx:(a+b)/2,cz:(c+d)/2,w:b-a+4,d:d-c+6}}
@@ -1339,6 +1345,7 @@ const refit=()=>{resize(); if(!touched) home()};
 addEventListener('resize',refit); addEventListener('orientationchange',()=>setTimeout(refit,300));
 if(window.visualViewport) visualViewport.addEventListener('resize',refit);
 resize(); home(); paint(); setTimeout(refit,400); setTimeout(refit,1200);
+controls.addEventListener('change',()=>{if(!EXT)return;const tg=controls.target,lx=EXT.w/2+6,lz=EXT.d/2+6;const cx=Math.max(EXT.cx-lx,Math.min(EXT.cx+lx,tg.x)),cz=Math.max(EXT.cz-lz,Math.min(EXT.cz+lz,tg.z));if(cx!==tg.x||cz!==tg.z){const dx=cx-tg.x,dz=cz-tg.z;tg.x=cx;tg.z=cz;camera.position.x+=dx;camera.position.z+=dz}});
 const clock=new THREE.Clock();
 (function tick(){if(document.hidden){requestAnimationFrame(tick);return}const t=clock.getElapsedTime();dots.forEach(s=>{const u=(s.userData.o+t*0.06)%1;s.position.copy(s.userData.c.getPoint(u))});controls.update();renderer.render(scene,camera);requestAnimationFrame(tick)})();
 </script>
