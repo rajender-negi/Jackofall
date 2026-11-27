@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RCA Agent 3D Architecture</title>
+<title>RCA Agent City</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
@@ -68,10 +68,10 @@ body.open #nav{display:none}
 </head>
 <body>
 
-<canvas id="scene" aria-label="3D view of the RCA agent: each agentic step is a tower whose floors are the system design, tools, data and cloud behind it"></canvas>
+<canvas id="scene" aria-label="3D city of the RCA agent: twelve capability buildings, app system design floors below, agentic design floors above"></canvas>
 <header class="ui">
-  <div class="top"><h1>RCA Agent: app system design inside the agentic design</h1><button id="info" type="button" aria-label="About this view">i</button></div>
-  <p class="sub" id="sub" hidden>Each tower is one agentic step, trigger to human decision. Floors from the ground up: agentic concept · system design · tools and products · data · cloud · operate and govern. Colour: green on today, amber next, grey off.</p>
+  <div class="top"><h1>RCA Agent city: app system design under agentic design</h1><button id="info" type="button" aria-label="About this view">i</button></div>
+  <p class="sub" id="sub" hidden>Each building is one job the system must do. Floors, ground up: Cloud, Components and tools, Code and languages, System design pattern (blues: app system design), the glass Joint where the agent calls the app, then Agentic pattern, Agentic practice and Governance (purples: agentic design). Floor top: green on, amber next (see-through), empty frame = not needed. Off items are in the card with the reason.</p>
   <div class="search" style="margin-top:8px"><div class="box"><input id="q" type="search" placeholder="Search anything: Redis, Kafka, EKS, routing…" aria-label="Search the architecture" autocomplete="off"><button id="clr" type="button" aria-label="Clear search">✕</button></div><button class="btn" id="reset" type="button">Reset view</button><span id="status"></span></div>
   <div id="chips" aria-label="Search results"></div>
   <div class="hint" id="hint"></div>
@@ -1190,10 +1190,2899 @@ body.open #nav{display:none}
 } )();
 </script>
 <script>
-const DATA={"towers": [{"id": "T", "key": "T", "name": "Trigger and interface", "src": "D3 \"Problem trigger\" · 6·1", "input": "A Davis problem or an engineer's ask", "output": "A run with the problem id → 1", "why": "Start where the incident already is", "floors": [{"kind": "Agentic concept", "items": [["CLI: npm run ask", "on", "DC"], ["Problem trigger, wait for root cause analysis: run starts after Davis RCA", "next", "D3"]]}, {"kind": "System design", "items": [["2·1 Client: CLI", "on", ""], ["2B·2 Synchronous vs asynchronous: event-driven start", "next", "", "start runs from Davis problems and notify Slack or tickets"], ["2B·6 Publish-subscribe: problem event fan-out", "next", "", "start runs from Davis problems and notify Slack or tickets"]]}, {"kind": "Tools and products", "items": [["Dynatrace Workflows Problem trigger", "next", "D3", "start runs from Davis problems and notify Slack or tickets"], ["Code: src/run.mjs", "on", ""]]}, {"kind": "Data", "items": [["Davis problem id from Dynatrace", "on", ""]]}, {"kind": "Cloud", "items": [["API gateway: Amazon API Gateway · Azure API Management · API Gateway", "next", "", "only when the app is shared or hosted; today one local process"]]}, {"kind": "Operate and govern", "items": [["6·1 Trigger and interface: CLI today, Problem trigger next", "on", ""]]}]}, {"id": "1·1", "key": "1", "name": "Guardrails: input validation", "src": "O1 \"Guardrails\" · A6 \"Input validation\"", "input": "The request", "output": "Allowed request, or a refusal → 2", "why": "Catch unsafe or manipulative input before the agent acts", "floors": [{"kind": "Agentic concept", "items": [["Rules-based protections", "on", "O1"], ["Safety classifier", "on", "O1"], ["Harmlessness screen with a lightweight model", "on", "A6"], ["Relevance classifier: when users send off-topic asks", "off", "O1"], ["Moderation: for public-facing content", "off", "O1"]]}, {"kind": "System design", "items": [["2·6 Gatekeeper (request validation)", "on", ""], ["2·4 Identity and access management", "on", ""], ["2·5 Rate Limiting and Throttling: per-run limits", "on", ""], ["2B·20 Rate limiting algorithm: token bucket per user", "next", "", "fair use per user once shared"], ["2B·24 Delegated authorization: OAuth 2.0", "next", "", "each user's own scoped access for shared use"]]}, {"kind": "Tools and products", "items": [["Claude Haiku 5.5 as screen", "on", "DC"], ["Prompt-injection defence plus monitoring, as ChatGPT agent", "on", "R2"], ["Code: guards.mjs, policy.mjs", "on", ""]]}, {"kind": "Cloud", "items": [["Web application firewall: AWS WAF · Azure Web Application Firewall (WAF) · Google Cloud Armor", "off", "", "not internet-facing"], ["API gateway: Amazon API Gateway · Azure API Management · API Gateway", "next", "", "only when the app is shared or hosted; today one local process"]]}, {"kind": "Operate and govern", "items": [["6·8 AI regulation: disclose AI-generated output", "on", ""]]}]}, {"id": "1·2", "key": "2", "name": "Routing", "src": "A1 \"Workflow: Routing\"", "input": "Screened request", "output": "Request on a specialized path → 3", "why": "Distinct input types are handled better by separate, specialized follow-ups", "floors": [{"kind": "Agentic concept", "items": [["Classify the input, send it to a specialized path", "on", "A1"], ["Rules or a classic classifier before an LLM", "on", "A1"], ["One path for every input: weaker per-type handling", "off", "A1"], ["LLM-only routing: a classifier can be enough", "off", "A1"]]}, {"kind": "System design", "items": [["2·3 API gateway: Gateway Routing, same idea at the edge", "off", "", "only when the app is shared or hosted; today one local process"], ["2B·2 Synchronous vs asynchronous: commands by type", "off", "", "routing is an in-process decision; no queue needed"], ["2B·5 Message queue: RabbitMQ direct or topic exchange routes by key", "off", "", "routing is an in-process decision; no queue needed"]]}, {"kind": "Tools and products", "items": [["Claude Haiku 5.5 router", "on", "DC"], ["Code: agent/router.mjs", "on", ""]]}, {"kind": "Cloud", "items": [["API gateway: Amazon API Gateway · Azure API Management · API Gateway", "off", "", "only when the app is shared or hosted; today one local process"], ["Queues: Amazon SQS · Azure Service Bus · Cloud Tasks", "off", "", "routing is an in-process decision; no queue needed"]]}]}, {"id": "1·3", "key": "3", "name": "Instructions", "src": "O1 \"Configuring instructions\" · A3", "input": "Route", "output": "System prompt for the step → 4", "why": "Clear routines with a defined action per step reduce ambiguity and errors", "floors": [{"kind": "Agentic concept", "items": [["Routines built from existing documents", "on", "O1"], ["Small steps, a clear action per step", "on", "O1"], ["Edge cases as conditional branches", "on", "O1"], ["System prompt at the right altitude", "on", "A3"], ["Few-shot canonical examples: add once real cases exist", "next", "A3"], ["Hardcoded brittle logic: fails on edge cases", "off", "A3"], ["Vague high-level guidance: gives no concrete signal", "off", "A3"]]}, {"kind": "System design", "items": [["2·15 Config and dependencies: prompts versioned with the code", "on", ""], ["2·16 Build, release, run", "on", ""]]}, {"kind": "Tools and products", "items": [["Code: prompts/*.md", "on", ""]]}, {"kind": "Cloud", "items": [["Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS", "next", "", "rotation and access audit for a shared deployment"], ["CI/CD: AWS CodePipeline · Azure DevOps · Cloud Build", "next", "", "block bad releases automatically"]]}, {"kind": "Operate and govern", "items": [["6·6 Prompt and config versioning", "on", ""]]}]}, {"id": "1·4", "key": "4", "name": "Context engineering", "src": "A3 \"Context engineering\"", "input": "Instructions, history, tool results", "output": "Smallest high-signal context → 5", "why": "Context is a finite attention budget; extra tokens can degrade results (context rot)", "floors": [{"kind": "Agentic concept", "items": [["Smallest set of high-signal tokens", "on", "A3"], ["Just-in-time retrieval through tools", "on", "A3"], ["Clear old tool results", "on", "A3"], ["Compaction: for long-horizon tasks", "next", "A3"], ["Structured note-taking: for long tasks", "off", "A3"], ["Sub-agent architectures: clean window per sub-task", "off", "A3"]]}, {"kind": "System design", "items": [["2·9 Caching: off, reads stay live", "on", ""], ["2B·19 Caching strategy: Redis cache-aside off; stale evidence", "off", "", "evidence must be live; a cache would serve stale proof"], ["Token efficiency: pagination, truncation [A2]", "on", ""]]}, {"kind": "Tools and products", "items": [["Compaction, as in Claude Agent SDK", "next", "R1", "for long runs; ours stop at 6 turns"], ["Code: agent/context.mjs", "on", ""]]}, {"kind": "Data", "items": [["Redis cache for evidence", "off", "", "evidence must be live; a cache would serve stale proof"]]}, {"kind": "Cloud", "items": [["Cache (Redis): Amazon ElastiCache · Azure Managed Redis · Memorystore", "off", "", "evidence must be live; a cache would serve stale proof"]]}]}, {"id": "1·5", "key": "5", "name": "Selecting models", "src": "O1 \"Selecting your models\"", "input": "Context and task type", "output": "A model call sized to the task → 6", "why": "Balance accuracy against cost and latency for each task", "floors": [{"kind": "Agentic concept", "items": [["Prototype with the most capable model", "on", "O1"], ["Evals set a baseline", "on", "O1"], ["Smaller models where they pass", "on", "O1"], ["One model for every task: ignores cost and latency trade-offs", "off", "O1"], ["Smallest model first: no accuracy baseline", "off", "O1"]]}, {"kind": "System design", "items": [["2·11 Backing services: model providers", "on", ""], ["2·19 Cost Optimization", "on", ""], ["2B·20 Rate limiting algorithm: spend per user", "next", "", "fair use per user once shared"]]}, {"kind": "Tools and products", "items": [["Claude Haiku 5.5 and Sonnet 5.5", "on", "R7"], ["Claude Opus 5.5", "off", "R7", "only if evals show the extra cost is needed"], ["Open-weight models (Hugging Face) via Ollama", "off", "H1", "must match Claude on evals first; no tool use locally"], ["Other vendors: blocked by data policy", "off", "N1", "blocked by data policy until governance sign-off"], ["Code: llm.mjs: model per step", "on", ""]]}, {"kind": "Cloud", "items": [["Claude model hosting: Amazon Bedrock · Microsoft Foundry · Google Cloud's Agent Platform", "next", "", "same Claude models under your own cloud agreement"]]}, {"kind": "Operate and govern", "items": [["6·5 Model lifecycle: pinned ids, test before retirement", "on", ""], ["6·7 Cost per run: output cap $0.49", "on", ""]]}]}, {"id": "1·6", "key": "6", "name": "Augmented LLM", "src": "A1 \"Building block: The augmented LLM\"", "input": "Model call", "output": "Model that can retrieve, call tools and keep memory → 7", "why": "The base unit that every workflow and agent is built from", "floors": [{"kind": "Agentic concept", "items": [["LLM with retrieval, tools and memory", "on", "A1"], ["Model picks queries, tools and what to keep", "on", "A1"], ["Optimized single LLM call: often enough for simple tasks", "off", "A1"]]}, {"kind": "System design", "items": [["2·12 Resilience patterns: Retry", "on", ""], ["2B·21 Timeouts, retries, backoff with jitter: timeout and 1 retry", "on", ""], ["2B·21 Timeouts, retries, backoff with jitter: exponential backoff with jitter", "next", "", "for many clients retrying at once"]]}, {"kind": "Tools and products", "items": [["@langchain/anthropic", "on", "DC"], ["Claude Agent SDK", "next", "R1", "same gather, act, verify loop, packaged"], ["Code: llm.mjs + tools.mjs", "on", ""]]}, {"kind": "Cloud", "items": [["Claude model hosting: Amazon Bedrock · Microsoft Foundry · Google Cloud's Agent Platform", "next", "", "same Claude models under your own cloud agreement"]]}, {"kind": "Operate and govern", "items": [["6·7 Cost per run: usage recorded per call", "on", ""]]}]}, {"id": "1·7", "key": "7", "name": "Orchestration", "src": "O1 \"Orchestration\" · A1 \"Workflow\"", "input": "The task", "output": "Control flow for the run → 8", "why": "Start with the simplest pattern; add complexity only when it improves results", "floors": [{"kind": "Agentic concept", "items": [["Single-agent systems", "on", "O1"], ["Simple, composable patterns", "on", "A1"], ["Prompt chaining: fixed sequence of calls", "off", "A1"], ["Parallelization: sectioning, voting: independent or repeated runs", "off", "A1"], ["Orchestrator-workers: subtasks decided at runtime", "off", "A1"], ["Manager pattern: agents as tools", "off", "O1"], ["Decentralized pattern: agents hand off to agents", "off", "O1"]]}, {"kind": "System design", "items": [["2·7 Stateless processes", "on", ""], ["2·8 Concurrency and messaging: synchronous, in-process", "on", ""], ["2B·1 Architecture style: Web-Queue-Worker", "next", "", "absorb bursts once many users start runs"], ["2B·5 Message queue: Amazon SQS or RabbitMQ between web and worker", "next", "", "absorb bursts once many users start runs"]]}, {"kind": "Tools and products", "items": [["LangGraph.js", "on", "DC"], ["Microsoft Agent Framework, OpenAI Agents SDK, Google ADK, CrewAI", "off", "L2", "LangGraph already fits; switching adds no value"], ["Orchestrator-worker with subagents, as Claude Research", "off", "R8", "about 15x the tokens; one incident fits one agent"], ["Code: agent/loop.mjs (LangGraph)", "on", ""]]}, {"kind": "Cloud", "items": [["Serverless containers: AWS App Runner; AWS Fargate · Azure Container Apps · Cloud Run", "next", "", "simplest hosting for a stateless run"], ["Queues: Amazon SQS · Azure Service Bus · Cloud Tasks", "next", "", "absorb bursts once many users start runs"], ["Workflow orchestration: AWS Step Functions · Azure Logic Apps · Workflows", "off", "", "the LangGraph state machine runs in process"]]}]}, {"id": "1·8", "key": "8", "name": "Agents: the run loop", "src": "A1 \"Agents\" · O1 run and exit conditions", "input": "Context and tools", "output": "Tool calls, then a final output → 12", "why": "Open-ended tasks need the next step chosen from ground truth each turn", "floors": [{"kind": "Agentic concept", "items": [["Uses tools on environment feedback, in a loop", "on", "A1"], ["Ground truth from tool results each step", "on", "A1"], ["Exit: final-output tool with a specific output type (structured output)", "on", "O1"], ["Exit on errors or maximum turns", "on", "O1"], ["Fully autonomous agent: needs sandbox and guardrails; cost and compounding errors", "off", "A1"], ["Exit on a reply without tool calls: free-text end, harder to check", "off", "O1"]]}, {"kind": "System design", "items": [["2·5 Rate Limiting and Throttling: run budgets", "on", ""], ["2·12 Resilience patterns: run deadline", "on", ""], ["2B·11 Load leveling and priority: severe incidents first", "next", "", "absorb bursts once many users start runs"], ["2B·9 Dead-letter queue: failed runs", "next", "", "absorb bursts once many users start runs"]]}, {"kind": "Tools and products", "items": [["Gather, act, verify loop (Claude Agent SDK)", "on", "R1"], ["Client-side tool calling: our code runs tools (Grok API pattern)", "on", "R3"], ["Code: loop.mjs read node, finish tool schema", "on", ""]]}, {"kind": "Cloud", "items": [["Queues: Amazon SQS · Azure Service Bus · Cloud Tasks", "next", "", "absorb bursts once many users start runs"]]}]}, {"id": "1·9", "key": "9", "name": "Tools", "src": "O1 \"Defining tools\" · A2", "input": "Tool call", "output": "High-signal results or actionable errors → 8", "why": "Tools are how the agent sees and acts; the interface needs the care of a UI", "floors": [{"kind": "Agentic concept", "items": [["Data tools", "on", "O1"], ["Few, purpose-built tools", "on", "A2"], ["Namespacing your tools", "on", "A2"], ["Token efficiency: pagination, filtering, truncation", "on", "A2"], ["Errors that suggest the fix", "on", "A2"], ["Poka-yoke your tools", "on", "A1"], ["Action tools: high-risk; gate behind human approval", "off", "O1"], ["Orchestration tools: only for the manager pattern", "off", "O1"], ["Many overlapping tools: confuse tool choice", "off", "A2"]]}, {"kind": "System design", "items": [["2·11 Backing services: Anti-Corruption Layer adapters", "on", ""], ["2·6 Gatekeeper (request validation): tool arguments", "on", ""], ["2B·3 API and protocol style: MCP (JSON-RPC)", "on", ""], ["2B·8 Delivery semantics and idempotency: read-only, safe to retry", "on", ""], ["2B·4 Service discovery: Kubernetes Service", "next", "", "needed once hosted on Kubernetes"]]}, {"kind": "Tools and products", "items": [["MCP servers: Dynatrace 2.1.2, Kubernetes 0.1.3, GitHub, Jira, pinned", "on", "M2"], ["MCP Registry", "off", "M3", "pinned, vetted servers only (supply chain)"], ["HolmesGPT toolsets", "off", "H3", "no Dynatrace, product scope or grounding checks"], ["Code: tools.mjs, stores/mcp/*", "on", ""]]}, {"kind": "Data", "items": [["Systems of record: Dynatrace Grail, Kubernetes API, GitHub, Jira", "on", ""]]}, {"kind": "Cloud", "items": [["Managed Kubernetes: Amazon EKS · Azure Kubernetes Service (AKS) · Google Kubernetes Engine (GKE)", "next", "", "shared hosting and scaling once many teams use it"]]}, {"kind": "Operate and govern", "items": [["6·2 Deployment and least privilege: read-only credential per store", "on", ""]]}]}, {"id": "1·10", "key": "10", "name": "Retrieval", "src": "A1 augmented LLM: \"retrieval\" · A3", "input": "Query from the agent", "output": "Context loaded at runtime → 4", "why": "Ground answers in current data instead of model memory", "floors": [{"kind": "Agentic concept", "items": [["Agent writes its own search queries", "on", "A1"], ["Just-in-time loading by reference", "on", "A3"], ["Pre-inference embedding retrieval (classic RAG): context up front, can go stale", "off", "A3"], ["Hybrid retrieval: some up front, then explore", "off", "A3"]]}, {"kind": "System design", "items": [["2·10 Data consistency: CAP theorem, choose consistency", "on", ""], ["2B·15 Consistency: CAP and PACELC: fresh over fast", "on", ""], ["2B·17 Search index: OpenSearch", "off", "", "a copy of the proof that goes stale; we read live instead"], ["2B·12 SQL vs NoSQL and ACID: vector index", "off", "", "a copy of the proof that goes stale; we read live instead"]]}, {"kind": "Tools and products", "items": [["Code: search_docs, search_past_work", "on", ""]]}, {"kind": "Data", "items": [["Live reads from systems of record", "on", ""], ["Vector index (pgvector, Azure AI Search, AlloyDB AI)", "off", "", "a copy of the proof that goes stale; we read live instead"], ["OpenSearch index", "off", "", "a copy of the proof that goes stale; we read live instead"]]}, {"kind": "Cloud", "items": [["Search: Amazon OpenSearch Service · Azure AI Search · —", "off", "", "a copy of the proof that goes stale; we read live instead"], ["Vector search: Amazon Aurora (pgvector) · Azure AI Search · AlloyDB AI", "off", "", "a copy of the proof that goes stale; we read live instead"]]}]}, {"id": "1·11", "key": "11", "name": "Memory", "src": "A1 augmented LLM: \"memory\" · A3", "input": "Results, plans, decisions", "output": "State carried to the next step → 8", "why": "The agent decides what to retain so the work stays coherent", "floors": [{"kind": "Agentic concept", "items": [["Working memory within the run", "on", "A1"], ["Pause and resume at checkpoints", "on", "A1"], ["Structured note-taking (agentic memory): notes outside the window", "next", "A3"], ["Memory tool across sessions: for long-running projects", "off", "A3"]]}, {"kind": "System design", "items": [["2·7 Stateless processes: state lives per run", "on", ""], ["2B·12 SQL vs NoSQL and ACID: PostgreSQL run index", "next", "", "durable, queryable run history once shared"], ["2B·13 Replication and read replicas", "off", "", "no database of our own yet"], ["2B·19 Caching strategy: Redis for run state", "off", "", "evidence must be live; a cache would serve stale proof"]]}, {"kind": "Tools and products", "items": [["LangGraph checkpoints", "on", "L1"], ["Code: LangGraph state, checkpoints", "on", ""]]}, {"kind": "Data", "items": [["Run state in memory, checkpoints", "on", ""], ["PostgreSQL run index", "next", "", "durable, queryable run history once shared"], ["Redis for run state", "off", "", "evidence must be live; a cache would serve stale proof"], ["2B·7 Event streaming: Apache Kafka: None: Dynatrace stores events", "on", ""], ["2B·7 Event streaming: Apache Kafka: Kafka or Event Hubs", "off", "", "Dynatrace already stores the events"], ["2B·7 Event streaming: Apache Kafka: Pub/sub: Amazon Kinesis Data Streams, Amazon MQ · Azure Service Bus · Pub/Sub", "off", "", "Dynatrace already stores the events"], ["2B·14 Partitioning and sharding: None: no data of our own", "on", ""], ["2B·14 Partitioning and sharding: Sharding, Raft, Leader Election", "off", "", "no data of our own to shard"], ["2B·18 Batch and stream processing: None: per-run reads", "on", ""], ["2B·18 Batch and stream processing: Apache Flink", "off", "", "per-run reads only"]]}, {"kind": "Cloud", "items": [["Relational (PostgreSQL): Amazon RDS; Amazon Aurora · Azure Database for PostgreSQL · Cloud SQL; AlloyDB for PostgreSQL", "next", "", "durable, queryable run history once shared"], ["Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage", "next", "", "durable, shared audit trail of runs"], ["Cache (Redis): Amazon ElastiCache · Azure Managed Redis · Memorystore", "off", "", "evidence must be live; a cache would serve stale proof"]]}]}, {"id": "1·12", "key": "12", "name": "Evaluator-optimizer", "src": "A1 \"Workflow: Evaluator-optimizer\" · A7", "input": "Draft output and its evidence", "output": "Kept claims, or feedback for another loop → 13", "why": "A second evaluation with clear criteria improves output; unsupported claims are retracted", "floors": [{"kind": "Agentic concept", "items": [["Evaluator LLM gives feedback in a loop", "on", "A1"], ["Claims backed by quotes; retract unsupported", "on", "A7"], ["Permission to say I don't know", "on", "A7"], ["Best-of-N verification: N runs, compare", "off", "A7"], ["Chain-of-thought verification: explain, then check", "off", "A7"], ["Voting: same task run several times", "off", "A1"]]}, {"kind": "System design", "items": [["2·11 Backing services: claims checked against evidence from systems of record", "on", ""], ["2B·15 Consistency: CAP and PACELC: no stale proof", "on", ""]]}, {"kind": "Tools and products", "items": [["Claims tied to sources, like Claude Research CitationAgent", "on", "R8"], ["Code: agent/critic.mjs", "on", ""]]}, {"kind": "Data", "items": [["evidence.json: every item with an id", "on", ""]]}]}, {"id": "1·13", "key": "13", "name": "Guardrails: output validation", "src": "O1 \"Output validation\", \"PII filter\"", "input": "Final output", "output": "Output safe to show → 14", "why": "Validate the output against policy before anyone relies on it", "floors": [{"kind": "Agentic concept", "items": [["Output validation", "on", "O1"], ["PII filter", "on", "O1"], ["Moderation: for public-facing content", "off", "O1"], ["Continuous monitoring: review outputs over time", "next", "A6"]]}, {"kind": "System design", "items": [["2·18 Security and AI risk management: secrets masked", "on", ""]]}, {"kind": "Tools and products", "items": [["Code: story grounding check, masking", "on", ""]]}, {"kind": "Cloud", "items": [["Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS", "next", "", "rotation and access audit for a shared deployment"]]}, {"kind": "Operate and govern", "items": [["6·8 AI regulation: story says AI-generated", "on", ""]]}]}, {"id": "1·14", "key": "14", "name": "Human intervention", "src": "O1 \"Plan for human intervention\" · A1 · N1", "input": "Output and any proposed action", "output": "Approve or reject", "why": "High-risk actions need a person; the agent pauses when blocked", "floors": [{"kind": "Agentic concept", "items": [["High-risk actions: a person approves", "on", "O1"], ["Pause for human feedback at checkpoints", "on", "A1"], ["Human-AI configuration risk managed", "on", "N1"], ["Exceeding failure thresholds: hand over: after repeated failure", "next", "O1"], ["Fully autonomous action: only with sandbox and guardrails", "off", "A1"]]}, {"kind": "System design", "items": [["2·17 Reliability and recovery: run files keep the audit trail", "on", ""], ["2B·6 Publish-subscribe: notify Slack and ticket", "next", "", "start runs from Davis problems and notify Slack or tickets"], ["2B·10 Transactional Outbox and Saga: only if fixes are ever applied", "off", "", "the agent writes nothing"]]}, {"kind": "Tools and products", "items": [["LangGraph interrupt", "on", "L1"], ["Permission before consequential actions, as ChatGPT agent", "on", "R2"], ["Code: interrupt, npm run decide", "on", ""]]}, {"kind": "Data", "items": [["Run folder: trace, evidence, story, fix draft", "on", ""], ["Object storage for run files", "next", "", "durable, shared audit trail of runs"]]}, {"kind": "Cloud", "items": [["Pub/sub: Amazon Kinesis Data Streams, Amazon MQ · Azure Service Bus · Pub/Sub", "next", "", "Dynatrace already stores the events"], ["Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage", "next", "", "durable, shared audit trail of runs"]]}, {"kind": "Operate and govern", "items": [["6·8 AI regulation: a person decides any fix", "on", ""]]}]}, {"id": "X1", "key": "X1", "name": "Evals", "src": "A4 \"Demystifying evals\" · O1", "input": "Tasks, trials, transcripts", "output": "Scores, regressions → changes to 1 to 14", "why": "Catch problems before users do and set a baseline for new models", "floors": [{"kind": "Agentic concept", "items": [["Tasks, trials, graders, harness", "on", "A4"], ["Code-based graders first", "on", "A4"], ["Model graders calibrated by people", "on", "A4"], ["Capability and regression suites", "on", "A4"], ["pass^k when consistency matters", "on", "A4"], ["Start with 20 to 50 real failures", "on", "A4"], ["Production monitoring: real behaviour at scale", "next", "A4"], ["A/B testing: needs real traffic", "off", "A4"], ["User feedback: sparse, self-selected", "off", "A4"], ["Systematic human studies: gold standard, slow", "off", "A4"]]}, {"kind": "System design", "items": [["2·16 Build, release, run: tests and evals gate a release", "next", "", "block bad releases automatically"]]}, {"kind": "Tools and products", "items": [["Own 22 eval tasks", "on", "A4"], ["HolmesGPT run on our evals", "next", "A4", "compare it before building more"], ["Public benchmarks", "off", "A4", "not our incidents"], ["Code: eval.mjs, evals/tasks.json", "on", ""]]}, {"kind": "Data", "items": [["evals/tasks.json, reports", "on", ""], ["Tasks from real past problems", "next", "", "the eval that counts"]]}, {"kind": "Cloud", "items": [["CI/CD: AWS CodePipeline · Azure DevOps · Cloud Build", "next", "", "block bad releases automatically"]]}, {"kind": "Operate and govern", "items": [["6·3 Testing: 66 tests", "on", ""], ["6·4 Evals as the release gate", "next", "", "block bad releases automatically"]]}]}, {"id": "X2", "key": "X2", "name": "Evaluating tools", "src": "A2 \"Running an evaluation\"", "input": "Tool eval transcripts", "output": "Refined tools and descriptions → 9", "why": "Tools improve by measuring agents that use them", "floors": [{"kind": "Agentic concept", "items": [["Prototype, then evaluate on realistic tasks", "on", "A2"], ["Refine descriptions from results", "on", "A2"], ["Agents analyse transcripts and improve tools: faster iteration", "next", "A2"]]}, {"kind": "System design", "items": [["2·11 Backing services: contract check on connect", "on", ""]]}, {"kind": "Tools and products", "items": [["Code: test/stores.test.mjs", "on", ""]]}]}, {"id": "X3", "key": "X3", "name": "Stopping conditions", "src": "A1 \"stopping conditions\" · O1 \"maximum number of turns\"", "input": "Turns, calls, time", "output": "Continue or stop → 8", "why": "Autonomy raises cost and the risk of compounding errors", "floors": [{"kind": "Agentic concept", "items": [["Maximum number of iterations or turns", "on", "A1"], ["Spend latency and cost only for real gains", "on", "A1"], ["Unbounded loops: cost and compounding errors", "off", "A1"]]}, {"kind": "System design", "items": [["2·5 Rate Limiting and Throttling", "on", ""], ["2·19 Cost Optimization", "on", ""], ["2B·20 Rate limiting algorithm: token bucket", "next", "", "fair use per user once shared"]]}, {"kind": "Tools and products", "items": [["Code: config.mjs budgets", "on", ""]]}, {"kind": "Cloud", "items": [["API gateway: Amazon API Gateway · Azure API Management · API Gateway", "next", "", "only when the app is shared or hosted; today one local process"]]}, {"kind": "Operate and govern", "items": [["6·7 Cost per run", "on", ""]]}]}, {"id": "X4", "key": "X4", "name": "Agentic security risks", "src": "W1 \"ASI01 to ASI10\" · M1", "input": "Credentials, requests, tool output", "output": "Least-scope access; untrusted data contained", "why": "Agents widen the attack surface: goal hijack, tool misuse, privilege abuse", "floors": [{"kind": "Agentic concept", "items": [["Defend ASI01 goal hijack, ASI02 tool misuse, ASI03 privilege abuse", "on", "W1"], ["ASI08 cascading failures contained", "on", "W1"], ["No token passthrough", "on", "M1"], ["Scope minimization", "on", "M1"], ["SSRF protections", "on", "M1"], ["Test in sandboxed environments", "on", "A1"], ["Token passthrough: forbidden by the spec", "off", "M1"], ["Broad standing scopes: privilege abuse risk", "off", "M1"]]}, {"kind": "System design", "items": [["2·4 Identity and access management", "on", ""], ["2·18 Security and AI risk management", "on", ""], ["2·15 Config and dependencies: secrets in the environment", "on", ""], ["2B·24 Delegated authorization: OAuth 2.0 per user", "next", "", "each user's own scoped access for shared use"]]}, {"kind": "Tools and products", "items": [["OWASP Top 10 for Agentic Applications", "on", "W1"], ["Pinned versions and lockfile", "on", "W1"], ["Code: products.json, per-server env, guards.mjs", "on", ""]]}, {"kind": "Cloud", "items": [["Identity and access: AWS IAM · Microsoft Entra ID; Azure RBAC · Identity and Access Management (IAM)", "next", "", "each user's own scoped access for shared use"], ["Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS", "next", "", "rotation and access audit for a shared deployment"]]}, {"kind": "Operate and govern", "items": [["6·2 Least privilege", "on", ""], ["6·9 AI management system: NIST now, ISO/IEC 42001 next", "on", ""]]}]}], "platform": [{"name": "2·1 Client", "items": [["CLI today", "on", ""], ["Web client", "next", "", "only when the app is shared or hosted; today one local process"], ["CDN: Amazon CloudFront · Azure Front Door · Cloud CDN", "next", "", "only when the app is shared or hosted; today one local process"]]}, {"name": "2·2 Load balancing", "items": [["None: single instance", "on", ""], ["Load balancer with health checks", "next", "", "only when the app is shared or hosted; today one local process"], ["Load balancing: Elastic Load Balancing · Azure Load Balancer · Cloud Load Balancing", "next", "", "only when the app is shared or hosted; today one local process"]]}, {"name": "2·3 API gateway", "items": [["None: local app", "on", ""], ["Gateway Routing, Offloading", "next", "", "only when the app is shared or hosted; today one local process"], ["API gateway: Amazon API Gateway · Azure API Management · API Gateway", "next", "", "only when the app is shared or hosted; today one local process"]]}, {"name": "2·13 Performance efficiency and scaling · 2B·22 Scaling", "items": [["Single instance", "on", ""], ["Horizontal Pod Autoscaler", "next", "", "shared hosting and scaling once many teams use it"], ["Managed Kubernetes: Amazon EKS · Azure Kubernetes Service (AKS) · Google Kubernetes Engine (GKE)", "next", "", "shared hosting and scaling once many teams use it"]]}, {"name": "2·14 Monitoring and SLOs", "items": [["One trace per run, gen_ai.* names", "on", ""], ["OTLP export to Dynatrace; SLOs", "next", "", "export traces to Dynatrace; SLOs once hosted"], ["Monitoring, logs, traces: Amazon CloudWatch · Azure Monitor; Application Insights · Cloud Monitoring; Cloud Trace", "next", "", "export traces to Dynatrace; SLOs once hosted"]]}, {"name": "2·17 Reliability and recovery · 2B·23 Disaster recovery: RTO and RPO", "items": [["Stateless re-run", "on", ""], ["Backups with RTO and RPO", "next", "", "once run files are the audit trail"], ["Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage", "next", "", "durable, shared audit trail of runs"]]}, {"name": "2B·7 Event streaming: Apache Kafka", "items": [["None: Dynatrace stores events", "on", ""], ["Kafka or Event Hubs", "off", "", "Dynatrace already stores the events"], ["Pub/sub: Amazon Kinesis Data Streams, Amazon MQ · Azure Service Bus · Pub/Sub", "off", "", "Dynatrace already stores the events"]]}, {"name": "2B·14 Partitioning and sharding · 2B·16 Consensus and leader election", "items": [["None: no data of our own", "on", ""], ["Sharding, Raft, Leader Election", "off", "", "no data of our own to shard"]]}, {"name": "2B·18 Batch and stream processing", "items": [["None: per-run reads", "on", ""], ["Apache Flink", "off", "", "per-run reads only"]]}, {"name": "2·15 Config and dependencies · secrets", "items": [["Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS", "next", "", "rotation and access audit for a shared deployment"]]}, {"name": "2·16 Build, release, run · CI/CD", "items": [["CI/CD: AWS CodePipeline · Azure DevOps · Cloud Build", "next", "", "block bad releases automatically"]]}, {"name": "2·4 Identity and access", "items": [["Identity and access: AWS IAM · Microsoft Entra ID; Azure RBAC · Identity and Access Management (IAM)", "next", "", "each user's own scoped access for shared use"]]}, {"name": "6·2 Deployment · Terraform IaC", "items": [["Terraform for Dynatrace resources (OMI practice)", "on", ""], ["Amazon EKS · AKS · GKE for the agent", "next", "", "shared hosting and scaling once many teams use it"]]}], "ext": {"model": {"name": "Model provider (approved vendor)", "items": [["Claude Haiku 5.5 and Sonnet 5.5 via Anthropic API", "on", ""], ["Same models via Amazon Bedrock · Microsoft Foundry · Google Cloud's Agent Platform", "next", "", "same Claude models under your own cloud agreement"], ["OpenAI / Ollama fallback: blocked by data policy", "off", "", "blocked by data policy until governance sign-off"]]}, "records": {"name": "Systems of record (read only over MCP)", "items": [["Dynatrace MCP 2.1.2 (pinned): problems, logs, metrics", "on", ""], ["Kubernetes MCP 0.1.3 (pinned): pods, events", "on", ""], ["GitHub: commits, PRs", "on", ""], ["Jira: past work, context only", "on", ""], ["Docs: allow-listed hosts", "on", ""], ["Vector index / OpenSearch: off, stale proof", "off", "", "a copy of the proof that goes stale; we read live instead"]]}}, "sources": {"A1": {"t": "Anthropic, Building effective agents", "u": "https://www.anthropic.com/engineering/building-effective-agents"}, "A2": {"t": "Anthropic, Writing effective tools for agents", "u": "https://www.anthropic.com/engineering/writing-tools-for-agents"}, "A3": {"t": "Anthropic, Effective context engineering for AI agents", "u": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"}, "A4": {"t": "Anthropic, Demystifying evals for AI agents", "u": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"}, "A5": {"t": "Anthropic, API errors", "u": "https://platform.claude.com/docs/en/api/errors"}, "A6": {"t": "Anthropic, Mitigate jailbreaks and prompt injections", "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"}, "A7": {"t": "Anthropic, Reduce hallucinations", "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"}, "O1": {"t": "OpenAI, A practical guide to building agents", "u": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"}, "W1": {"t": "OWASP Top 10 for Agentic Applications", "u": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/"}, "M1": {"t": "MCP specification, Security best practices", "u": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices"}, "N1": {"t": "NIST AI 600-1, Generative AI Profile", "u": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"}, "T1": {"t": "OpenTelemetry, GenAI semantic conventions", "u": "https://github.com/open-telemetry/semantic-conventions-genai"}, "S1": {"t": "Google SRE Book, Effective troubleshooting", "u": "https://sre.google/sre-book/effective-troubleshooting/"}, "D1": {"t": "Dynatrace, Root cause analysis", "u": "https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis"}, "Z1": {"t": "Azure Architecture Center, Cloud design patterns", "u": "https://learn.microsoft.com/en-us/azure/architecture/patterns/"}, "W2": {"t": "AWS Well-Architected Framework, pillars", "u": "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"}, "F1": {"t": "The Twelve-Factor App", "u": "https://12factor.net/"}, "S2": {"t": "Google SRE Book, ch 4, 6, 19 to 22", "u": "https://sre.google/sre-book/table-of-contents/"}, "C1": {"t": "Gilbert and Lynch (2002), Brewer's Conjecture: the CAP theorem", "u": "https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf"}, "DC": {"t": "Our design choice, not from a source", "u": ""}, "AS": {"t": "Microsoft, Architecture styles", "u": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/"}, "MZ": {"t": "Microsoft, Asynchronous messaging options", "u": "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/messaging"}, "KF": {"t": "Apache Kafka, Introduction", "u": "https://kafka.apache.org/intro"}, "RB": {"t": "RabbitMQ, AMQP 0-9-1 model explained", "u": "https://www.rabbitmq.com/tutorials/amqp-concepts"}, "SQ": {"t": "AWS, What is Amazon SQS", "u": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"}, "OB": {"t": "Microsoft, Transactional Outbox pattern", "u": "https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-outbox-cosmos"}, "BJ": {"t": "AWS Builders' Library, Timeouts, retries, backoff with jitter", "u": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"}, "TB": {"t": "AWS, API Gateway request throttling (token bucket)", "u": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"}, "CB": {"t": "AWS, Caching best practices", "u": "https://aws.amazon.com/caching/best-practices/"}, "RD": {"t": "Redis, Key eviction", "u": "https://redis.io/docs/latest/develop/reference/eviction/"}, "PG": {"t": "PostgreSQL, High availability and replication", "u": "https://www.postgresql.org/docs/current/high-availability.html"}, "DY": {"t": "DeCandia et al. (2007), Dynamo (Amazon)", "u": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"}, "PA": {"t": "Abadi (2012), PACELC: consistency tradeoffs", "u": "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf"}, "RF": {"t": "Raft consensus algorithm", "u": "https://raft.github.io/"}, "OS": {"t": "AWS, What is Amazon OpenSearch Service", "u": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"}, "FL": {"t": "Apache Flink, Architecture", "u": "https://flink.apache.org/what-is-flink/flink-architecture/"}, "GR": {"t": "gRPC, Introduction", "u": "https://grpc.io/docs/what-is-grpc/introduction/"}, "WS": {"t": "RFC 6455, The WebSocket Protocol", "u": "https://www.rfc-editor.org/rfc/rfc6455"}, "OA": {"t": "RFC 6749, The OAuth 2.0 Authorization Framework", "u": "https://www.rfc-editor.org/rfc/rfc6749"}, "KS": {"t": "Kubernetes, Service", "u": "https://kubernetes.io/docs/concepts/services-networking/service/"}, "HP": {"t": "Kubernetes, Horizontal Pod Autoscaling", "u": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"}, "RP": {"t": "AWS Well-Architected, Disaster recovery objectives", "u": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"}, "D2": {"t": "AWS, Databases (purpose-built types)", "u": "https://aws.amazon.com/products/databases/"}, "D3": {"t": "Dynatrace, Workflows: event triggers", "u": "https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/trigger/event-trigger"}, "K1": {"t": "Kubernetes, Role Based Access Control Good Practices", "u": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"}, "S3": {"t": "Google SRE Book, Testing for Reliability", "u": "https://sre.google/sre-book/testing-reliability/"}, "R6": {"t": "Anthropic, Model deprecations", "u": "https://platform.claude.com/docs/en/about-claude/model-deprecations"}, "R7": {"t": "Anthropic, Pricing", "u": "https://platform.claude.com/docs/en/about-claude/pricing"}, "E1": {"t": "European Commission, AI Act (regulatory framework)", "u": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"}, "I1": {"t": "ISO/IEC 42001:2023, AI management system (IEC webstore)", "u": "https://webstore.iec.ch/publication/90574"}}};
+const DATA={
+ "jobs": [
+  {
+   "notes": [
+    "2·2 Load balancing: None: single instance",
+    "2·3 API gateway: None: local app"
+   ],
+   "key": "receive",
+   "name": "Receive",
+   "input": [
+    "API gateway: Amazon API Gateway · Azure API Management · API Gateway",
+    "next",
+    "",
+    "only when the app is shared or hosted; today one local process"
+   ],
+   "output": "A run with the problem id",
+   "why": "Start where the incident already is",
+   "steps": [
+    "T"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "API gateway: Amazon API Gateway · Azure API Management · API Gateway",
+      "next",
+      "only when the app is shared or hosted; today one local process",
+      "",
+      ""
+     ],
+     [
+      "2·1 Client: CDN: Amazon CloudFront · Azure Front Door · Cloud CDN",
+      "next",
+      "only when the app is shared or hosted; today one local process"
+     ],
+     [
+      "2·2 Load balancing: Load balancing: Elastic Load Balancing · Azure Load Balancer · Cloud Load Balancing",
+      "next",
+      "only when the app is shared or hosted; today one local process"
+     ],
+     [
+      "2·3 API gateway: API gateway: Amazon API Gateway · Azure API Management · API Gateway",
+      "next",
+      "only when the app is shared or hosted; today one local process"
+     ]
+    ],
+    "components": [
+     [
+      "CLI: npm run ask",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Dynatrace Workflows Problem trigger",
+      "next",
+      "start runs from Davis problems and notify Slack or tickets",
+      "",
+      "D3"
+     ],
+     [
+      "Davis problem id from Dynatrace",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·1 Client: CLI today",
+      "on",
+      ""
+     ],
+     [
+      "2·1 Client: Web client",
+      "next",
+      "only when the app is shared or hosted; today one local process"
+     ],
+     [
+      "2·2 Load balancing: Load balancer with health checks",
+      "next",
+      "only when the app is shared or hosted; today one local process"
+     ],
+     [
+      "2·3 API gateway: Gateway Routing, Offloading",
+      "next",
+      "only when the app is shared or hosted; today one local process"
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript on Node 22",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: src/run.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·1 Client: CLI",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·2 Synchronous vs asynchronous: event-driven start",
+      "next",
+      "start runs from Davis problems and notify Slack or tickets",
+      "",
+      ""
+     ],
+     [
+      "2B·6 Publish-subscribe: problem event fan-out",
+      "next",
+      "start runs from Davis problems and notify Slack or tickets",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "CLI command today; API gateway or event next",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Trigger and interface",
+      "on",
+      "",
+      "",
+      "D3 \"Problem trigger\" · 6·1"
+     ]
+    ],
+    "practice": [
+     [
+      "Agents begin with a command from, or a discussion with, a person",
+      "on",
+      "",
+      "",
+      "A1"
+     ]
+    ],
+    "gov": [
+     [
+      "Audit trail: who started each run, in the run folder",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [],
+   "key": "protect",
+   "name": "Protect",
+   "input": "Raw request",
+   "output": "Validated, allowed request",
+   "why": "Block bad input before it reaches the model",
+   "steps": [
+    "1·1"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Web application firewall: AWS WAF · Azure Web Application Firewall (WAF) · Google Cloud Armor",
+      "off",
+      "not internet-facing",
+      "",
+      ""
+     ],
+     [
+      "API gateway: Amazon API Gateway · Azure API Management · API Gateway",
+      "next",
+      "only when the app is shared or hosted; today one local process",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "Claude Haiku 5.5 as screen",
+      "on",
+      "",
+      "",
+      "DC"
+     ],
+     [
+      "Prompt-injection defence plus monitoring, as ChatGPT agent",
+      "on",
+      "",
+      "",
+      "R2"
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: guards.mjs, policy.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·6 Gatekeeper (request validation)",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·4 Identity and access management",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·5 Rate Limiting and Throttling: per-run limits",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·20 Rate limiting algorithm: token bucket per user",
+      "next",
+      "fair use per user once shared",
+      "",
+      ""
+     ],
+     [
+      "2B·24 Delegated authorization: OAuth 2.0",
+      "next",
+      "each user's own scoped access for shared use",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "Guard functions wrap every model call",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Guardrails: input validation",
+      "on",
+      "",
+      "",
+      "O1 \"Guardrails\" · A6 \"Input validation\""
+     ]
+    ],
+    "practice": [
+     [
+      "Rules-based protections",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Safety classifier",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Harmlessness screen with a lightweight model",
+      "on",
+      "",
+      "",
+      "A6"
+     ],
+     [
+      "Relevance classifier: when users send off-topic asks",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Moderation: for public-facing content",
+      "off",
+      "",
+      "",
+      "O1"
+     ]
+    ],
+    "gov": [
+     [
+      "6·8 AI regulation: disclose AI-generated output",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [],
+   "key": "route",
+   "name": "Route",
+   "input": "Validated request",
+   "output": "The right path for its type",
+   "why": "Each type gets the handling it needs",
+   "steps": [
+    "1·2"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "API gateway: Amazon API Gateway · Azure API Management · API Gateway",
+      "off",
+      "only when the app is shared or hosted; today one local process",
+      "",
+      ""
+     ],
+     [
+      "Queues: Amazon SQS · Azure Service Bus · Cloud Tasks",
+      "off",
+      "routing is an in-process decision; no queue needed",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "Claude Haiku 5.5 router",
+      "on",
+      "",
+      "",
+      "DC"
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: agent/router.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·3 API gateway: Gateway Routing, same idea at the edge",
+      "off",
+      "only when the app is shared or hosted; today one local process",
+      "",
+      ""
+     ],
+     [
+      "2B·2 Synchronous vs asynchronous: commands by type",
+      "off",
+      "routing is an in-process decision; no queue needed",
+      "",
+      ""
+     ],
+     [
+      "2B·5 Message queue: RabbitMQ direct or topic exchange routes by key",
+      "off",
+      "routing is an in-process decision; no queue needed",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "Router node picks the graph branch",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Routing",
+      "on",
+      "",
+      "",
+      "A1 \"Workflow: Routing\""
+     ]
+    ],
+    "practice": [
+     [
+      "Classify the input, send it to a specialized path",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Rules or a classic classifier before an LLM",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "One path for every input: weaker per-type handling",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "LLM-only routing: a classifier can be enough",
+      "off",
+      "",
+      "",
+      "A1"
+     ]
+    ],
+    "gov": []
+   }
+  },
+  {
+   "notes": [],
+   "key": "instruct",
+   "name": "Instruct",
+   "input": "Task type",
+   "output": "System prompt and routines for it",
+   "why": "Clear steps beat vague guidance",
+   "steps": [
+    "1·3"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS",
+      "next",
+      "rotation and access audit for a shared deployment",
+      "",
+      ""
+     ],
+     [
+      "CI/CD: AWS CodePipeline · Azure DevOps · Cloud Build",
+      "next",
+      "block bad releases automatically",
+      "",
+      ""
+     ]
+    ],
+    "components": [],
+    "code": [
+     [
+      "Markdown prompts",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: prompts/*.md",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·15 Config and dependencies: prompts versioned with the code",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·16 Build, release, run",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "Prompt files loaded per step",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Instructions",
+      "on",
+      "",
+      "",
+      "O1 \"Configuring instructions\" · A3"
+     ]
+    ],
+    "practice": [
+     [
+      "Routines built from existing documents",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Small steps, a clear action per step",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Edge cases as conditional branches",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "System prompt at the right altitude",
+      "on",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Few-shot canonical examples: add once real cases exist",
+      "next",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Hardcoded brittle logic: fails on edge cases",
+      "off",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Vague high-level guidance: gives no concrete signal",
+      "off",
+      "",
+      "",
+      "A3"
+     ]
+    ],
+    "gov": [
+     [
+      "6·6 Prompt and config versioning",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [],
+   "key": "understand",
+   "name": "Understand",
+   "input": "Question and problem id",
+   "output": "Smallest high-signal context",
+   "why": "The model only knows what it is shown",
+   "steps": [
+    "1·4",
+    "1·10"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Cache (Redis): Amazon ElastiCache · Azure Managed Redis · Memorystore",
+      "off",
+      "evidence must be live; a cache would serve stale proof",
+      "",
+      ""
+     ],
+     [
+      "Search: Amazon OpenSearch Service · Azure AI Search · —",
+      "off",
+      "a copy of the proof that goes stale; we read live instead",
+      "",
+      ""
+     ],
+     [
+      "Vector search: Amazon Aurora (pgvector) · Azure AI Search · AlloyDB AI",
+      "off",
+      "a copy of the proof that goes stale; we read live instead",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "Compaction, as in Claude Agent SDK",
+      "next",
+      "for long runs; ours stop at 6 turns",
+      "",
+      "R1"
+     ],
+     [
+      "Redis cache for evidence",
+      "off",
+      "evidence must be live; a cache would serve stale proof",
+      "",
+      ""
+     ],
+     [
+      "Live reads from systems of record",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Vector index (pgvector, Azure AI Search, AlloyDB AI)",
+      "off",
+      "a copy of the proof that goes stale; we read live instead",
+      "",
+      ""
+     ],
+     [
+      "OpenSearch index",
+      "off",
+      "a copy of the proof that goes stale; we read live instead",
+      "",
+      ""
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: agent/context.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: search_docs, search_past_work",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·9 Caching: off, reads stay live",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·19 Caching strategy: Redis cache-aside off; stale evidence",
+      "off",
+      "evidence must be live; a cache would serve stale proof",
+      "",
+      ""
+     ],
+     [
+      "Token efficiency: pagination, truncation [A2]",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·10 Data consistency: CAP theorem, choose consistency",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·15 Consistency: CAP and PACELC: fresh over fast",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·17 Search index: OpenSearch",
+      "off",
+      "a copy of the proof that goes stale; we read live instead",
+      "",
+      ""
+     ],
+     [
+      "2B·12 SQL vs NoSQL and ACID: vector index",
+      "off",
+      "a copy of the proof that goes stale; we read live instead",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "Context builder calls search tools just in time",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Context engineering",
+      "on",
+      "",
+      "",
+      "A3 \"Context engineering\""
+     ],
+     [
+      "Retrieval",
+      "on",
+      "",
+      "",
+      "A1 augmented LLM: \"retrieval\" · A3"
+     ]
+    ],
+    "practice": [
+     [
+      "Smallest set of high-signal tokens",
+      "on",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Just-in-time retrieval through tools",
+      "on",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Clear old tool results",
+      "on",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Compaction: for long-horizon tasks",
+      "next",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Structured note-taking: for long tasks",
+      "off",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Sub-agent architectures: clean window per sub-task",
+      "off",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Agent writes its own search queries",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Just-in-time loading by reference",
+      "on",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Pre-inference embedding retrieval (classic RAG): context up front, can go stale",
+      "off",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Hybrid retrieval: some up front, then explore",
+      "off",
+      "",
+      "",
+      "A3"
+     ]
+    ],
+    "gov": []
+   }
+  },
+  {
+   "notes": [],
+   "key": "think",
+   "name": "Think",
+   "input": "Context",
+   "output": "Model answer or tool call",
+   "why": "Right model, right cost, per step",
+   "steps": [
+    "1·5",
+    "1·6"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Claude model hosting: Amazon Bedrock · Microsoft Foundry · Google Cloud's Agent Platform",
+      "next",
+      "same Claude models under your own cloud agreement",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "Claude Haiku 5.5 and Sonnet 5.5",
+      "on",
+      "",
+      "",
+      "R7"
+     ],
+     [
+      "Claude Opus 5.5",
+      "off",
+      "only if evals show the extra cost is needed",
+      "",
+      "R7"
+     ],
+     [
+      "Open-weight models (Hugging Face) via Ollama",
+      "off",
+      "must match Claude on evals first; no tool use locally",
+      "",
+      "H1"
+     ],
+     [
+      "Other vendors: blocked by data policy",
+      "off",
+      "blocked by data policy until governance sign-off",
+      "",
+      "N1"
+     ],
+     [
+      "@langchain/anthropic",
+      "on",
+      "",
+      "",
+      "DC"
+     ],
+     [
+      "Claude Agent SDK",
+      "next",
+      "same gather, act, verify loop, packaged",
+      "",
+      "R1"
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript (@langchain/anthropic)",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: llm.mjs: model per step",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: llm.mjs + tools.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·11 Backing services: model providers",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·19 Cost Optimization",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·20 Rate limiting algorithm: spend per user",
+      "next",
+      "fair use per user once shared",
+      "",
+      ""
+     ],
+     [
+      "2·12 Resilience patterns: Retry",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·21 Timeouts, retries, backoff with jitter: timeout and 1 retry",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·21 Timeouts, retries, backoff with jitter: exponential backoff with jitter",
+      "next",
+      "for many clients retrying at once",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "llm.call(step) to the model provider",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Selecting models",
+      "on",
+      "",
+      "",
+      "O1 \"Selecting your models\""
+     ],
+     [
+      "Augmented LLM",
+      "on",
+      "",
+      "",
+      "A1 \"Building block: The augmented LLM\""
+     ]
+    ],
+    "practice": [
+     [
+      "Prototype with the most capable model",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Evals set a baseline",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Smaller models where they pass",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "One model for every task: ignores cost and latency trade-offs",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Smallest model first: no accuracy baseline",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "LLM with retrieval, tools and memory",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Model picks queries, tools and what to keep",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Optimized single LLM call: often enough for simple tasks",
+      "off",
+      "",
+      "",
+      "A1"
+     ]
+    ],
+    "gov": [
+     [
+      "6·5 Model lifecycle: pinned ids, test before retirement",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "6·7 Cost per run: output cap $0.49",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "6·7 Cost per run: usage recorded per call",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [],
+   "key": "coordinate",
+   "name": "Coordinate",
+   "input": "Steps of a run",
+   "output": "Ordered, resumable flow",
+   "why": "Simplest pattern that works",
+   "steps": [
+    "1·7"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Serverless containers: AWS App Runner; AWS Fargate · Azure Container Apps · Cloud Run",
+      "next",
+      "simplest hosting for a stateless run",
+      "",
+      ""
+     ],
+     [
+      "Queues: Amazon SQS · Azure Service Bus · Cloud Tasks",
+      "next",
+      "absorb bursts once many users start runs",
+      "",
+      ""
+     ],
+     [
+      "Workflow orchestration: AWS Step Functions · Azure Logic Apps · Workflows",
+      "off",
+      "the LangGraph state machine runs in process",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "LangGraph.js",
+      "on",
+      "",
+      "",
+      "DC"
+     ],
+     [
+      "Microsoft Agent Framework, OpenAI Agents SDK, Google ADK, CrewAI",
+      "off",
+      "LangGraph already fits; switching adds no value",
+      "",
+      "L2"
+     ],
+     [
+      "Orchestrator-worker with subagents, as Claude Research",
+      "off",
+      "about 15x the tokens; one incident fits one agent",
+      "",
+      "R8"
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript (LangGraph.js)",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: agent/loop.mjs (LangGraph)",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·7 Stateless processes",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·8 Concurrency and messaging: synchronous, in-process",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·1 Architecture style: Web-Queue-Worker",
+      "next",
+      "absorb bursts once many users start runs",
+      "",
+      ""
+     ],
+     [
+      "2B·5 Message queue: Amazon SQS or RabbitMQ between web and worker",
+      "next",
+      "absorb bursts once many users start runs",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "LangGraph graph: nodes and edges",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Orchestration",
+      "on",
+      "",
+      "",
+      "O1 \"Orchestration\" · A1 \"Workflow\""
+     ]
+    ],
+    "practice": [
+     [
+      "Single-agent systems",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Simple, composable patterns",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Prompt chaining: fixed sequence of calls",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Parallelization: sectioning, voting: independent or repeated runs",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Orchestrator-workers: subtasks decided at runtime",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Manager pattern: agents as tools",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Decentralized pattern: agents hand off to agents",
+      "off",
+      "",
+      "",
+      "O1"
+     ]
+    ],
+    "gov": []
+   }
+  },
+  {
+   "notes": [],
+   "key": "act",
+   "name": "Act",
+   "input": "Tool call",
+   "output": "Evidence from systems of record",
+   "why": "Ground truth comes from tools, not the model",
+   "steps": [
+    "1·8",
+    "1·9"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Queues: Amazon SQS · Azure Service Bus · Cloud Tasks",
+      "next",
+      "absorb bursts once many users start runs",
+      "",
+      ""
+     ],
+     [
+      "Managed Kubernetes: Amazon EKS · Azure Kubernetes Service (AKS) · Google Kubernetes Engine (GKE)",
+      "next",
+      "shared hosting and scaling once many teams use it",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "Gather, act, verify loop (Claude Agent SDK)",
+      "on",
+      "",
+      "",
+      "R1"
+     ],
+     [
+      "Client-side tool calling: our code runs tools (Grok API pattern)",
+      "on",
+      "",
+      "",
+      "R3"
+     ],
+     [
+      "MCP servers: Dynatrace 2.1.2, Kubernetes 0.1.3, GitHub, Jira, pinned",
+      "on",
+      "",
+      "",
+      "M2"
+     ],
+     [
+      "MCP Registry",
+      "off",
+      "pinned, vetted servers only (supply chain)",
+      "",
+      "M3"
+     ],
+     [
+      "HolmesGPT toolsets",
+      "off",
+      "no Dynatrace, product scope or grounding checks",
+      "",
+      "H3"
+     ],
+     [
+      "Systems of record: Dynatrace Grail, Kubernetes API, GitHub, Jira",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript (MCP client)",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: loop.mjs read node, finish tool schema",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: tools.mjs, stores/mcp/*",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·5 Rate Limiting and Throttling: run budgets",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·12 Resilience patterns: run deadline",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·11 Load leveling and priority: severe incidents first",
+      "next",
+      "absorb bursts once many users start runs",
+      "",
+      ""
+     ],
+     [
+      "2B·9 Dead-letter queue: failed runs",
+      "next",
+      "absorb bursts once many users start runs",
+      "",
+      ""
+     ],
+     [
+      "2·11 Backing services: Anti-Corruption Layer adapters",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·6 Gatekeeper (request validation): tool arguments",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·3 API and protocol style: MCP (JSON-RPC)",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·8 Delivery semantics and idempotency: read-only, safe to retry",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·4 Service discovery: Kubernetes Service",
+      "next",
+      "needed once hosted on Kubernetes",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "MCP tool calls (JSON-RPC), read-only",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Agents: the run loop",
+      "on",
+      "",
+      "",
+      "A1 \"Agents\" · O1 run and exit conditions"
+     ],
+     [
+      "Tools",
+      "on",
+      "",
+      "",
+      "O1 \"Defining tools\" · A2"
+     ]
+    ],
+    "practice": [
+     [
+      "Uses tools on environment feedback, in a loop",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Ground truth from tool results each step",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Exit: final-output tool with a specific output type (structured output)",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Exit on errors or maximum turns",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Fully autonomous agent: needs sandbox and guardrails; cost and compounding errors",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Exit on a reply without tool calls: free-text end, harder to check",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Data tools",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Few, purpose-built tools",
+      "on",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Namespacing your tools",
+      "on",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Token efficiency: pagination, filtering, truncation",
+      "on",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Errors that suggest the fix",
+      "on",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Poka-yoke your tools",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Action tools: high-risk; gate behind human approval",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Orchestration tools: only for the manager pattern",
+      "off",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Many overlapping tools: confuse tool choice",
+      "off",
+      "",
+      "",
+      "A2"
+     ]
+    ],
+    "gov": [
+     [
+      "6·2 Deployment and least privilege: read-only credential per store",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [
+    "2B·14 Partitioning and sharding: None: no data of our own",
+    "2B·18 Batch and stream processing: None: per-run reads"
+   ],
+   "key": "remember",
+   "name": "Remember",
+   "input": "Run state",
+   "output": "Resumable run and history",
+   "why": "Pause for a person, survive a crash",
+   "steps": [
+    "1·11"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Relational (PostgreSQL): Amazon RDS; Amazon Aurora · Azure Database for PostgreSQL · Cloud SQL; AlloyDB for PostgreSQL",
+      "next",
+      "durable, queryable run history once shared",
+      "",
+      ""
+     ],
+     [
+      "Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage",
+      "next",
+      "durable, shared audit trail of runs",
+      "",
+      ""
+     ],
+     [
+      "Cache (Redis): Amazon ElastiCache · Azure Managed Redis · Memorystore",
+      "off",
+      "evidence must be live; a cache would serve stale proof",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "LangGraph checkpoints",
+      "on",
+      "",
+      "",
+      "L1"
+     ],
+     [
+      "Run state in memory, checkpoints",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "PostgreSQL run index",
+      "next",
+      "durable, queryable run history once shared",
+      "",
+      ""
+     ],
+     [
+      "Redis for run state",
+      "off",
+      "evidence must be live; a cache would serve stale proof",
+      "",
+      ""
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "SQL: PostgreSQL run index schema",
+      "next",
+      "durable, queryable run history once shared",
+      "",
+      ""
+     ],
+     [
+      "Code: LangGraph state, checkpoints",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·7 Stateless processes: state lives per run",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·12 SQL vs NoSQL and ACID: PostgreSQL run index",
+      "next",
+      "durable, queryable run history once shared",
+      "",
+      ""
+     ],
+     [
+      "2B·13 Replication and read replicas",
+      "off",
+      "no database of our own yet",
+      "",
+      ""
+     ],
+     [
+      "2B·19 Caching strategy: Redis for run state",
+      "off",
+      "evidence must be live; a cache would serve stale proof",
+      "",
+      ""
+     ],
+     [
+      "2B·7 Event streaming: Apache Kafka: None: Dynatrace stores events",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·7 Event streaming: Apache Kafka: Kafka or Event Hubs",
+      "off",
+      "Dynatrace already stores the events",
+      "",
+      ""
+     ],
+     [
+      "2B·7 Event streaming: Apache Kafka: Pub/sub: Amazon Kinesis Data Streams, Amazon MQ · Azure Service Bus · Pub/Sub",
+      "off",
+      "Dynatrace already stores the events",
+      "",
+      ""
+     ],
+     [
+      "2B·14 Partitioning and sharding: Sharding, Raft, Leader Election",
+      "off",
+      "no data of our own to shard",
+      "",
+      ""
+     ],
+     [
+      "2B·18 Batch and stream processing: Apache Flink",
+      "off",
+      "per-run reads only",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "LangGraph checkpointer",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Memory",
+      "on",
+      "",
+      "",
+      "A1 augmented LLM: \"memory\" · A3"
+     ]
+    ],
+    "practice": [
+     [
+      "Working memory within the run",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Pause and resume at checkpoints",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Structured note-taking (agentic memory): notes outside the window",
+      "next",
+      "",
+      "",
+      "A3"
+     ],
+     [
+      "Memory tool across sessions: for long-running projects",
+      "off",
+      "",
+      "",
+      "A3"
+     ]
+    ],
+    "gov": []
+   }
+  },
+  {
+   "notes": [],
+   "key": "check",
+   "name": "Check",
+   "input": "Draft story and fix",
+   "output": "Claims tied to evidence, safe output",
+   "why": "No unsupported claims, no leaked secrets",
+   "steps": [
+    "1·12",
+    "1·13"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS",
+      "next",
+      "rotation and access audit for a shared deployment",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "Claims tied to sources, like Claude Research CitationAgent",
+      "on",
+      "",
+      "",
+      "R8"
+     ],
+     [
+      "evidence.json: every item with an id",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: agent/critic.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: story grounding check, masking",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·11 Backing services: claims checked against evidence from systems of record",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·15 Consistency: CAP and PACELC: no stale proof",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·18 Security and AI risk management: secrets masked",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "Critic node and output guards",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Evaluator-optimizer",
+      "on",
+      "",
+      "",
+      "A1 \"Workflow: Evaluator-optimizer\" · A7"
+     ],
+     [
+      "Guardrails: output validation",
+      "on",
+      "",
+      "",
+      "O1 \"Output validation\", \"PII filter\""
+     ]
+    ],
+    "practice": [
+     [
+      "Evaluator LLM gives feedback in a loop",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Claims backed by quotes; retract unsupported",
+      "on",
+      "",
+      "",
+      "A7"
+     ],
+     [
+      "Permission to say I don't know",
+      "on",
+      "",
+      "",
+      "A7"
+     ],
+     [
+      "Best-of-N verification: N runs, compare",
+      "off",
+      "",
+      "",
+      "A7"
+     ],
+     [
+      "Chain-of-thought verification: explain, then check",
+      "off",
+      "",
+      "",
+      "A7"
+     ],
+     [
+      "Voting: same task run several times",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Output validation",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "PII filter",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Moderation: for public-facing content",
+      "off",
+      "",
+      "linked from protect",
+      "O1"
+     ],
+     [
+      "Continuous monitoring: review outputs over time",
+      "next",
+      "",
+      "",
+      "A6"
+     ]
+    ],
+    "gov": [
+     [
+      "6·8 AI regulation: story says AI-generated",
+      "on",
+      "",
+      "linked from protect",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [],
+   "key": "decide",
+   "name": "Decide",
+   "input": "Story and fix draft",
+   "output": "Approved or rejected, with audit trail",
+   "why": "A person decides any fix",
+   "steps": [
+    "1·14"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "Pub/sub: Amazon Kinesis Data Streams, Amazon MQ · Azure Service Bus · Pub/Sub",
+      "next",
+      "Dynatrace already stores the events",
+      "",
+      ""
+     ],
+     [
+      "Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage",
+      "next",
+      "durable, shared audit trail of runs",
+      "",
+      ""
+     ]
+    ],
+    "components": [
+     [
+      "LangGraph interrupt",
+      "on",
+      "",
+      "",
+      "L1"
+     ],
+     [
+      "Permission before consequential actions, as ChatGPT agent",
+      "on",
+      "",
+      "",
+      "R2"
+     ],
+     [
+      "Run folder: trace, evidence, story, fix draft",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Object storage for run files",
+      "next",
+      "durable, shared audit trail of runs",
+      "",
+      ""
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: interrupt, npm run decide",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·17 Reliability and recovery: run files keep the audit trail",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·6 Publish-subscribe: notify Slack and ticket",
+      "next",
+      "start runs from Davis problems and notify Slack or tickets",
+      "",
+      ""
+     ],
+     [
+      "2B·10 Transactional Outbox and Saga: only if fixes are ever applied",
+      "off",
+      "the agent writes nothing",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "LangGraph interrupt, npm run decide",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Human intervention",
+      "on",
+      "",
+      "",
+      "O1 \"Plan for human intervention\" · A1 · N1"
+     ]
+    ],
+    "practice": [
+     [
+      "High-risk actions: a person approves",
+      "on",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Pause for human feedback at checkpoints",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Exceeding failure thresholds: hand over: after repeated failure",
+      "next",
+      "",
+      "",
+      "O1"
+     ],
+     [
+      "Fully autonomous action: only with sandbox and guardrails",
+      "off",
+      "",
+      "",
+      "A1"
+     ]
+    ],
+    "gov": [
+     [
+      "6·8 AI regulation: a person decides any fix",
+      "on",
+      "",
+      "linked from protect",
+      ""
+     ],
+     [
+      "Human-AI configuration risk managed",
+      "on",
+      "",
+      "",
+      "N1"
+     ]
+    ]
+   }
+  },
+  {
+   "notes": [],
+   "key": "observe",
+   "name": "Observe and govern",
+   "input": [
+    "Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage",
+    "next",
+    "",
+    "durable, shared audit trail of runs"
+   ],
+   "output": "Evals, budgets, security, traces",
+   "why": "Prove it works, keep it safe and in budget",
+   "steps": [
+    "X1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "floors": {
+    "cloud": [
+     [
+      "CI/CD: AWS CodePipeline · Azure DevOps · Cloud Build",
+      "next",
+      "block bad releases automatically",
+      "",
+      ""
+     ],
+     [
+      "API gateway: Amazon API Gateway · Azure API Management · API Gateway",
+      "next",
+      "only when the app is shared or hosted; today one local process",
+      "",
+      ""
+     ],
+     [
+      "Identity and access: AWS IAM · Microsoft Entra ID; Azure RBAC · Identity and Access Management (IAM)",
+      "next",
+      "each user's own scoped access for shared use",
+      "",
+      ""
+     ],
+     [
+      "Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS",
+      "next",
+      "rotation and access audit for a shared deployment",
+      "",
+      ""
+     ],
+     [
+      "2·14 Monitoring and SLOs: Monitoring, logs, traces: Amazon CloudWatch · Azure Monitor; Application Insights · Cloud Monitoring; Cloud Trace",
+      "next",
+      "export traces to Dynatrace; SLOs once hosted"
+     ],
+     [
+      "2·16 Build, release, run: CI/CD: AWS CodePipeline · Azure DevOps · Cloud Build",
+      "next",
+      "block bad releases automatically"
+     ],
+     [
+      "2·17 Reliability and recovery: Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage",
+      "next",
+      "durable, shared audit trail of runs"
+     ]
+    ],
+    "components": [
+     [
+      "Own 22 eval tasks",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "HolmesGPT run on our evals",
+      "next",
+      "compare it before building more",
+      "",
+      "A4"
+     ],
+     [
+      "Public benchmarks",
+      "off",
+      "not our incidents",
+      "",
+      "A4"
+     ],
+     [
+      "evals/tasks.json, reports",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Tasks from real past problems",
+      "next",
+      "the eval that counts",
+      "",
+      ""
+     ],
+     [
+      "OWASP Top 10 for Agentic Applications",
+      "on",
+      "",
+      "",
+      "W1"
+     ],
+     [
+      "Pinned versions and lockfile",
+      "on",
+      "",
+      "",
+      "W1"
+     ],
+     [
+      "2·14 Monitoring and SLOs: One trace per run, gen_ai.* names",
+      "on",
+      ""
+     ],
+     [
+      "2·14 Monitoring and SLOs: OTLP export to Dynatrace; SLOs",
+      "next",
+      "export traces to Dynatrace; SLOs once hosted"
+     ],
+     [
+      "2·17 Reliability and recovery: Stateless re-run",
+      "on",
+      ""
+     ],
+     [
+      "2·17 Reliability and recovery: Backups with RTO and RPO",
+      "next",
+      "once run files are the audit trail"
+     ]
+    ],
+    "code": [
+     [
+      "TypeScript eval harness",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: eval.mjs, evals/tasks.json",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: test/stores.test.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: config.mjs budgets",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Code: products.json, per-server env, guards.mjs",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "sd": [
+     [
+      "2·16 Build, release, run: tests and evals gate a release",
+      "next",
+      "block bad releases automatically",
+      "",
+      ""
+     ],
+     [
+      "2·11 Backing services: contract check on connect",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·5 Rate Limiting and Throttling",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·19 Cost Optimization",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·20 Rate limiting algorithm: token bucket",
+      "next",
+      "fair use per user once shared",
+      "",
+      ""
+     ],
+     [
+      "2·4 Identity and access management",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·18 Security and AI risk management",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2·15 Config and dependencies: secrets in the environment",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "2B·24 Delegated authorization: OAuth 2.0 per user",
+      "next",
+      "each user's own scoped access for shared use",
+      "",
+      ""
+     ]
+    ],
+    "joint": [
+     [
+      "Traces, eval harness, budget config",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "pattern": [
+     [
+      "Evals",
+      "on",
+      "",
+      "",
+      "A4 \"Demystifying evals\" · O1"
+     ],
+     [
+      "Evaluating tools",
+      "on",
+      "",
+      "",
+      "A2 \"Running an evaluation\""
+     ],
+     [
+      "Stopping conditions",
+      "on",
+      "",
+      "",
+      "A1 \"stopping conditions\" · O1 \"maximum number of turns\""
+     ],
+     [
+      "Agentic security risks",
+      "on",
+      "",
+      "",
+      "W1 \"ASI01 to ASI10\" · M1"
+     ]
+    ],
+    "practice": [
+     [
+      "Tasks, trials, graders, harness",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Code-based graders first",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Model graders calibrated by people",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Capability and regression suites",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "pass^k when consistency matters",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Start with 20 to 50 real failures",
+      "on",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Production monitoring: real behaviour at scale",
+      "next",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "A/B testing: needs real traffic",
+      "off",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "User feedback: sparse, self-selected",
+      "off",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Systematic human studies: gold standard, slow",
+      "off",
+      "",
+      "",
+      "A4"
+     ],
+     [
+      "Prototype, then evaluate on realistic tasks",
+      "on",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Refine descriptions from results",
+      "on",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Agents analyse transcripts and improve tools: faster iteration",
+      "next",
+      "",
+      "",
+      "A2"
+     ],
+     [
+      "Maximum number of iterations or turns",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Spend latency and cost only for real gains",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Unbounded loops: cost and compounding errors",
+      "off",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Defend ASI01 goal hijack, ASI02 tool misuse, ASI03 privilege abuse",
+      "on",
+      "",
+      "",
+      "W1"
+     ],
+     [
+      "ASI08 cascading failures contained",
+      "on",
+      "",
+      "",
+      "W1"
+     ],
+     [
+      "Scope minimization",
+      "on",
+      "",
+      "",
+      "M1"
+     ],
+     [
+      "SSRF protections",
+      "on",
+      "",
+      "",
+      "M1"
+     ],
+     [
+      "Test in sandboxed environments",
+      "on",
+      "",
+      "",
+      "A1"
+     ],
+     [
+      "Token passthrough: forbidden by the spec",
+      "off",
+      "",
+      "",
+      "M1"
+     ],
+     [
+      "Broad standing scopes: privilege abuse risk",
+      "off",
+      "",
+      "",
+      "M1"
+     ]
+    ],
+    "gov": [
+     [
+      "6·3 Testing: 66 tests",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "6·4 Evals as the release gate",
+      "next",
+      "block bad releases automatically",
+      "",
+      ""
+     ],
+     [
+      "6·7 Cost per run",
+      "on",
+      "",
+      "linked from think",
+      ""
+     ],
+     [
+      "6·2 Least privilege",
+      "on",
+      "",
+      "",
+      ""
+     ],
+     [
+      "6·9 AI management system: NIST now, ISO/IEC 42001 next",
+      "on",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  }
+ ],
+ "plinth": [
+  [
+   "Single instance",
+   "on",
+   ""
+  ],
+  [
+   "Horizontal Pod Autoscaler",
+   "next",
+   "shared hosting and scaling once many teams use it"
+  ],
+  [
+   "Managed Kubernetes: Amazon EKS · Azure Kubernetes Service (AKS) · Google Kubernetes Engine (GKE)",
+   "next",
+   "shared hosting and scaling once many teams use it"
+  ],
+  [
+   "Secrets and keys: AWS Secrets Manager; AWS KMS · Azure Key Vault · Secret Manager; Cloud KMS",
+   "next",
+   "rotation and access audit for a shared deployment"
+  ],
+  [
+   "Terraform for Dynatrace resources (OMI practice)",
+   "on",
+   ""
+  ],
+  [
+   "Amazon EKS · AKS · GKE for the agent",
+   "next",
+   "shared hosting and scaling once many teams use it"
+  ]
+ ],
+ "ext": {
+  "model": {
+   "name": "Model provider (approved vendor)",
+   "items": [
+    [
+     "Claude Haiku 5.5 and Sonnet 5.5 via Anthropic API",
+     "on",
+     ""
+    ],
+    [
+     "Same models via Amazon Bedrock · Microsoft Foundry · Google Cloud's Agent Platform",
+     "next",
+     "",
+     "same Claude models under your own cloud agreement"
+    ],
+    [
+     "OpenAI / Ollama fallback: blocked by data policy",
+     "off",
+     "",
+     "blocked by data policy until governance sign-off"
+    ]
+   ]
+  },
+  "records": {
+   "name": "Systems of record (read only over MCP)",
+   "items": [
+    [
+     "Dynatrace MCP 2.1.2 (pinned): problems, logs, metrics",
+     "on",
+     ""
+    ],
+    [
+     "Kubernetes MCP 0.1.3 (pinned): pods, events",
+     "on",
+     ""
+    ],
+    [
+     "GitHub: commits, PRs",
+     "on",
+     ""
+    ],
+    [
+     "Jira: past work, context only",
+     "on",
+     ""
+    ],
+    [
+     "Docs: allow-listed hosts",
+     "on",
+     ""
+    ],
+    [
+     "Vector index / OpenSearch: off, stale proof",
+     "off",
+     "",
+     "a copy of the proof that goes stale; we read live instead"
+    ]
+   ]
+  }
+ },
+ "sources": {
+  "A1": {
+   "t": "Anthropic, Building effective agents",
+   "u": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "A2": {
+   "t": "Anthropic, Writing effective tools for agents",
+   "u": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+  },
+  "A3": {
+   "t": "Anthropic, Effective context engineering for AI agents",
+   "u": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  "A4": {
+   "t": "Anthropic, Demystifying evals for AI agents",
+   "u": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "A5": {
+   "t": "Anthropic, API errors",
+   "u": "https://platform.claude.com/docs/en/api/errors"
+  },
+  "A6": {
+   "t": "Anthropic, Mitigate jailbreaks and prompt injections",
+   "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+  },
+  "A7": {
+   "t": "Anthropic, Reduce hallucinations",
+   "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  "O1": {
+   "t": "OpenAI, A practical guide to building agents",
+   "u": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"
+  },
+  "W1": {
+   "t": "OWASP Top 10 for Agentic Applications",
+   "u": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/"
+  },
+  "M1": {
+   "t": "MCP specification, Security best practices",
+   "u": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices"
+  },
+  "N1": {
+   "t": "NIST AI 600-1, Generative AI Profile",
+   "u": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+  },
+  "T1": {
+   "t": "OpenTelemetry, GenAI semantic conventions",
+   "u": "https://github.com/open-telemetry/semantic-conventions-genai"
+  },
+  "S1": {
+   "t": "Google SRE Book, Effective troubleshooting",
+   "u": "https://sre.google/sre-book/effective-troubleshooting/"
+  },
+  "D1": {
+   "t": "Dynatrace, Root cause analysis",
+   "u": "https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis"
+  },
+  "Z1": {
+   "t": "Azure Architecture Center, Cloud design patterns",
+   "u": "https://learn.microsoft.com/en-us/azure/architecture/patterns/"
+  },
+  "W2": {
+   "t": "AWS Well-Architected Framework, pillars",
+   "u": "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"
+  },
+  "F1": {
+   "t": "The Twelve-Factor App",
+   "u": "https://12factor.net/"
+  },
+  "S2": {
+   "t": "Google SRE Book, ch 4, 6, 19 to 22",
+   "u": "https://sre.google/sre-book/table-of-contents/"
+  },
+  "C1": {
+   "t": "Gilbert and Lynch (2002), Brewer's Conjecture: the CAP theorem",
+   "u": "https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf"
+  },
+  "DC": {
+   "t": "Our design choice, not from a source",
+   "u": ""
+  },
+  "AS": {
+   "t": "Microsoft, Architecture styles",
+   "u": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/"
+  },
+  "MZ": {
+   "t": "Microsoft, Asynchronous messaging options",
+   "u": "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/messaging"
+  },
+  "KF": {
+   "t": "Apache Kafka, Introduction",
+   "u": "https://kafka.apache.org/intro"
+  },
+  "RB": {
+   "t": "RabbitMQ, AMQP 0-9-1 model explained",
+   "u": "https://www.rabbitmq.com/tutorials/amqp-concepts"
+  },
+  "SQ": {
+   "t": "AWS, What is Amazon SQS",
+   "u": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+  },
+  "OB": {
+   "t": "Microsoft, Transactional Outbox pattern",
+   "u": "https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-outbox-cosmos"
+  },
+  "BJ": {
+   "t": "AWS Builders' Library, Timeouts, retries, backoff with jitter",
+   "u": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+  },
+  "TB": {
+   "t": "AWS, API Gateway request throttling (token bucket)",
+   "u": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+  },
+  "CB": {
+   "t": "AWS, Caching best practices",
+   "u": "https://aws.amazon.com/caching/best-practices/"
+  },
+  "RD": {
+   "t": "Redis, Key eviction",
+   "u": "https://redis.io/docs/latest/develop/reference/eviction/"
+  },
+  "PG": {
+   "t": "PostgreSQL, High availability and replication",
+   "u": "https://www.postgresql.org/docs/current/high-availability.html"
+  },
+  "DY": {
+   "t": "DeCandia et al. (2007), Dynamo (Amazon)",
+   "u": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+  },
+  "PA": {
+   "t": "Abadi (2012), PACELC: consistency tradeoffs",
+   "u": "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf"
+  },
+  "RF": {
+   "t": "Raft consensus algorithm",
+   "u": "https://raft.github.io/"
+  },
+  "OS": {
+   "t": "AWS, What is Amazon OpenSearch Service",
+   "u": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
+  },
+  "FL": {
+   "t": "Apache Flink, Architecture",
+   "u": "https://flink.apache.org/what-is-flink/flink-architecture/"
+  },
+  "GR": {
+   "t": "gRPC, Introduction",
+   "u": "https://grpc.io/docs/what-is-grpc/introduction/"
+  },
+  "WS": {
+   "t": "RFC 6455, The WebSocket Protocol",
+   "u": "https://www.rfc-editor.org/rfc/rfc6455"
+  },
+  "OA": {
+   "t": "RFC 6749, The OAuth 2.0 Authorization Framework",
+   "u": "https://www.rfc-editor.org/rfc/rfc6749"
+  },
+  "KS": {
+   "t": "Kubernetes, Service",
+   "u": "https://kubernetes.io/docs/concepts/services-networking/service/"
+  },
+  "HP": {
+   "t": "Kubernetes, Horizontal Pod Autoscaling",
+   "u": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+  },
+  "RP": {
+   "t": "AWS Well-Architected, Disaster recovery objectives",
+   "u": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+  },
+  "D2": {
+   "t": "AWS, Databases (purpose-built types)",
+   "u": "https://aws.amazon.com/products/databases/"
+  },
+  "D3": {
+   "t": "Dynatrace, Workflows: event triggers",
+   "u": "https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/trigger/event-trigger"
+  },
+  "K1": {
+   "t": "Kubernetes, Role Based Access Control Good Practices",
+   "u": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  "S3": {
+   "t": "Google SRE Book, Testing for Reliability",
+   "u": "https://sre.google/sre-book/testing-reliability/"
+  },
+  "R6": {
+   "t": "Anthropic, Model deprecations",
+   "u": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  },
+  "R7": {
+   "t": "Anthropic, Pricing",
+   "u": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  "E1": {
+   "t": "European Commission, AI Act (regulatory framework)",
+   "u": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"
+  },
+  "I1": {
+   "t": "ISO/IEC 42001:2023, AI management system (IEC webstore)",
+   "u": "https://webstore.iec.ch/publication/90574"
+  }
+ }
+};
 const SRC=DATA.sources;
 const STC={on:'#3DDC97',next:'#F5B942',off:'#5B6475'};
-const KIND={'Agentic concept':'Agentic','System design':'System design','Tools and products':'Tools','Data':'Data','Cloud':'Cloud','Operate and govern':'Operate'};
+
 const isTouch=matchMedia('(pointer:coarse)').matches; const isPhone=()=>innerWidth<720||(isTouch&&innerHeight<500);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:document.getElementById('scene'),antialias:true});}catch(e){document.getElementById('nogl').style.display='flex';throw e}
@@ -1205,7 +4094,7 @@ const controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.enableZoom=true;controls.zoomSpeed=0.8; controls.rotateSpeed=0.8; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.44; controls.minPolarAngle=Math.PI*0.1; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
 function setControls(){ if(isTouch){controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}} else {controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
   controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
-  document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Two-finger swipe or drag to rotate · pinch to zoom · Shift+drag to move · buttons bottom right · click a tower'}
+  document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a building':'Two-finger swipe or drag to rotate · pinch to zoom · Shift+drag to move · buttons bottom right · click a building'}
 setControls();
 scene.add(new THREE.HemisphereLight('#a9bbff','#0a0d13',0.8));
 const L1=new THREE.DirectionalLight('#ffffff',0.8);L1.position.set(40,80,60);scene.add(L1);
@@ -1237,125 +4126,107 @@ function labelSprite(text,size=1.6,col='#E8EAF0',step=null,stepCol='#B7AEFF'){
   x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;x.fillStyle=col;x.textBaseline='middle';x.fillText(text,24+pre,c.height/2);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w/c.height*size,size,1);s.userData.prio=step!==null?3:1;LABELS.push(s);return s}
 const statusOf=items=>items.some(i=>i[1]==='on')?'on':items.some(i=>i[1]==='next')?'next':'off';
+// ---------- city model: 12 capability buildings; app system design below, joint, agentic design on top ----------
+const LEVELS=[ // bottom to top
+ {k:'cloud',name:'Cloud',col:'#38BDF8',band:'App system design'},
+ {k:'components',name:'Components and tools',col:'#3B6FD8',band:'App system design'},
+ {k:'code',name:'Code and languages',col:'#14B8A6',band:'App system design'},
+ {k:'sd',name:'System design pattern',col:'#6366F1',band:'App system design'},
+ {k:'joint',name:'Joint: agent calls the app',col:'#E8F6FF',band:'Joint'},
+ {k:'pattern',name:'Agentic pattern',col:'#8B5CF6',band:'Agentic design'},
+ {k:'practice',name:'Agentic practice',col:'#C4B5FD',band:'Agentic design'},
+ {k:'gov',name:'Governance',col:'#A21CAF',band:'Agentic design'}];
+const KIND={};LEVELS.forEach(l=>KIND[l.name]=l.name);
+const FW=4.6, FH=1.25, GAPY=0.22, SPX=9.5;
+const floors=[]; const towers={}; const PLATLINKS=[]; const dots=[];
+function shade(hex,f){const c=new THREE.Color(hex);c.multiplyScalar(f);return '#'+c.getHexString()}
+// simple level icons drawn with canvas paths (generic, no brand marks)
+function icon(x,k,cx,cy,s,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=s*0.12;x.lineJoin='round';x.lineCap='round';x.beginPath();
+ if(k==='cloud'){x.arc(cx-s*.25,cy+s*.05,s*.28,Math.PI*.5,Math.PI*1.5);x.arc(cx+s*.02,cy-s*.15,s*.33,Math.PI,0);x.arc(cx+s*.3,cy+s*.08,s*.25,-Math.PI*.5,Math.PI*.5);x.closePath();x.stroke()}
+ else if(k==='components'){x.ellipse(cx,cy-s*.32,s*.38,s*.14,0,0,7);x.moveTo(cx-s*.38,cy-s*.32);x.lineTo(cx-s*.38,cy+s*.32);x.ellipse(cx,cy+s*.32,s*.38,s*.14,0,Math.PI,0,true);x.lineTo(cx+s*.38,cy-s*.32);x.stroke()}
+ else if(k==='code'){x.font=`800 ${s*.8}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('</>',cx,cy+s*.04)}
+ else if(k==='sd'){const P=[[-.35,-.3],[.35,-.3],[0,.35]];P.forEach(([a,b])=>{x.moveTo(cx+a*s+s*.12,cy+b*s);x.arc(cx+a*s,cy+b*s,s*.12,0,7)});x.moveTo(cx-.35*s,cy-.3*s);x.lineTo(cx+.35*s,cy-.3*s);x.lineTo(cx,cy+.35*s);x.closePath();x.stroke()}
+ else if(k==='joint'){x.arc(cx-s*.18,cy,s*.2,Math.PI*.3,Math.PI*1.7);x.moveTo(cx+s*.06,cy-s*.19);x.arc(cx+s*.18,cy,s*.2,-Math.PI*.7,Math.PI*.7);x.moveTo(cx-s*.15,cy);x.lineTo(cx+s*.15,cy);x.stroke()}
+ else if(k==='pattern'){x.arc(cx,cy,s*.34,Math.PI*.15,Math.PI*1.75);x.stroke();x.beginPath();x.moveTo(cx+s*.36,cy-s*.32);x.lineTo(cx+s*.28,cy-s*.05);x.lineTo(cx+s*.05,cy-s*.2);x.closePath();x.fill()}
+ else if(k==='practice'){[-.25,0,.25].forEach(o=>{x.moveTo(cx-s*.38,cy+o*s);x.lineTo(cx-s*.28,cy+o*s+s*.08);x.lineTo(cx-s*.12,cy+o*s-s*.1);x.moveTo(cx,cy+o*s);x.lineTo(cx+s*.4,cy+o*s)});x.stroke()}
+ else if(k==='gov'){x.moveTo(cx,cy-s*.42);x.lineTo(cx+s*.34,cy-s*.28);x.lineTo(cx+s*.3,cy+s*.12);x.quadraticCurveTo(cx+s*.2,cy+s*.34,cx,cy+s*.44);x.quadraticCurveTo(cx-s*.2,cy+s*.34,cx-s*.3,cy+s*.12);x.lineTo(cx-s*.34,cy-s*.28);x.closePath();x.stroke()}
+ x.restore()}
+function floorTex(lv,items){const W=640,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const joint=lv.k==='joint',bg=joint?'#0E2230':shade(lv.col,0.42),fg=joint?'#E8F6FF':'#FFFFFF';
+ const sst=items.some(i=>i[1]==='on')?'on':'next';x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=STC[sst];x.fillRect(0,0,W,12);x.fillRect(0,H-6,W,6);
+ const vis=items.filter(i=>i[1]!=='off');
+ icon(x,lv.k,64,74,74,fg);
+ x.fillStyle=fg;x.textBaseline='middle';x.font='700 40px Inter, sans-serif';let t=lv.name.toUpperCase();if(t.length>20)t=t.replace('SYSTEM DESIGN','SD').replace(': AGENT CALLS THE APP','').replace(' AND ',' & ');x.fillText(t,118,56);
+ x.font='500 29px Inter, sans-serif';x.fillStyle='rgba(255,255,255,.88)';
+ const line=vis.length?vis.map(i=>i[0].replace(/^(Code: |2B?·\d+ )/,'')).join(' · '):'Empty slot: not needed';let s=line;while(x.measureText(s).width>W-136&&s.length>4)s=s.slice(0,-2);if(s!==line)s=s.slice(0,-1)+'…';x.fillText(s,118,108);
+ const on=items.filter(i=>i[1]==='on').length,nx=items.filter(i=>i[1]==='next').length,of=items.filter(i=>i[1]==='off').length;
+ x.font='600 24px Inter, sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText(`${on} on · ${nx} next · ${of} off`,118,146);
+ const tx=new THREE.CanvasTexture(c);tx.anisotropy=renderer.capabilities.getMaxAnisotropy();return tx}
+const JOBS=DATA.jobs;
+function buildBuilding(j,n,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let y=0.12;
+ const t={id:j.key,name:j.name,num:n,job:j};
+ LEVELS.forEach(lv=>{const items=j.floors[lv.k]||[],vis=items.filter(i=>i[1]!=='off'),st=vis.some(i=>i[1]==='on')?'on':vis.length?'next':'empty';
+  let m;
+  if(st==='empty'){m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),new THREE.MeshBasicMaterial({color:'#5B6475',transparent:true,opacity:0.0,depthWrite:false}));
+    const ed=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#5B6475',transparent:true,opacity:.7}));m.add(ed);}
+  else{const tex=floorTex(lv,items),op=st==='next'?0.5:1,joint=lv.k==='joint';
+    const side=joint?new THREE.MeshStandardMaterial({map:tex,transparent:true,opacity:.85,roughness:.2,metalness:.1}):new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true,opacity:op});
+    const cap=new THREE.MeshBasicMaterial({color:joint?'#BFEFFF':lv.col,transparent:true,opacity:joint?.6:op});
+    m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),[side,side,cap,cap,side,side]);
+    if(joint||st==='next'){const ed=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:joint?'#BFEFFF':STC.next}));m.add(ed)}}
+  m.position.set(0,y+FH/2,0);g.add(m);
+  const rec={mesh:m,tower:t,floor:{kind:lv.name,items,level:lv.k},text:(j.name+' '+lv.name+' '+items.map(i=>i[0]).join(' ')).toLowerCase(),empty:st==='empty'};m.userData.rec=rec;floors.push(rec);
+  y+=FH+GAPY});
+ const lab=labelSprite(j.name,1.7,'#E8EAF0',n,j.key==='observe'?'#E8EAF0':'#B7AEFF');lab.position.set(x,y+0.9,z);lab.center.set(0.5,0);scene.add(lab);
+ towers[j.key]={t,g,x,z,top:y,lab}}
+// layout: run order along a U. Front row left to right, back row right to left, Observe and govern behind, watching all
+const order=JOBS.filter(j=>j.key!=='observe'), FRONT=order.slice(0,6), BACK=order.slice(6);
+FRONT.forEach((j,i)=>buildBuilding(j,i+1,(-2.5+i)*SPX,9));
+BACK.forEach((j,i)=>buildBuilding(j,i+7,(2.5-i)*SPX,-9));
+const OBS=JOBS.find(j=>j.key==='observe');buildBuilding(OBS,12,0,-25);
+// END after Decide, START before Receive
+{const d=towers[BACK[BACK.length-1].key];
+ const e=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.4,32),new THREE.MeshBasicMaterial({color:'#3DDC97'}));e.position.set(d.x-SPX,0.3,d.z);scene.add(e);
+ const el=labelSprite('END: a person decides',1.7,'#FFFFFF','✓','#3DDC97');el.position.set(d.x-SPX,1.2,d.z);el.center.set(0.5,0);scene.add(el);towers.END={x:d.x-SPX,z:d.z,top:0.5}
+ const r=towers[FRONT[0].key];const s=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.4,32),new THREE.MeshBasicMaterial({color:'#F2A7C3'}));s.position.set(r.x-SPX,0.3,r.z);scene.add(s);
+ const sl=labelSprite('START: problem or ask',1.7,'#FFFFFF','▶','#F2A7C3');sl.position.set(r.x-SPX,1.2,r.z);sl.center.set(0.5,0);scene.add(sl);towers.START={x:r.x-SPX,z:r.z,top:0.5}}
+function tube(curve,col,op=.8,r=0.12,dashed=false){const m=new THREE.Mesh(new THREE.TubeGeometry(curve,200,r,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op}));scene.add(m);return m}
+function arrowOn(c,u,col){const p=c.getPoint(u),tg=c.getTangent(u);const m=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.85,12),new THREE.MeshBasicMaterial({color:col}));m.position.copy(p);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg.clone().normalize());scene.add(m)}
+// run road at ground level, in front of the front row and behind the back row
+const road=['START',...order.map(j=>j.key),'END'].map(id=>{const o=towers[id];return new THREE.Vector3(o.x,0.3,o.z+(o.z>0?3.6:-3.6))});
+const flow=new THREE.CatmullRomCurve3(road,false,'catmullrom',.25);tube(flow,'#D9D3FF',.85);for(let k=1;k<30;k++)arrowOn(flow,k/30,'#B7AEFF');
+for(let i=0;i<16;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,10),new THREE.MeshBasicMaterial({color:'#FFFFFF'}));s.userData={c:flow,o:i/16};scene.add(s);dots.push(s)}
+// loop-backs: Act -> Think (run loop) and Check -> Act (retry)
+function loop(a,b,h=7,col='#B7AEFF'){const A=towers[a],B=towers[b];const p0=new THREE.Vector3(A.x,A.top+0.3,A.z),p1=new THREE.Vector3(B.x,B.top+0.3,B.z),m=p0.clone().add(p1).multiplyScalar(.5);m.y+=h;
+ const c=new THREE.QuadraticBezierCurve3(p0,m,p1);tube(c,col,.55,0.07);arrowOn(c,0.92,col);return c}
+const loops=[loop('act','think',9),loop('check','act',6),loop('act','understand',11)];
+// trust boundaries: model provider and systems of record (red glass)
+function ext(e,x,z,id){const items=e.items;let y=0.12;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t={id,name:e.name,ext:e};
+ items.forEach(it=>{const st=it[1],c=document.createElement('canvas');c.width=640;c.height=110;const q=c.getContext('2d');q.fillStyle='#2A1416';q.fillRect(0,0,640,110);q.fillStyle=STC[st]||'#5B6475';q.fillRect(0,0,640,8);
+   q.fillStyle=st==='off'?'#9AA3B8':'#FFE3E3';q.font='600 30px Inter, sans-serif';q.textBaseline='middle';let s=it[0];while(q.measureText(s).width>600&&s.length>4)s=s.slice(0,-2);if(s!==it[0])s=s.slice(0,-1)+'…';q.fillText(s,20,60);
+   const tx=new THREE.CanvasTexture(c);const side=new THREE.MeshStandardMaterial({map:tx,transparent:true,opacity:st==='off'?.45:1});const cap=new THREE.MeshBasicMaterial({color:STC[st]||'#5B6475',transparent:true,opacity:st==='off'?.45:1});
+   const m=new THREE.Mesh(new THREE.BoxGeometry(FW,0.9,FW),[side,side,cap,cap,side,side]);m.position.set(0,y+0.45,0);g.add(m);
+   const rec={mesh:m,tower:t,floor:{kind:'Outside our process',items:[it]},text:(e.name+' '+it[0]).toLowerCase()};m.userData.rec=rec;floors.push(rec);y+=1.0});
+ const h=y+0.6,wall=new THREE.BoxGeometry(FW+2,h,FW+2);const ed=new THREE.LineSegments(new THREE.EdgesGeometry(wall),new THREE.LineBasicMaterial({color:'#FF5D5D'}));ed.position.set(x,h/2,z);scene.add(ed);
+ const gl=new THREE.Mesh(wall,new THREE.MeshBasicMaterial({color:'#FF5D5D',transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}));gl.position.copy(ed.position);scene.add(gl);
+ const lab=labelSprite(e.name,1.4,'#FFB4B4');lab.position.set(x,h+0.6,z);lab.center.set(0.5,0);scene.add(lab);towers[id]={t,x,z,top:h,lab}}
+ext(DATA.ext.model,3.6*SPX,9,'MP');ext(DATA.ext.records,3.6*SPX,-9,'SR');
+function arc(a,b,col='#FF8A8A'){const A=towers[a],B=towers[b];const p0=new THREE.Vector3(A.x,A.top*0.55,A.z),p1=new THREE.Vector3(B.x,B.top*0.55,B.z),m=p0.clone().add(p1).multiplyScalar(.5);m.y+=6;const c=new THREE.QuadraticBezierCurve3(p0,m,p1);tube(c,col,.6,0.07);arrowOn(c,0.9,col);
+ for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.18,8,8),new THREE.MeshBasicMaterial({color:'#FFC2C2'}));s.userData={c,o:i/3};scene.add(s);dots.push(s)}return c}
+['think','protect','check'].forEach(k=>arc(k,'MP'));['act','understand','remember'].forEach(k=>arc(k,'SR'));
+// Observe and govern watches every building: faint lines at ground level
+order.forEach(j=>{const o=towers[j.key],c=new THREE.LineCurve3(new THREE.Vector3(0,0.2,-25+FW/2+0.5),new THREE.Vector3(o.x,0.2,o.z));const m=tube(c,'#E8EAF0',.12,0.04);m.userData.base=.12;PLATLINKS.push({mesh:m,a:'observe',b:j.key})});
+// runtime band on the plinth, front edge
+const RUNT={id:'RUN',name:'Plinth: runtime under every building',job:{key:'RUN',name:'Plinth: runtime under every building',input:'',output:'',why:'Every building runs on this',steps:[],floors:{plinth:DATA.plinth},notes:[]}};
+{const c=document.createElement('canvas');c.width=2400;c.height=150;const x=c.getContext('2d');x.fillStyle='#1B2547';x.fillRect(0,0,2400,150);x.fillStyle='#C8D3FF';x.font='700 52px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.fillText('PLINTH · RUNS ON: EKS · AKS · GKE  +  autoscaling  ·  secrets  ·  Terraform IaC   (tap)',1200,76);const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
+ const W=6*SPX+6,band=new THREE.Mesh(new THREE.BoxGeometry(W,0.25,2.6),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial(i===2?{map:tx}:{color:'#1B2547'})));band.position.set(0,0.13,16.5);scene.add(band);
+ const rec={mesh:band,tower:RUNT,floor:{kind:'Runtime',items:DATA.plinth},text:('plinth runtime '+DATA.plinth.map(i=>i[0]).join(' ')).toLowerCase()};band.userData.rec=rec;floors.push(rec);towers.RUN={t:RUNT,x:0,z:16.5,top:0.3}}
 
-// ---------- build ----------
-const FW=4.2, FH=1.55, GAPY=0.55, SPX=8.6;
-const floors=[]; let LBL=0; // {mesh, tower, floor, text}
-const towers={};
-function buildTower(t,x,z){
-  let y=0.12; const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  t.floors.forEach((f,k)=>{
-    const st=statusOf(f.items), tex=floorTex(KIND[f.kind]||f.kind,f.items);
-    const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true});
-    const cap=new THREE.MeshBasicMaterial({color:STC[st],transparent:true});
-    const m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),[side,side,cap,cap,side,side]);
-    m.position.set(0,y+FH/2,0);g.add(m);
-    const band=new THREE.Mesh(new THREE.BoxGeometry(0.5,GAPY,0.5),new THREE.MeshBasicMaterial({color:'#3A4357',transparent:true}));band.position.set(0,y+FH+GAPY/2,0);g.add(band);
-    const rec={mesh:m,band,tower:t,floor:f,text:(t.id+' '+t.name+' '+f.kind+' '+f.items.map(i=>i[0]+' '+(i[2]||'')).join(' ')).toLowerCase()};
-    m.userData.rec=rec;floors.push(rec);y+=FH+GAPY});
-  const si=flowIds.indexOf(t.id);const lab=si<0?labelSprite(`${t.id} ${t.name}`,1.55):labelSprite(t.name.replace(/:.*$/,''),1.6,'#E8EAF0',si,si===0?'#F2A7C3':'#B7AEFF');lab.position.set(x,y+(si<0?1.0+(LBL++%3)*1.35:1.1),z);lab.center.set(0.5,0);
-  if(si>=0){const st=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.9,6),new THREE.MeshBasicMaterial({color:si===0?'#F2A7C3':'#B7AEFF'}));st.position.set(x,y+0.55,z);scene.add(st)}scene.add(lab);
-  towers[t.id]={t,g,x,z,top:y,lab};
-}
-const T=DATA.towers, flowIds=['T',...Array.from({length:14},(_,i)=>'1·'+(i+1))];
-const rowA=flowIds.slice(0,8), rowB=flowIds.slice(8);
-rowA.forEach((id,i)=>buildTower(T.find(t=>t.id===id),-3.5*SPX+i*SPX,8));
-rowB.forEach((id,i)=>buildTower(T.find(t=>t.id===id),3.5*SPX-i*SPX,-8));
-const crossIds=['X1','X2','X3','X4'];
-crossIds.forEach((id,i)=>buildTower(T.find(t=>t.id===id),-1.5*SPX+i*SPX,-26));
-const xl=labelSprite('Across every step',1.4,'#B7AEFF');xl.position.set(0,0.8,-30.5);scene.add(xl);
-
-// external districts: model provider and systems of record, red glass walls
-function buildExt(e,x,z,id){
-  const t={id,name:e.name,floors:e.items.map(it=>({kind:id==='MP'?'Model provider':'System of record',items:[it]})),src:'',why:''};
-  let y=0.12;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
-  t.floors.forEach(f=>{const st=f.items[0][1],tex=faceTex(id==='MP'?'Model':'Store',f.items);
-    const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true}),cap=new THREE.MeshBasicMaterial({color:STC[st],transparent:true});
-    const m=new THREE.Mesh(new THREE.BoxGeometry(FW,1.05,FW),[side,side,cap,cap,side,side]);m.position.set(0,y+0.525,0);g.add(m);
-    const rec={mesh:m,tower:t,floor:f,text:(e.name+' '+f.items[0][0]).toLowerCase()};m.userData.rec=rec;floors.push(rec);y+=1.15});
-  const h=y+0.6, wall=new THREE.BoxGeometry(FW+2.4,h,FW+2.4);
-  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(wall),new THREE.LineBasicMaterial({color:'#FF5D5D',transparent:true,opacity:.8}));ed.position.set(x,h/2,z);scene.add(ed);
-  const gl=new THREE.Mesh(wall,new THREE.MeshBasicMaterial({color:'#FF5D5D',transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide}));gl.position.copy(ed.position);scene.add(gl);
-  const lab=labelSprite(e.name,1.2,'#FFB4B4');lab.position.set(x,h+1.1,z);scene.add(lab);
-  towers[id]={t,g,x,z,top:h,lab};
-}
-buildExt(DATA.ext.model,43,8,'MP');
-buildExt(DATA.ext.records,43,-8,'SR');
-
-// ---------- system design integrated into the flow ----------
-const PL=n=>DATA.platform.find(p=>p.name.startsWith(n));let BL=0;
-function block(id,name,items,x,z,w=4.2,h=1.3,why=''){
-  const st=statusOf(items),tex=faceTex(name.replace(/ · .*$/,''),items);
-  const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true}),cap=new THREE.MeshBasicMaterial({color:STC[st],transparent:true});
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),[side,side,cap,cap,side,side]);m.position.set(x,h/2+0.12,z);scene.add(m);
-  const t={id,name,floors:[{kind:'System design',items}],src:'',why};
-  const rec={mesh:m,tower:t,floor:t.floors[0],text:(id+' '+name+' '+items.map(i=>i[0]+' '+(i[3]||'')).join(' ')).toLowerCase()};m.userData.rec=rec;floors.push(rec);
-  const lab=labelSprite(name.replace(/ · .*$/,''),1.5,'#F2A7C3');lab.position.set(x,h+1.2+(BL++%2)*1.3,z);scene.add(lab);
-  towers[id]={t,x,z,top:h+0.12,lab};return m}
-// 1) ingress lane: a request reaches the trigger through these
-const tx=towers['T'].x, tz=towers['T'].z;
-const WAF=[["Web application firewall: AWS WAF · Azure WAF · Google Cloud Armor","off","","not internet-facing"]];
-const ING=[['I1','Client',PL('2·1').items],['I2','WAF',WAF],['I3','Load balancer',PL('2·2').items],['I4','API gateway',PL('2·3').items],['I5','Identity',PL('2·4').items]];
-ING.forEach(([id,n,it],i)=>block(id,n,it,tx-6.5-(ING.length-1-i)*6.2,tz,3.6,1.2,'Ingress: the request passes through this before the trigger'));
-const il=labelSprite('Ingress: request → trigger',1.4,'#F2A7C3');il.position.set(tx-6.5-2*6.2,0.6,tz+4.2);scene.add(il);
-// 2) the ground every step runs on
-const GX0=-3.5*SPX-3.5, GX1=3.5*SPX+3.5, GZ0=-11.5, GZ1=11.5;
-const ground2=new THREE.Mesh(new THREE.BoxGeometry(GX1-GX0,0.1,GZ1-GZ0),new THREE.MeshStandardMaterial({color:'#18203A',transparent:true,opacity:.85}));ground2.position.set((GX0+GX1)/2,0.05,(GZ0+GZ1)/2);scene.add(ground2);
-const RUN=[].concat(PL('2·13').items,PL('2·15').items,PL('6·2').items);
-const bandTex=(()=>{const c=document.createElement('canvas');c.width=2400;c.height=160;const x=c.getContext('2d');x.fillStyle='#202A48';x.fillRect(0,0,2400,160);x.fillStyle='#F2A7C3';x.font='700 54px Inter, sans-serif';x.textBaseline='middle';
-  x.textAlign='center';x.fillText('RUNS ON:  EKS · AKS · GKE  +  autoscaling  ·  secrets  ·  Terraform IaC   (tap for details)',1200,80);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t})();
-const band=new THREE.Mesh(new THREE.BoxGeometry(GX1-GX0,0.25,2.6),[new THREE.MeshStandardMaterial({color:'#202A48'}),new THREE.MeshStandardMaterial({color:'#202A48'}),new THREE.MeshStandardMaterial({map:bandTex}),new THREE.MeshStandardMaterial({color:'#202A48'}),new THREE.MeshStandardMaterial({color:'#202A48'}),new THREE.MeshStandardMaterial({color:'#202A48'})]);
-band.position.set((GX0+GX1)/2,0.13,GZ1+3.4);scene.add(band);
-{const t={id:'RUN',name:'Runtime platform under every step',floors:[{kind:'Scaling and hosting',items:PL('2·13').items},{kind:'Secrets',items:PL('2·15').items},{kind:'Deployment',items:PL('6·2').items}],src:'2·13 · 2·15 · 6·2',why:'Every agentic step runs on this'};
- const rec={mesh:band,tower:t,floor:t.floors[0],text:('runtime platform '+RUN.map(i=>i[0]+' '+(i[3]||'')).join(' ')).toLowerCase()};band.userData.rec=rec;floors.push(rec);towers.RUN={t,x:(GX0+GX1)/2,z:GZ1+3.4,top:0.3}}
-// 3) operations across every step, next to X1..X4
-const OPS=[['O1','2·14 Monitoring and SLOs',PL('2·14').items],['O2','2·16 CI/CD release gate',PL('2·16').items],['O3','2·17 Backups, RTO and RPO',PL('2·17').items]];
-OPS.forEach(([id,n,it],i)=>block(id,n,it,-1.5*SPX+(4+i)*SPX,-26,4.2,2.2,'Operates across every step'));
-const PLATLINKS=[];
-{const z14=towers['1·14'];block('END','Person decides: approve or reject',[['A person approves or rejects the fix draft; the agent never applies it','on',''],['npm run decide, with an audit trail in the run folder','on','']],z14.x-2*SPX,z14.z,4.6,2.6,'End of the run: human intervention');towers.END.lab.visible=false;
- const el=labelSprite('END: a person decides',2.0,'#FFFFFF','✓','#3DDC97');el.position.set(z14.x-2*SPX,3.2,z14.z);el.center.set(0.5,0);scene.add(el)}
-// flow: T -> 1..14 at base level, plus arcs to model provider and systems of record
-const fpts=flowIds.concat(['END']).map(id=>new THREE.Vector3(towers[id].x,0.35,towers[id].z+(towers[id].z>0?2.8:-2.8)));
-const flow=new THREE.CatmullRomCurve3(fpts,false,'catmullrom',.2);
-scene.add(new THREE.Mesh(new THREE.TubeGeometry(flow,400,0.09,6,false),new THREE.MeshBasicMaterial({color:'#8B7CF6',transparent:true,opacity:.7})));
-// ingress chain into the trigger
-{const pts=['I1','I2','I3','I4','I5','T'].map(id=>new THREE.Vector3(towers[id].x,0.35,towers[id].z+(id==='T'?2.8:2.6)));
- const c=new THREE.CatmullRomCurve3(pts);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,120,0.09,6,false),new THREE.MeshBasicMaterial({color:'#F2A7C3',transparent:true,opacity:.75})));window.INGC=c;
- for(let k=1;k<12;k++)arrowOn(c,k/12,'#F2A7C3')}
-function arrowOn(c,u,col){const p=c.getPoint(u),tg=c.getTangent(u);const m=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.8,12),new THREE.MeshBasicMaterial({color:col}));m.position.copy(p);m.position.y=0.4;m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg.clone().setY(0).normalize());scene.add(m)}
-for(let k=1;k<40;k++)arrowOn(flow,k/40,'#B7AEFF');
-function badge(text,bg,fg='#0A0D13',w=1){const c=document.createElement('canvas');c.width=256*w;c.height=256;const x=c.getContext('2d');x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(8,8,c.width-16,240,120):x.arc(128,128,120,0,7);x.fill();
-  x.fillStyle=fg;x.font=`800 ${w>1?96:150}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,136);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.renderOrder=10;s.scale.set(2.2*w,2.2,1);return s}
-{const s=badge('START','#F2A7C3','#0A0D13',2.6);const o=towers['I1'];s.position.set(o.x,1.4,o.z+4.6);scene.add(s);
- }
-
-function arc(a,b){const m=a.clone().add(b).multiplyScalar(.5);m.y+=9;const c=new THREE.QuadraticBezierCurve3(a,m,b);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,80,0.06,6,false),new THREE.MeshBasicMaterial({color:'#FF8A8A',transparent:true,opacity:.6})));return c}
-const tp=id=>new THREE.Vector3(towers[id].x,towers[id].top*0.6,towers[id].z);
-// model calls: steps that call Claude; reads: steps that read systems of record
-const arcs=['1·1','1·2','1·6','1·12','1·14'].map(id=>arc(tp(id),tp('MP'))).concat(['T','1·9','1·10'].map(id=>arc(tp(id),tp('SR'))));
-// feedback loops inside the agent
-function loopArc(a,b,col='#B7AEFF',lift=6){const A=new THREE.Vector3(towers[a].x,towers[a].top+0.3,towers[a].z),B=new THREE.Vector3(towers[b].x,towers[b].top+0.3,towers[b].z),m=A.clone().add(B).multiplyScalar(.5);m.y+=lift;const c=new THREE.QuadraticBezierCurve3(A,m,B);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,60,0.05,6,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.55})));return c}
-const loops=[loopArc('1·9','1·8'),loopArc('1·12','1·8',undefined,8),loopArc('1·10','1·4',undefined,7),loopArc('1·11','1·4',undefined,9)];
-// cross-cutting X1..X4 watch every step: bus line to both rows
-function lineMesh(a,b,col,op,r){const c=new THREE.LineCurve3(a,b),m=new THREE.Mesh(new THREE.TubeGeometry(c,2,r,5,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op}));m.userData.base=op;scene.add(m);return m}
-function line(a,b,col,op=.35,r=0.035){const c=new THREE.LineCurve3(a,b);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,2,r,5,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op})));return c}
-const busZ=-17, bx0=-3.5*SPX, bx1=Math.max(3.5*SPX,-1.5*SPX+6*SPX);
-line(new THREE.Vector3(bx0,0.3,busZ),new THREE.Vector3(bx1,0.3,busZ),'#8B7CF6',.45,0.05);
-crossIds.concat(['O1','O2','O3']).forEach(id=>line(new THREE.Vector3(towers[id].x,0.3,towers[id].z+2.2),new THREE.Vector3(towers[id].x,0.3,busZ),'#8B7CF6',.45,0.05));
-flowIds.slice(8).forEach(id=>line(new THREE.Vector3(towers[id].x,0.3,busZ),new THREE.Vector3(towers[id].x,0.3,towers[id].z-2.2),'#8B7CF6',.3));
-line(new THREE.Vector3(bx0,0.3,busZ),new THREE.Vector3(bx0,0.3,8-2.2),'#8B7CF6',.3);
-// platform blocks connect to the towers whose system design uses them
-const _unused=[];
-[].forEach((p,i)=>{const ids=(p.name.match(/2B?·\d+/g)||[]);const o=towers['P'+(i+1)];let targets=Object.values(towers).filter(tw=>tw.t.floors&&!String(tw.t.id).startsWith('P')&&tw.t.floors.some(f=>f.items.some(it=>ids.some(k=>String(it[0]).startsWith(k)))));
-  if(!targets.length)targets=[towers[/2·1 |2·2 |2·3 |2B·7/.test(p.name+' ')?'T':'1·8']];
-  targets.forEach(tw=>{const mesh=lineMesh(new THREE.Vector3(o.x,0.55,o.z-PD/2),new THREE.Vector3(tw.x,0.2,tw.z+(tw.z>0?2.2:-2.2)),'#F2A7C3',.22,0.035);PLATLINKS.push({mesh,a:'P'+(i+1),b:tw.t.id})})});
-const dots=[],dg=new THREE.SphereGeometry(0.2,10,10);
-for(let i=0;i<18;i++){const s=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:'#D9D3FF'}));s.userData={c:flow,o:i/18};scene.add(s);dots.push(s)}
-arcs.concat(loops).forEach(c=>{for(let i=0;i<3;i++){const s=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:'#FFC2C2'}));s.userData={c,o:i/4};scene.add(s);dots.push(s)}});
 
 // ---------- camera fit / fly ----------
-const SCENE_BOX=new THREE.Box3(new THREE.Vector3(-63,0,-30),new THREE.Vector3(49,5,16));
+const SCENE_BOX=new THREE.Box3(new THREE.Vector3(-4*SPX-3,0,-29),new THREE.Vector3(3.6*SPX+4,6,18.5));
 let anim=null;
 // the whole city sits on one plinth (a box), like the Berlin view
 {const P0=SCENE_BOX.min.clone().add(new THREE.Vector3(-3,0,-3)),P1=SCENE_BOX.max.clone().add(new THREE.Vector3(3,0,3)),H=2.2;
@@ -1366,7 +4237,7 @@ const PAN_MIN=SCENE_BOX.min.clone().add(new THREE.Vector3(-2,0,-2)),PAN_MAX=new 
 function frame(box,instant){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
   const dist=Math.max((s.x/2+2)/Math.tan(hf/2),(Math.max(s.z,s.y)*0.62+2)/Math.tan(vf/2),14);
-  const dir=(isPhone()?new THREE.Vector3(0,0.9,0.44):new THREE.Vector3(0.12,0.7,0.7)).normalize();
+  const dir=(isPhone()&&camera.aspect<1?new THREE.Vector3(-0.62,0.75,0.12):isPhone()?new THREE.Vector3(0,0.9,0.44):new THREE.Vector3(0.12,0.7,0.7)).normalize();
   const toT=new THREE.Vector3(c.x,Math.min(c.y,3),c.z), toP=toT.clone().addScaledVector(dir,dist);
   // refine: shrink or grow distance and re-centre so the box fills ~88% of the view
   const cs=[];for(const X of [box.min.x,box.max.x])for(const Y of [box.min.y,box.max.y])for(const Z of [box.min.z,box.max.z])cs.push(new THREE.Vector3(X,Y,Z));
@@ -1384,9 +4255,10 @@ const home=(instant)=>frame(SCENE_BOX,instant);
 // ---------- UI: legend, search, card ----------
 const legend=document.getElementById('legend');
 legend.innerHTML=`<b>Legend <span style="color:var(--muted);font-weight:400">(tap)</span></b><div class="more">
-<div class="row"><i style="background:${STC.on}"></i>On: in the app today</div><div class="row"><i style="background:${STC.next}"></i>Next: add when shared or hosted</div><div class="row"><i style="background:${STC.off}"></i>Off: a deliberate no, with a reason</div>
-<div class="row"><i style="background:#FF5D5D"></i>Red glass: trust boundary, data leaves our process</div><div class="row"><i style="background:#8B7CF6"></i>Purple: the run trigger → 1·14, loop-backs, and X1–X4 watching every step</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs: calls to Claude and reads from systems of record</div><div class="row"><i style="background:#F2A7C3"></i>Pink: ingress lane (client → WAF → load balancer → gateway → identity → trigger) and system design blocks</div><div class="row"><i style="background:#B7AEFF"></i>Numbers 0–14: the order of the run, START to END</div><div class="row"><i style="background:#3DDC97"></i>✓ END: a person approves or rejects; the agent never applies a fix</div><div class="row"><i style="background:#7C8CD6"></i>Outlined plinth: the whole system sits in one box; zoom and pan stay inside it</div><div class="row"><i style="background:#202A48"></i>Blue ground: the runtime platform every step runs on</div>
-<div class="row" style="color:var(--muted)">Floor top colour = the best status on that floor; tap for every item and its on or off reason</div><div class="row" style="color:var(--muted)">Floors, ground up: Agentic · System design · Tools · Data · Cloud · Operate</div></div>`;
+${LEVELS.slice().reverse().map(l=>`<div class="row"><i style="background:${l.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #BFEFFF':l.col}"></i>${l.name}</div>`).join('')}
+<div class="row" style="color:var(--muted)">Blues = app system design · purples = agentic design</div>
+<div class="row"><i style="background:${STC.on}"></i>Floor top green: on today</div><div class="row"><i style="background:${STC.next}"></i>Floor top amber, see-through: next</div><div class="row"><i style="background:transparent;box-shadow:inset 0 0 0 1px #5B6475"></i>Empty frame: not needed for this job</div>
+<div class="row"><i style="background:#D9D3FF"></i>White road with violet arrows: run order, START to END</div><div class="row"><i style="background:#B7AEFF"></i>Violet arcs: loop-backs (run loop, retry, retrieval)</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs and glass: calls that leave our process</div><div class="row"><i style="background:#E8EAF0"></i>Faint lines: Observe and govern watches every building</div><div class="row"><i style="background:#1B2547"></i>Plinth: runtime under everything</div></div>`;
 legend.onclick=()=>legend.classList.toggle('min'); legend.classList.add('min');
 document.getElementById('info').onclick=()=>{const s=document.getElementById('sub');s.hidden=!s.hidden;refit()};
 new ResizeObserver(()=>resize()).observe(document.querySelector('header.ui'));
@@ -1396,15 +4268,15 @@ function applySearch(){
   const s=q.value.trim().toLowerCase(); hits=new Set(); chips.innerHTML='';
   const toks=s.split(/\s+/).filter(Boolean);
   floors.forEach(r=>{const hit=!toks.length||toks.every(k=>r.text.includes(k)); if(toks.length&&hit)hits.add(r);
-    const op=!toks.length||hit?1:0.12; [].concat(r.mesh.material).forEach(m=>{m.opacity=op}); if(r.band)r.band.material.opacity=op;
+    const op=!toks.length||hit?1:0.12; r.dimmed=op<1; [].concat(r.mesh.material).forEach(m=>{if(m.userData.b0===undefined)m.userData.b0=m.opacity;m.opacity=op*m.userData.b0});
     [].concat(r.mesh.material).forEach(m=>{if(m.emissive){m.emissive.set(toks.length&&hit?'#ffffff':(m.color?m.color.getHex():0));m.emissiveIntensity=toks.length&&hit?.45:(m.map?0:.15)}})});
   Object.values(towers).forEach(o=>{if(o.lab)o.lab.material.opacity=!toks.length||[...hits].some(r=>r.tower.id===o.t.id)?1:.15});
   if(!toks.length){status.textContent='';return}
   status.textContent=hits.size?`${hits.size} match${hits.size>1?'es':''}`:'No match';
   [...hits].slice(0,12).forEach(r=>{const b=document.createElement('button');b.className='chip';b.type='button';
-    const item=r.floor.items.find(i=>toks.every(k=>(r.tower.id+' '+r.tower.name+' '+r.floor.kind+' '+i[0]).toLowerCase().includes(k)))||r.floor.items[0];
-    b.innerHTML=`<b>${esc(r.tower.id.startsWith('P')?'Platform':r.tower.id)}</b> · ${esc(KIND[r.floor.kind]||r.floor.kind)} · ${esc(item[0])}`;
-    b.onclick=()=>{searchFrame=true;openCard(r.tower);flyTo([r]);searchFrame=false};chips.appendChild(b)});
+    const item=r.floor.items.find(i=>toks.every(k=>(r.tower.name+' '+r.floor.kind+' '+i[0]).toLowerCase().includes(k)))||r.floor.items[0]||['Empty slot'];
+    b.innerHTML=`<b>${esc(r.tower.name)}</b> · ${esc(r.floor.kind)} · ${esc(item[0])}`;
+    b.onclick=()=>{searchFrame=true;openCard(r.tower,r.floor.level);flyTo([r]);searchFrame=false};chips.appendChild(b)});
   if(hits.size)flyTo([...hits]);
 }
 function flyTo(recs){const box=new THREE.Box3();recs.forEach(r=>box.expandByObject(r.mesh));box.expandByScalar(3);frame(box)}
@@ -1415,12 +4287,19 @@ document.getElementById('reset').onclick=()=>{closeCard();home()};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tagL=t=>{if(!t)return'';const s=SRC[t];return t==='DC'?'<span class="tag">[DC]</span>':s&&s.u?`<a class="tag" href="${esc(s.u)}" target="_blank" rel="noopener" title="${esc(s.t)}">[${esc(t)}]</a>`:`<span class="tag">[${esc(t)}]</span>`};
 const card=document.getElementById('card');let openId=null;
-function openCard(t){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b===t.id;l.mesh.material.opacity=on?.95:.08;l.mesh.material.color.set(on?'#FFD1E3':'#F2A7C3')});let h=`<div class="bar"><span>Details</span><button class="x" type="button">✕ Close</button></div>
- <div class="meta">${esc(t.id)}${t.src?' · '+esc(t.src):''}</div><h2>${esc(t.name)}</h2>`;
- if(t.input)h+=`<div class="meta">${esc(t.input)} → ${esc(t.output)}</div>`;
- if(t.why)h+=`<h3>Why required</h3><div>${esc(t.why)}</div>`;
- t.floors.forEach(f=>{h+=`<h3>${esc(f.kind)}</h3><ul>${f.items.map(([x,st,g,why])=>`<li><i style="background:${STC[st]}"></i><span>${esc(x)} ${tagL(g)} <b style="color:${STC[st]==='#5B6475'?'#A7B0C2':STC[st]}">${st==='on'?'on':st==='next'?'next':'off'}</b>${why?`<br><span class="why">Why ${st==='next'?'later':'off'}: ${esc(why)}</span>`:''}</span></li>`).join('')}</ul>`});
- card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;const wasOpen=document.body.classList.contains('open');if(!wasOpen)saved={p:camera.position.clone(),t:controls.target.clone()};document.body.classList.add('open');resize();if(!searchFrame)focusOn(t.id)}
+function li([x,st,why,link,tag]){return `<li><i style="background:${STC[st]}"></i><span>${esc(x)} ${tagL(tag)} <b style="color:${st==='off'?'#A7B0C2':STC[st]}">${st}</b>${why?`<br><span class="why">Why ${st==='next'?'later':st==='off'?'off':''}: ${esc(why)}</span>`:''}${link?`<br><span class="why" style="color:#C4B5FD">${esc(link)}</span>`:''}</span></li>`}
+function openCard(t,level){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b===t.id;l.mesh.material.opacity=on?.9:.06});
+ let h=`<div class="bar"><span>Details</span><button class="x" type="button">✕ Close</button></div>`;
+ if(t.ext){h+=`<div class="meta">Trust boundary: data leaves our process</div><h2>${esc(t.name)}</h2><ul>${t.ext.items.map(i=>li([i[0],i[1],i[3]||'','',''])).join('')}</ul>`}
+ else{const j=t.job;h+=`<div class="meta">${t.num?'Building '+t.num+' · ':''}${j.steps.length?'agentic steps '+esc(j.steps.join(', ')):''}</div><h2>${esc(t.name)}</h2>`;
+  if(j.input)h+=`<div class="meta">${esc(j.input)} → ${esc(j.output)}</div>`;if(j.why)h+=`<h3>Why required</h3><div>${esc(j.why)}</div>`;
+  if(j.floors.plinth){h+=`<h3>Runtime</h3><ul>${j.floors.plinth.map(i=>li([i[0],i[1],i[2],'',''])).join('')}</ul>`}
+  else LEVELS.slice().reverse().forEach(lv=>{const items=j.floors[lv.k]||[];const hl=lv.k===level;
+   h+=`<h3 id="lv-${lv.k}" style="display:flex;align-items:center;gap:8px;${hl?'color:#fff':''}"><i style="width:10px;height:10px;border-radius:3px;background:${lv.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #BFEFFF':lv.col}"></i>${esc(lv.name)}${hl?' · tapped':''}</h3>`;
+   h+=items.length?`<ul>${items.map(li).join('')}</ul>`:`<div class="why">Empty slot: not needed for this job${lv.k==='components'&&j.notes.length?' ('+esc(j.notes.join('; '))+')':''}</div>`})}
+ card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;
+ if(level){const el=card.querySelector('#lv-'+level);if(el)card.scrollTop=Math.max(0,el.offsetTop-70)}
+ const wasOpen=document.body.classList.contains('open');if(!wasOpen)saved={p:camera.position.clone(),t:controls.target.clone()};document.body.classList.add('open');resize();if(!searchFrame)focusOn(t.id)}
 let saved=null;
 // keep the current zoom; just slide the view so the clicked tower sits in the middle of the remaining area
 // zoom in on the clicked tower so its floors fill the view; Close zooms back out to the saved view
@@ -1430,13 +4309,13 @@ function focusOn(id){const o=towers[id];if(!o)return;const top=o.top||3,toT=new 
  const dist=Math.max(controls.minDistance,Math.min(controls.maxDistance,need));
  const dir=camera.position.clone().sub(controls.target).normalize();
  anim={t0:performance.now(),d:700,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP:toT.clone().addScaledVector(dir,dist)}}
-function closeCard(){card.hidden=true;legend.hidden=false;openId=null;document.body.classList.remove('open');resize();if(saved){anim={t0:performance.now(),d:600,fT:controls.target.clone(),fP:camera.position.clone(),toT:saved.t,toP:saved.p};saved=null};PLATLINKS.forEach(l=>{l.mesh.material.opacity=l.mesh.userData.base;l.mesh.material.color.set('#F2A7C3')})}
+function closeCard(){card.hidden=true;legend.hidden=false;openId=null;document.body.classList.remove('open');resize();if(saved){anim={t0:performance.now(),d:600,fT:controls.target.clone(),fP:camera.position.clone(),toT:saved.t,toP:saved.p};saved=null};PLATLINKS.forEach(l=>{l.mesh.material.opacity=l.mesh.userData.base;0})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)closeCard()});
 // picking
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;const pickables=floors.map(r=>r.mesh);
-function pick(e){const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(pickables,false).find(h=>{const m=[].concat(h.object.material)[0];return m.opacity>0.5});return h&&h.object.userData.rec}
+function pick(e){const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(pickables,false).find(h=>h.object.userData.rec&&!h.object.userData.rec.dimmed);return h&&h.object.userData.rec}
 canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];anim=null;if(spin){spin=false;spinBtn.setAttribute('aria-pressed',false)}});
-canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const r=pick(e);if(!card.hidden&&(!r||r.tower.id===openId))closeCard();else if(r)openCard(r.tower)}down=null});
+canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const r=pick(e);if(!card.hidden&&(!r||r.tower.id===openId))closeCard();else if(r)openCard(r.tower,r.floor.level)}down=null});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')canvas.style.cursor=pick(e)?'pointer':'grab'});
 // sizing
 let touched=false;controls.addEventListener('start',()=>{touched=true});
