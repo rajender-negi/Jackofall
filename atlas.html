@@ -1202,7 +1202,7 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color('#0A0D13'); scen
 const camera=new THREE.PerspectiveCamera(45,1,0.1,1500);
 const canvas=renderer.domElement;
 const controls=new THREE.OrbitControls(camera,canvas);
-controls.enableDamping=true; controls.enableZoom=false; controls.rotateSpeed=0.8; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.44; controls.minPolarAngle=Math.PI*0.1; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
+controls.enableDamping=true; controls.enableZoom=true;controls.zoomSpeed=0.8; controls.rotateSpeed=0.8; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.44; controls.minPolarAngle=Math.PI*0.1; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
 function setControls(){ if(isTouch){controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}} else {controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
   controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
   document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Two-finger swipe or drag to rotate · pinch to zoom · Shift+drag to move · buttons bottom right · click a tower'}
@@ -1229,12 +1229,13 @@ function faceTex(title,items,w=640,h=224,top=false){
     x.fillStyle=st==='off'?'#8A93A6':'#EEF1F7';x.font='500 28px Inter, sans-serif';let s=t;while(x.measureText(s).width>w-70&&s.length>4)s=s.slice(0,-2);if(s!==t)s=s.slice(0,-1)+'…';x.fillText(s,50,y);y+=38});
   if(items.length>max){x.fillStyle='#8A93A6';x.font='500 24px Inter, sans-serif';x.fillText(`+${items.length-max} more · tap for all`,50,y+2)}
   const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+const LABELS=[];
 function labelSprite(text,size=1.6,col='#E8EAF0',step=null,stepCol='#B7AEFF'){
   const c=document.createElement('canvas'),x=c.getContext('2d'),f=60;x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;const H=f+34,pre=step===null?0:H+8;const w=x.measureText(text).width+48+pre;c.width=w;c.height=H;
   x.fillStyle='rgba(10,13,19,.82)';const r=22;x.beginPath();x.roundRect?x.roundRect(0,0,w,c.height,r):x.rect(0,0,w,c.height);x.fill();
   if(step!==null){x.fillStyle=stepCol;x.beginPath();x.arc(H/2+4,H/2,H/2-6,0,7);x.fill();x.fillStyle='#0A0D13';x.font=`800 ${f}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(step),H/2+4,H/2+3);x.textAlign='left'}
   x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;x.fillStyle=col;x.textBaseline='middle';x.fillText(text,24+pre,c.height/2);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w/c.height*size,size,1);return s}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w/c.height*size,size,1);s.userData.prio=step!==null?3:1;LABELS.push(s);return s}
 const statusOf=items=>items.some(i=>i[1]==='on')?'on':items.some(i=>i[1]==='next')?'next':'off';
 
 // ---------- build ----------
@@ -1450,17 +1451,27 @@ const sph=new THREE.Spherical();
 function orbit(dTheta,dPhi,zoom=1){const off=camera.position.clone().sub(controls.target);sph.setFromVector3(off);
   sph.theta+=dTheta;sph.phi=Math.max(controls.minPolarAngle,Math.min(controls.maxPolarAngle,sph.phi+dPhi));sph.radius=Math.max(controls.minDistance,Math.min(controls.maxDistance,sph.radius*zoom));
   off.setFromSpherical(sph);camera.position.copy(controls.target).add(off);anim=null;touched=true}
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){orbit(0,0,Math.exp(e.deltaY*0.01))}else if(isTouch||(e.deltaX===0&&e.deltaMode===0&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50)||e.deltaMode===1){orbit(0,0,Math.exp(e.deltaY*0.002))}else{orbit(-e.deltaX*0.0025,-e.deltaY*0.002)}},{passive:false});
+addEventListener('wheel',e=>{if(e.target!==canvas)return;e.stopPropagation();e.preventDefault();if(e.ctrlKey||e.metaKey){orbit(0,0,Math.exp(e.deltaY*0.01))}else if(isTouch||(e.deltaX===0&&e.deltaMode===0&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50)||e.deltaMode===1){orbit(0,0,Math.exp(e.deltaY*0.002))}else{orbit(-e.deltaX*0.0025,-e.deltaY*0.002)}},{passive:false,capture:true});
 let spin=false;const spinBtn=document.getElementById('spin');
 document.getElementById('nav').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
   ({left:()=>orbit(-0.35,0),right:()=>orbit(0.35,0),up:()=>orbit(0,-0.15),down:()=>orbit(0,0.15),in:()=>orbit(0,0,0.8),out:()=>orbit(0,0,1.25),spin:()=>{spin=!spin;spinBtn.setAttribute('aria-pressed',spin)}})[a]()});
+// declutter labels the way map engines do: important labels win, colliding ones fade out
+let lastDc=0;const _v=new THREE.Vector3();
+function declutter(){const now=performance.now();
+ if(now-lastDc>120){lastDc=now;const W=canvas.clientWidth,H=canvas.clientHeight,k=H/(2*Math.tan(camera.fov*Math.PI/360));const boxes=[];
+  const L=LABELS.filter(s=>s.visible!==false||s.userData.dc).map(s=>{_v.copy(s.position).project(camera);const d=camera.position.distanceTo(s.position),h=s.scale.y*k/d,w=s.scale.x*k/d;
+   const x=(_v.x+1)/2*W,y=(1-_v.y)/2*H,yc=y+h*(s.center.y-0.5);return {s,x0:x-w/2,x1:x+w/2,y0:yc-h/2,y1:yc+h/2,z:_v.z,d}});
+  L.sort((a,b)=>(b.s.userData.prio-a.s.userData.prio)||(a.d-b.d));
+  for(const l of L){if(l.z>1||l.x1<0||l.x0>W||l.y1<0||l.y0>H){l.s.userData.show=true;continue}
+   const hit=boxes.some(b=>l.x0<b.x1-2&&l.x1>b.x0+2&&l.y0<b.y1-2&&l.y1>b.y0+2);const keep=l.s.userData.prio>=3;l.s.userData.show=keep||!hit;if(keep||!hit)boxes.push(l)}}
+ for(const s of LABELS){const t=s.userData.show===false?0:1;s.material.opacity+=(t-s.material.opacity)*0.25}}
 const clock=new THREE.Clock();const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 (function tick(){requestAnimationFrame(tick);if(document.hidden)return;const t=clock.getElapsedTime();
  dots.forEach(s=>{const u=(s.userData.o+t*0.05)%1;s.position.copy(s.userData.c.getPoint(u))});
  if(spin)orbit(0.0035,0);
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=ease(k);controls.target.lerpVectors(anim.fT,anim.toT,e);camera.position.lerpVectors(anim.fP,anim.toP,e);if(k>=1)anim=null}
  {const before=controls.target.clone();controls.target.clamp(PAN_MIN,PAN_MAX);camera.position.add(controls.target.clone().sub(before))}
- controls.update();renderer.render(scene,camera)})();
+ controls.update();declutter();renderer.render(scene,camera)})();
 </script>
 
 </body>
