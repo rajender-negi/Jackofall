@@ -1375,7 +1375,7 @@ function frame(box,instant){const c=box.getCenter(new THREE.Vector3()),s=box.get
     const right=new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld,1);
     const d=toP.distanceTo(toT),h=Math.tan(vf/2)*d,w=h*camera.aspect;const shift=right.multiplyScalar(cx*w).add(up.multiplyScalar(cy*h));
     toT.add(shift);toP.add(shift);const s=span/0.88;toP.copy(toT.clone().addScaledVector(dir,d*s))}
-  const fd=toP.distanceTo(toT);controls.maxDistance=fd*1.3;controls.minDistance=Math.max(10,fd*0.15);
+  const fd=toP.distanceTo(toT);controls.maxDistance=fd*1.3;controls.minDistance=Math.max(8,fd*0.07);
   if(instant){controls.target.copy(toT);camera.position.copy(toP);controls.update();return}
   anim={t0:performance.now(),d:700,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP}}
 const home=(instant)=>frame(SCENE_BOX,instant);
@@ -1422,8 +1422,13 @@ function openCard(t){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b=
  card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;const wasOpen=document.body.classList.contains('open');if(!wasOpen)saved={p:camera.position.clone(),t:controls.target.clone()};document.body.classList.add('open');resize();if(!searchFrame)focusOn(t.id)}
 let saved=null;
 // keep the current zoom; just slide the view so the clicked tower sits in the middle of the remaining area
-function focusOn(id){const o=towers[id];if(!o)return;const toT=new THREE.Vector3(o.x,Math.min(o.top||3,3),o.z),d=toT.clone().sub(controls.target);
- anim={t0:performance.now(),d:600,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP:camera.position.clone().add(d)}}
+// zoom in on the clicked tower so its floors fill the view; Close zooms back out to the saved view
+function focusOn(id){const o=towers[id];if(!o)return;const top=o.top||3,toT=new THREE.Vector3(o.x,Math.min(top/2,4),o.z);
+ const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+ const need=Math.max((top+3)/2/Math.tan(vf/2),(FW+4)/2/Math.tan(hf/2))*1.8;
+ const dist=Math.max(controls.minDistance,Math.min(controls.maxDistance,need));
+ const dir=camera.position.clone().sub(controls.target).normalize();
+ anim={t0:performance.now(),d:700,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP:toT.clone().addScaledVector(dir,dist)}}
 function closeCard(){card.hidden=true;legend.hidden=false;openId=null;document.body.classList.remove('open');resize();if(saved){anim={t0:performance.now(),d:600,fT:controls.target.clone(),fP:camera.position.clone(),toT:saved.t,toP:saved.p};saved=null};PLATLINKS.forEach(l=>{l.mesh.material.opacity=l.mesh.userData.base;l.mesh.material.color.set('#F2A7C3')})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)closeCard()});
 // picking
