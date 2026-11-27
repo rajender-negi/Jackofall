@@ -71,7 +71,7 @@ body.open #nav{display:none}
 <canvas id="scene" aria-label="3D city of the RCA agent: twelve capability buildings, app system design floors below, agentic design floors above"></canvas>
 <header class="ui">
   <div class="top"><h1>RCA Agent city: app system design under agentic design</h1><button id="info" type="button" aria-label="About this view">i</button></div>
-  <p class="sub" id="sub" hidden>Each building is one job the system must do. Floors, ground up: Cloud, Components and tools, Code and languages, System design pattern (blues: app system design), the glass Joint where the agent calls the app, then Agentic pattern, Agentic practice and Governance (purples: agentic design). Floor top: green on, amber next (see-through), empty frame = not needed. Off items are in the card with the reason.</p>
+  <p class="sub" id="sub" hidden>Each building is one job the system must do. Floors, ground up: Cloud, Components and tools, Code and languages, System design (blues: app system design), then Agent-computer interface (ACI, glass: where the agent calls the app), Agentic system design and Govern (purples: agentic system design). Floor top: green on, amber next (see-through), empty frame = not needed. Off items are in the card with the reason.</p>
   <div class="search" style="margin-top:8px"><div class="box"><input id="q" type="search" placeholder="Search anything: Redis, Kafka, EKS, routing…" aria-label="Search the architecture" autocomplete="off"><button id="clr" type="button" aria-label="Clear search">✕</button></div><button class="btn" id="reset" type="button">Reset view</button><span id="status"></span></div>
   <div id="chips" aria-label="Search results"></div>
   <div class="hint" id="hint"></div>
@@ -1193,12 +1193,13 @@ body.open #nav{display:none}
 const DATA={
  "jobs": [
   {
+   "source": "Anthropic, Building effective agents: \"agents begin their work with either a command from, or interactive discussion with, the human user\"",
    "notes": [
     "2·2 Load balancing: None: single instance",
     "2·3 API gateway: None: local app"
    ],
    "key": "receive",
-   "name": "Receive",
+   "name": "Command from the human user",
    "input": [
     "API gateway: Amazon API Gateway · Azure API Management · API Gateway",
     "next",
@@ -1333,9 +1334,7 @@ const DATA={
       "",
       "",
       "D3 \"Problem trigger\" · 6·1"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Agents begin with a command from, or a discussion with, a person",
       "on",
@@ -1356,9 +1355,10 @@ const DATA={
    }
   },
   {
+   "source": "OpenAI, A practical guide to building agents: Guardrails",
    "notes": [],
    "key": "protect",
-   "name": "Protect",
+   "name": "Guardrails: input",
    "input": "Raw request",
    "output": "Validated, allowed request",
    "why": "Block bad input before it reaches the model",
@@ -1467,9 +1467,7 @@ const DATA={
       "",
       "",
       "O1 \"Guardrails\" · A6 \"Input validation\""
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Rules-based protections",
       "on",
@@ -1518,9 +1516,10 @@ const DATA={
    }
   },
   {
+   "source": "Anthropic, Building effective agents: Routing",
    "notes": [],
    "key": "route",
-   "name": "Route",
+   "name": "Routing",
    "input": "Validated request",
    "output": "The right path for its type",
    "why": "Each type gets the handling it needs",
@@ -1608,9 +1607,7 @@ const DATA={
       "",
       "",
       "A1 \"Workflow: Routing\""
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Classify the input, send it to a specialized path",
       "on",
@@ -1644,9 +1641,10 @@ const DATA={
    }
   },
   {
+   "source": "OpenAI, A practical guide to building agents: Instructions",
    "notes": [],
    "key": "instruct",
-   "name": "Instruct",
+   "name": "Instructions",
    "input": "Task type",
    "output": "System prompt and routines for it",
    "why": "Clear steps beat vague guidance",
@@ -1719,9 +1717,7 @@ const DATA={
       "",
       "",
       "O1 \"Configuring instructions\" · A3"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Routines built from existing documents",
       "on",
@@ -1784,9 +1780,10 @@ const DATA={
    }
   },
   {
+   "source": "Anthropic: Effective context engineering for AI agents; Building effective agents: the augmented LLM (retrieval)",
    "notes": [],
    "key": "understand",
-   "name": "Understand",
+   "name": "Context engineering · Retrieval",
    "input": "Question and problem id",
    "output": "Smallest high-signal context",
    "why": "The model only knows what it is shown",
@@ -1952,9 +1949,7 @@ const DATA={
       "",
       "",
       "A1 augmented LLM: \"retrieval\" · A3"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Smallest set of high-signal tokens",
       "on",
@@ -2030,9 +2025,10 @@ const DATA={
    }
   },
   {
+   "source": "OpenAI guide: Selecting your models; Anthropic: Building block, the augmented LLM",
    "notes": [],
    "key": "think",
-   "name": "Think",
+   "name": "Selecting models · Augmented LLM",
    "input": "Context",
    "output": "Model answer or tool call",
    "why": "Right model, right cost, per step",
@@ -2184,9 +2180,7 @@ const DATA={
       "",
       "",
       "A1 \"Building block: The augmented LLM\""
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Prototype with the most capable model",
       "on",
@@ -2270,9 +2264,10 @@ const DATA={
    }
   },
   {
+   "source": "OpenAI, A practical guide to building agents: Orchestration",
    "notes": [],
    "key": "coordinate",
-   "name": "Coordinate",
+   "name": "Orchestration",
    "input": "Steps of a run",
    "output": "Ordered, resumable flow",
    "why": "Simplest pattern that works",
@@ -2388,9 +2383,7 @@ const DATA={
       "",
       "",
       "O1 \"Orchestration\" · A1 \"Workflow\""
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Single-agent systems",
       "on",
@@ -2445,9 +2438,10 @@ const DATA={
    }
   },
   {
+   "source": "Anthropic, Building effective agents: Agents; OpenAI guide: Tools",
    "notes": [],
    "key": "act",
-   "name": "Act",
+   "name": "Agents · Tools",
    "input": "Tool call",
    "output": "Evidence from systems of record",
    "why": "Ground truth comes from tools, not the model",
@@ -2627,9 +2621,7 @@ const DATA={
       "",
       "",
       "O1 \"Defining tools\" · A2"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Uses tools on environment feedback, in a loop",
       "on",
@@ -2748,12 +2740,14 @@ const DATA={
    }
   },
   {
+   "source": "Anthropic: the augmented LLM (memory); Effective context engineering (structured note-taking)",
    "notes": [
+    "2B·7 Event streaming: Apache Kafka: None: Dynatrace stores events",
     "2B·14 Partitioning and sharding: None: no data of our own",
     "2B·18 Batch and stream processing: None: per-run reads"
    ],
    "key": "remember",
-   "name": "Remember",
+   "name": "Memory",
    "input": "Run state",
    "output": "Resumable run and history",
    "why": "Pause for a person, survive a crash",
@@ -2867,13 +2861,6 @@ const DATA={
       ""
      ],
      [
-      "2B·7 Event streaming: Apache Kafka: None: Dynatrace stores events",
-      "on",
-      "",
-      "",
-      ""
-     ],
-     [
       "2B·7 Event streaming: Apache Kafka: Kafka or Event Hubs",
       "off",
       "Dynatrace already stores the events",
@@ -2918,9 +2905,7 @@ const DATA={
       "",
       "",
       "A1 augmented LLM: \"memory\" · A3"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Working memory within the run",
       "on",
@@ -2954,9 +2939,10 @@ const DATA={
    }
   },
   {
+   "source": "Anthropic: Evaluator-optimizer; OpenAI guide: Guardrails (output validation)",
    "notes": [],
    "key": "check",
-   "name": "Check",
+   "name": "Evaluator-optimizer · Guardrails: output",
    "input": "Draft story and fix",
    "output": "Claims tied to evidence, safe output",
    "why": "No unsupported claims, no leaked secrets",
@@ -3057,11 +3043,9 @@ const DATA={
       "Guardrails: output validation",
       "on",
       "",
-      "",
+      "Main home: Guardrails: input",
       "O1 \"Output validation\", \"PII filter\""
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Evaluator LLM gives feedback in a loop",
       "on",
@@ -3122,7 +3106,7 @@ const DATA={
       "Moderation: for public-facing content",
       "off",
       "",
-      "linked from protect",
+      "Main home: Guardrails: input",
       "O1"
      ],
      [
@@ -3138,16 +3122,17 @@ const DATA={
       "6·8 AI regulation: story says AI-generated",
       "on",
       "",
-      "linked from protect",
+      "Main home: Guardrails: input",
       ""
      ]
     ]
    }
   },
   {
+   "source": "OpenAI, A practical guide to building agents: Plan for human intervention",
    "notes": [],
    "key": "decide",
-   "name": "Decide",
+   "name": "Human intervention",
    "input": "Story and fix draft",
    "output": "Approved or rejected, with audit trail",
    "why": "A person decides any fix",
@@ -3256,9 +3241,7 @@ const DATA={
       "",
       "",
       "O1 \"Plan for human intervention\" · A1 · N1"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "High-risk actions: a person approves",
       "on",
@@ -3293,7 +3276,7 @@ const DATA={
       "6·8 AI regulation: a person decides any fix",
       "on",
       "",
-      "linked from protect",
+      "Main home: Guardrails: input",
       ""
      ],
      [
@@ -3307,9 +3290,10 @@ const DATA={
    }
   },
   {
+   "source": "Anthropic: Demystifying evals for AI agents; Building effective agents (stopping conditions); OWASP Top 10 for Agentic Applications",
    "notes": [],
    "key": "observe",
-   "name": "Observe and govern",
+   "name": "Evals · Stopping conditions · OWASP",
    "input": [
     "Object storage: AWS Simple Storage Service (S3) · Azure Blob Storage · Cloud Storage",
     "next",
@@ -3580,9 +3564,7 @@ const DATA={
       "",
       "",
       "W1 \"ASI01 to ASI10\" · M1"
-     ]
-    ],
-    "practice": [
+     ],
      [
       "Tasks, trials, graders, harness",
       "on",
@@ -3764,7 +3746,7 @@ const DATA={
       "6·7 Cost per run",
       "on",
       "",
-      "linked from think",
+      "Main home: Selecting models · Augmented LLM",
       ""
      ],
      [
@@ -4131,14 +4113,14 @@ const LEVELS=[ // bottom to top
  {k:'cloud',name:'Cloud',col:'#38BDF8',band:'App system design'},
  {k:'components',name:'Components and tools',col:'#3B6FD8',band:'App system design'},
  {k:'code',name:'Code and languages',col:'#14B8A6',band:'App system design'},
- {k:'sd',name:'System design pattern',col:'#6366F1',band:'App system design'},
- {k:'joint',name:'Joint: agent calls the app',col:'#E8F6FF',band:'Joint'},
- {k:'pattern',name:'Agentic pattern',col:'#8B5CF6',band:'Agentic design'},
- {k:'practice',name:'Agentic practice',col:'#C4B5FD',band:'Agentic design'},
- {k:'gov',name:'Governance',col:'#A21CAF',band:'Agentic design'}];
+ {k:'sd',name:'System design',col:'#6366F1',band:'App system design'},
+ {k:'joint',name:'Agent-computer interface (ACI)',col:'#DDD6FE',band:'Agentic system design'},
+ {k:'pattern',name:'Agentic system design',col:'#8B5CF6',band:'Agentic system design'},
+ {k:'gov',name:'Govern (NIST AI RMF)',col:'#A21CAF',band:'Agentic system design'}];
 const KIND={};LEVELS.forEach(l=>KIND[l.name]=l.name);
 const FW=4.6, FH=1.25, GAPY=0.22, SPX=9.5;
 const floors=[]; const towers={}; const PLATLINKS=[]; const dots=[];
+const clean=s=>String(s).replace(/^Code: /,'').replace(/^(2B?|6)·\d+ /,'');
 function shade(hex,f){const c=new THREE.Color(hex);c.multiplyScalar(f);return '#'+c.getHexString()}
 // simple level icons drawn with canvas paths (generic, no brand marks)
 function icon(x,k,cx,cy,s,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=s*0.12;x.lineJoin='round';x.lineCap='round';x.beginPath();
@@ -4152,13 +4134,13 @@ function icon(x,k,cx,cy,s,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.line
  else if(k==='gov'){x.moveTo(cx,cy-s*.42);x.lineTo(cx+s*.34,cy-s*.28);x.lineTo(cx+s*.3,cy+s*.12);x.quadraticCurveTo(cx+s*.2,cy+s*.34,cx,cy+s*.44);x.quadraticCurveTo(cx-s*.2,cy+s*.34,cx-s*.3,cy+s*.12);x.lineTo(cx-s*.34,cy-s*.28);x.closePath();x.stroke()}
  x.restore()}
 function floorTex(lv,items){const W=640,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const joint=lv.k==='joint',bg=joint?'#0E2230':shade(lv.col,0.42),fg=joint?'#E8F6FF':'#FFFFFF';
+ const joint=lv.k==='joint',bg=joint?'#231C3D':shade(lv.col,0.42),fg='#FFFFFF';
  const sst=items.some(i=>i[1]==='on')?'on':'next';x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=STC[sst];x.fillRect(0,0,W,12);x.fillRect(0,H-6,W,6);
  const vis=items.filter(i=>i[1]!=='off');
  icon(x,lv.k,64,74,74,fg);
- x.fillStyle=fg;x.textBaseline='middle';x.font='700 40px Inter, sans-serif';let t=lv.name.toUpperCase();if(t.length>20)t=t.replace('SYSTEM DESIGN','SD').replace(': AGENT CALLS THE APP','').replace(' AND ',' & ');x.fillText(t,118,56);
+ x.fillStyle=fg;x.textBaseline='middle';let fs=40;const t=lv.name.toUpperCase();do{x.font=`700 ${fs}px Inter, sans-serif`;fs-=2}while(x.measureText(t).width>W-136&&fs>22);x.fillText(t,118,56);
  x.font='500 29px Inter, sans-serif';x.fillStyle='rgba(255,255,255,.88)';
- const line=vis.length?vis.map(i=>i[0].replace(/^(Code: |2B?·\d+ )/,'')).join(' · '):'Empty slot: not needed';let s=line;while(x.measureText(s).width>W-136&&s.length>4)s=s.slice(0,-2);if(s!==line)s=s.slice(0,-1)+'…';x.fillText(s,118,108);
+ const line=vis.length?vis.map(i=>clean(i[0])).join(' · '):'Empty slot: not needed';let s=line;while(x.measureText(s).width>W-136&&s.length>4)s=s.slice(0,-2);if(s!==line)s=s.slice(0,-1)+'…';x.fillText(s,118,108);
  const on=items.filter(i=>i[1]==='on').length,nx=items.filter(i=>i[1]==='next').length,of=items.filter(i=>i[1]==='off').length;
  x.font='600 24px Inter, sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText(`${on} on · ${nx} next · ${of} off`,118,146);
  const tx=new THREE.CanvasTexture(c);tx.anisotropy=renderer.capabilities.getMaxAnisotropy();return tx}
@@ -4172,13 +4154,13 @@ function buildBuilding(j,n,x,z){
     const ed=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#5B6475',transparent:true,opacity:.7}));m.add(ed);}
   else{const tex=floorTex(lv,items),op=st==='next'?0.5:1,joint=lv.k==='joint';
     const side=joint?new THREE.MeshStandardMaterial({map:tex,transparent:true,opacity:.85,roughness:.2,metalness:.1}):new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true,opacity:op});
-    const cap=new THREE.MeshBasicMaterial({color:joint?'#BFEFFF':lv.col,transparent:true,opacity:joint?.6:op});
+    const cap=new THREE.MeshBasicMaterial({color:lv.col,transparent:true,opacity:joint?.7:op});
     m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),[side,side,cap,cap,side,side]);
-    if(joint||st==='next'){const ed=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:joint?'#BFEFFF':STC.next}));m.add(ed)}}
+    if(joint||st==='next'){const ed=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:joint?'#DDD6FE':STC.next}));m.add(ed)}}
   m.position.set(0,y+FH/2,0);g.add(m);
   const rec={mesh:m,tower:t,floor:{kind:lv.name,items,level:lv.k},text:(j.name+' '+lv.name+' '+items.map(i=>i[0]).join(' ')).toLowerCase(),empty:st==='empty'};m.userData.rec=rec;floors.push(rec);
   y+=FH+GAPY});
- const lab=labelSprite(j.name,1.7,'#E8EAF0',n,j.key==='observe'?'#E8EAF0':'#B7AEFF');lab.position.set(x,y+0.9,z);lab.center.set(0.5,0);scene.add(lab);
+ const lab=labelSprite(j.name,1.6,'#E8EAF0',n,j.key==='observe'?'#E8EAF0':'#B7AEFF');lab.position.set(x,y+0.9,z);lab.center.set(0.5,0);scene.add(lab);
  towers[j.key]={t,g,x,z,top:y,lab}}
 // layout: run order along a U. Front row left to right, back row right to left, Observe and govern behind, watching all
 const order=JOBS.filter(j=>j.key!=='observe'), FRONT=order.slice(0,6), BACK=order.slice(6);
@@ -4200,7 +4182,7 @@ for(let i=0;i<16;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,10
 // loop-backs: Act -> Think (run loop) and Check -> Act (retry)
 function loop(a,b,h=7,col='#B7AEFF'){const A=towers[a],B=towers[b];const p0=new THREE.Vector3(A.x,A.top+0.3,A.z),p1=new THREE.Vector3(B.x,B.top+0.3,B.z),m=p0.clone().add(p1).multiplyScalar(.5);m.y+=h;
  const c=new THREE.QuadraticBezierCurve3(p0,m,p1);tube(c,col,.55,0.07);arrowOn(c,0.92,col);return c}
-const loops=[loop('act','think',9),loop('check','act',6),loop('act','understand',11)];
+const LOOPS=[['act','think'],['check','act'],['act','understand']];const loops=[loop('act','think',9),loop('check','act',6),loop('act','understand',11)];
 // trust boundaries: model provider and systems of record (red glass)
 function ext(e,x,z,id){const items=e.items;let y=0.12;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t={id,name:e.name,ext:e};
  items.forEach(it=>{const st=it[1],c=document.createElement('canvas');c.width=640;c.height=110;const q=c.getContext('2d');q.fillStyle='#2A1416';q.fillRect(0,0,640,110);q.fillStyle=STC[st]||'#5B6475';q.fillRect(0,0,640,8);
@@ -4214,7 +4196,7 @@ function ext(e,x,z,id){const items=e.items;let y=0.12;const g=new THREE.Group();
 ext(DATA.ext.model,3.6*SPX,9,'MP');ext(DATA.ext.records,3.6*SPX,-9,'SR');
 function arc(a,b,col='#FF8A8A'){const A=towers[a],B=towers[b];const p0=new THREE.Vector3(A.x,A.top*0.55,A.z),p1=new THREE.Vector3(B.x,B.top*0.55,B.z),m=p0.clone().add(p1).multiplyScalar(.5);m.y+=6;const c=new THREE.QuadraticBezierCurve3(p0,m,p1);tube(c,col,.6,0.07);arrowOn(c,0.9,col);
  for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.18,8,8),new THREE.MeshBasicMaterial({color:'#FFC2C2'}));s.userData={c,o:i/3};scene.add(s);dots.push(s)}return c}
-['think','protect','check'].forEach(k=>arc(k,'MP'));['act','understand','remember'].forEach(k=>arc(k,'SR'));
+const CALLS={MP:['think','protect','check'],SR:['act','understand','remember']};CALLS.MP.forEach(k=>arc(k,'MP'));CALLS.SR.forEach(k=>arc(k,'SR'));
 // Observe and govern watches every building: faint lines at ground level
 order.forEach(j=>{const o=towers[j.key],c=new THREE.LineCurve3(new THREE.Vector3(0,0.2,-25+FW/2+0.5),new THREE.Vector3(o.x,0.2,o.z));const m=tube(c,'#E8EAF0',.12,0.04);m.userData.base=.12;PLATLINKS.push({mesh:m,a:'observe',b:j.key})});
 // runtime band on the plinth, front edge
@@ -4255,8 +4237,8 @@ const home=(instant)=>frame(SCENE_BOX,instant);
 // ---------- UI: legend, search, card ----------
 const legend=document.getElementById('legend');
 legend.innerHTML=`<b>Legend <span style="color:var(--muted);font-weight:400">(tap)</span></b><div class="more">
-${LEVELS.slice().reverse().map(l=>`<div class="row"><i style="background:${l.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #BFEFFF':l.col}"></i>${l.name}</div>`).join('')}
-<div class="row" style="color:var(--muted)">Blues = app system design · purples = agentic design</div>
+${LEVELS.slice().reverse().map(l=>`<div class="row"><i style="background:${l.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #DDD6FE':l.col}"></i>${l.name}</div>`).join('')}
+<div class="row" style="color:var(--muted)">Blues = app system design (cloud, components, code, system design) · purples = agentic system design (ACI, building blocks, govern)</div>
 <div class="row"><i style="background:${STC.on}"></i>Floor top green: on today</div><div class="row"><i style="background:${STC.next}"></i>Floor top amber, see-through: next</div><div class="row"><i style="background:transparent;box-shadow:inset 0 0 0 1px #5B6475"></i>Empty frame: not needed for this job</div>
 <div class="row"><i style="background:#D9D3FF"></i>White road with violet arrows: run order, START to END</div><div class="row"><i style="background:#B7AEFF"></i>Violet arcs: loop-backs (run loop, retry, retrieval)</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs and glass: calls that leave our process</div><div class="row"><i style="background:#E8EAF0"></i>Faint lines: Observe and govern watches every building</div><div class="row"><i style="background:#1B2547"></i>Plinth: runtime under everything</div></div>`;
 legend.onclick=()=>legend.classList.toggle('min'); legend.classList.add('min');
@@ -4287,19 +4269,30 @@ document.getElementById('reset').onclick=()=>{closeCard();home()};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tagL=t=>{if(!t)return'';const s=SRC[t];return t==='DC'?'<span class="tag">[DC]</span>':s&&s.u?`<a class="tag" href="${esc(s.u)}" target="_blank" rel="noopener" title="${esc(s.t)}">[${esc(t)}]</a>`:`<span class="tag">[${esc(t)}]</span>`};
 const card=document.getElementById('card');let openId=null;
-function li([x,st,why,link,tag]){return `<li><i style="background:${STC[st]}"></i><span>${esc(x)} ${tagL(tag)} <b style="color:${st==='off'?'#A7B0C2':STC[st]}">${st}</b>${why?`<br><span class="why">Why ${st==='next'?'later':st==='off'?'off':''}: ${esc(why)}</span>`:''}${link?`<br><span class="why" style="color:#C4B5FD">${esc(link)}</span>`:''}</span></li>`}
+const NEXTOF={},PREVOF={};order.forEach((j,i)=>{PREVOF[j.key]=i?order[i-1].name:'START: a Davis problem or an engineer\'s ask';NEXTOF[j.key]=i<order.length-1?order[i+1].name:'END: a person approves or rejects'});
+const NAME=k=>(JOBS.find(j=>j.key===k)||{}).name||k;
+function li([x,st,why,link,tag]){return `<li><i style="background:${STC[st]}"></i><span>${esc(clean(x))} ${tagL(tag)}${st==='next'?' <b style="color:'+STC.next+'">next</b>':''}${why&&st!=='on'?`<br><span class="why">${st==='next'?'When':'Why not'}: ${esc(why)}</span>`:''}${link?`<br><span class="why" style="color:#C4B5FD">${esc(link)}</span>`:''}</span></li>`}
 function openCard(t,level){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b===t.id;l.mesh.material.opacity=on?.9:.06});
  let h=`<div class="bar"><span>Details</span><button class="x" type="button">✕ Close</button></div>`;
- if(t.ext){h+=`<div class="meta">Trust boundary: data leaves our process</div><h2>${esc(t.name)}</h2><ul>${t.ext.items.map(i=>li([i[0],i[1],i[3]||'','',''])).join('')}</ul>`}
- else{const j=t.job;h+=`<div class="meta">${t.num?'Building '+t.num+' · ':''}${j.steps.length?'agentic steps '+esc(j.steps.join(', ')):''}</div><h2>${esc(t.name)}</h2>`;
-  if(j.input)h+=`<div class="meta">${esc(j.input)} → ${esc(j.output)}</div>`;if(j.why)h+=`<h3>Why required</h3><div>${esc(j.why)}</div>`;
-  if(j.floors.plinth){h+=`<h3>Runtime</h3><ul>${j.floors.plinth.map(i=>li([i[0],i[1],i[2],'',''])).join('')}</ul>`}
-  else LEVELS.slice().reverse().forEach(lv=>{const items=j.floors[lv.k]||[];const hl=lv.k===level;
-   h+=`<h3 id="lv-${lv.k}" style="display:flex;align-items:center;gap:8px;${hl?'color:#fff':''}"><i style="width:10px;height:10px;border-radius:3px;background:${lv.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #BFEFFF':lv.col}"></i>${esc(lv.name)}${hl?' · tapped':''}</h3>`;
-   h+=items.length?`<ul>${items.map(li).join('')}</ul>`:`<div class="why">Empty slot: not needed for this job${lv.k==='components'&&j.notes.length?' ('+esc(j.notes.join('; '))+')':''}</div>`})}
+ if(t.ext){h+=`<div class="meta">Outside our process: data crosses a trust boundary</div><h2>${esc(t.name)}</h2>
+  <h3>Who calls it</h3><div>${esc((CALLS[t.id]||[]).map(NAME).join(', '))}</div>
+  <h3>What it holds</h3><ul>${t.ext.items.map(i=>li([i[0],i[1],i[3]||'','',''])).join('')}</ul>`}
+ else if(t.job.floors.plinth){h+=`<div class="meta">Under every building</div><h2>${esc(t.name)}</h2><h3>What it is</h3><div>Where every step runs: containers, scaling, secrets and infrastructure as code.</div><ul>${t.job.floors.plinth.map(i=>li([i[0],i[1],i[2],'',''])).join('')}</ul>`}
+ else{const j=t.job,obs=j.key==='observe';
+  h+=`<div class="meta">${obs?'Watches every step':'Step '+t.num+' of '+order.length}</div><h2>${esc(j.name)}</h2><div class="meta" style="margin-bottom:6px">Source: ${esc(j.source)}</div>`;
+  h+=`<h3>What happens here</h3><div>${esc(j.input)} <b>→</b> ${esc(j.output)}</div><h3>Why it is needed</h3><div>${esc(j.why)}</div>`;
+  if(!obs){const lb=LOOPS.filter(l=>l[0]===j.key).map(l=>NAME(l[1])),lin=LOOPS.filter(l=>l[1]===j.key).map(l=>NAME(l[0])),out=Object.keys(CALLS).filter(k=>CALLS[k].includes(j.key)).map(k=>k==='MP'?'Model provider':'Systems of record (read only)');
+   h+=`<h3>Where it sits in the run</h3><div>Comes from: ${esc(PREVOF[j.key])}<br>Goes to: ${esc(NEXTOF[j.key])}${out.length?'<br>Calls outside: '+esc(out.join(', ')):''}${lb.length?'<br>Can loop back to: '+esc(lb.join(', ')):''}${lin.length?'<br>Gets loop-backs from: '+esc(lin.join(', ')):''}</div>`}
+  h+=`<h3>How it is built, top to bottom</h3>`;
+  LEVELS.slice().reverse().forEach(lv=>{const items=(j.floors[lv.k]||[]),vis=items.filter(i=>i[1]!=='off'),hl=lv.k===level;
+   h+=`<div id="lv-${lv.k}" style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;${hl?'background:#1E2536;':''}"><div style="display:flex;align-items:center;gap:8px;font-weight:600"><i style="width:10px;height:10px;border-radius:3px;flex:0 0 auto;background:${lv.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #DDD6FE':lv.col}"></i>${esc(lv.name)}<span class="tag" style="font-weight:400">${esc(lv.band)}</span></div>`;
+   h+=vis.length?`<ul style="margin-top:4px">${vis.map(li).join('')}</ul>`:`<div class="why" style="margin-top:2px">Not needed for this step</div>`;h+='</div>'});
+  const off=[];LEVELS.forEach(lv=>(j.floors[lv.k]||[]).filter(i=>i[1]==='off').forEach(i=>off.push(i)));
+  if(off.length)h+=`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--muted)">Not used, and why (${off.length})</summary><ul>${off.map(li).join('')}</ul></details>`}
  card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;
  if(level){const el=card.querySelector('#lv-'+level);if(el)card.scrollTop=Math.max(0,el.offsetTop-70)}
  const wasOpen=document.body.classList.contains('open');if(!wasOpen)saved={p:camera.position.clone(),t:controls.target.clone()};document.body.classList.add('open');resize();if(!searchFrame)focusOn(t.id)}
+
 let saved=null;
 // keep the current zoom; just slide the view so the clicked tower sits in the middle of the remaining area
 // zoom in on the clicked tower so its floors fill the view; Close zooms back out to the saved view
