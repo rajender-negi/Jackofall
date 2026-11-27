@@ -12,12 +12,15 @@
 :root{--bg:#0A0D13;--panel:rgba(16,20,29,.92);--line:#232A38;--fg:#E8EAF0;--muted:#8A93A6;--accent:#8B7CF6;--chip:#161B26;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-#scene{position:fixed;inset:0;touch-action:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ui{position:fixed;z-index:5;pointer-events:none}
 .ui>*{pointer-events:auto}
 header.ui{top:env(safe-area-inset-top,0px);left:0;right:0;padding:14px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;margin:0;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:12.5px;margin:3px 0 10px;max-width:62ch}
+.sub{color:var(--muted);font-size:12.5px;margin:3px 0 10px;max-width:62ch;pointer-events:none!important}
+h1{pointer-events:none!important}
+#legend{cursor:pointer}
+#legend.min .row,#legend.min .note{display:none}
 .qs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .qs::-webkit-scrollbar{display:none}
 .q{flex:0 0 auto;background:var(--chip);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:7px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
@@ -45,7 +48,12 @@ h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;m
 @media (max-width:720px){
  #card{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:58vh;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
  #legend{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
- h1{font-size:18px}
+ h1{font-size:16px}
+ .sub{display:none}
+ header.ui{padding-top:10px}
+ .q{padding:6px 10px;font-size:12px}
+ .tools input{width:56vw}
+ #legend{font-size:11px;padding:8px 10px;max-width:70vw}
 }
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
@@ -1207,7 +1215,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,innerWidth<720?1.5:2)
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#0A0D13'); scene.fog=new THREE.Fog('#0A0D13',90,190);
 const camera=new THREE.PerspectiveCamera(45,1,0.1,500);
 const controls=new THREE.OrbitControls(camera,canvas);
-controls.enableDamping=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=12; controls.maxDistance=150;
+controls.enableDamping=true; controls.rotateSpeed=0.9; controls.zoomSpeed=1.1; controls.panSpeed=0.9; controls.screenSpacePanning=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=12; controls.maxDistance=150;
 scene.add(new THREE.HemisphereLight('#9fb4ff','#0a0d13',0.75));
 const d1=new THREE.DirectionalLight('#ffffff',0.85); d1.position.set(40,70,30); scene.add(d1);
 const d2=new THREE.DirectionalLight('#8b7cf6',0.35); d2.position.set(-50,30,-40); scene.add(d2);
@@ -1287,9 +1295,11 @@ function paint(){
     b.mesh.material.emissive=new THREE.Color(b===selected?'#ffffff':(hit&&s?q.fn(b):'#000000')); b.mesh.material.emissiveIntensity=b===selected?.35:(hit&&s?.35:0);
     b.mesh.children[0].material.opacity=b===selected?.9:.14});
   count.textContent=s?`${n} of ${B.length} match`:`${B.length} components`;
-  legend.innerHTML=`<b>${q.label}</b>`+q.legend.map(([c,t])=>`<div class="row"><i style="background:${c}"></i>${t}</div>`).join('')+(q.note?`<div class="note">${q.note}</div>`:'');
+  legend.innerHTML=`<b>${q.label} <span style="color:var(--muted);font-weight:400">(tap)</span></b>`+q.legend.map(([c,t])=>`<div class="row"><i style="background:${c}"></i>${t}</div>`).join('')+(q.note?`<div class="note">${q.note}</div>`:'');
 }
 search.addEventListener('input',paint);
+legend.addEventListener('click',()=>legend.classList.toggle('min'));
+if(innerWidth<720)legend.classList.add('min');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tagL=t=>{const s=SRC[t];return t==='DC'?'<span class="tag">[DC]</span>':s&&s.u?`<a class="tag" href="${esc(s.u)}" target="_blank" rel="noopener" title="${esc(s.t)}">[${esc(t)}]</a>`:`<span class="tag" title="${esc(s?s.t:'')}">[${esc(t)}]</span>`};
 const card=document.getElementById('card');
@@ -1319,12 +1329,16 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){tip.style.
 let EXT=null;
 function extent(){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const k in D){const v=D[k];a=Math.min(a,v.x0);b=Math.max(b,v.x0+v.w);c=Math.min(c,v.z0);d=Math.max(d,v.z0+v.d)}return {cx:(a+b)/2,cz:(c+d)/2,w:b-a+4,d:d-c+6}}
 const home=()=>{EXT=EXT||extent();const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
- const need=Math.max((EXT.w/2)/Math.tan(hf/2),(EXT.d*0.75)/Math.tan(vf/2))*(innerWidth<720?0.92:0.82);
+ const need=Math.max((EXT.w/2)/Math.tan(hf/2),(EXT.d*0.75)/Math.tan(vf/2))*(innerWidth<720?1.0:0.82);
  const ph=innerWidth<720;const dir=(ph?new THREE.Vector3(0,0.93,0.37):new THREE.Vector3(0,0.78,0.63)).normalize();camera.position.set(EXT.cx,0,EXT.cz).addScaledVector(dir,need);
- controls.target.set(EXT.cx,0,EXT.cz+(innerWidth<720?2:0));controls.update()};
+ controls.target.set(EXT.cx,0,EXT.cz+(innerWidth<720?4:0));controls.update()};
 document.getElementById('reset').onclick=home;
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<720?60:45;camera.updateProjectionMatrix()}
-addEventListener('resize',()=>{resize()}); resize(); home(); paint();
+function resize(){const vv=window.visualViewport;const w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<720?60:45;camera.updateProjectionMatrix()}
+let touched=false; controls.addEventListener('start',()=>{touched=true});
+const refit=()=>{resize(); if(!touched) home()};
+addEventListener('resize',refit); addEventListener('orientationchange',()=>setTimeout(refit,300));
+if(window.visualViewport) visualViewport.addEventListener('resize',refit);
+resize(); home(); paint(); setTimeout(refit,400); setTimeout(refit,1200);
 const clock=new THREE.Clock();
 (function tick(){if(document.hidden){requestAnimationFrame(tick);return}const t=clock.getElapsedTime();dots.forEach(s=>{const u=(s.userData.o+t*0.06)%1;s.position.copy(s.userData.c.getPoint(u))});controls.update();renderer.render(scene,camera);requestAnimationFrame(tick)})();
 </script>
