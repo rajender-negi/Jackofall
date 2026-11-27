@@ -1352,7 +1352,7 @@ order.forEach(j=>{const o=towers[j.key],c=new THREE.LineCurve3(new THREE.Vector3
 // runtime band on the plinth, front edge
 const RUNT={id:'RUN',name:'Runtime platform: under every building',job:{key:'RUN',name:'Runtime platform: under every building',input:'',output:'',why:'Every building runs on this',steps:[],floors:{plinth:DATA.plinth},notes:[]}};
 {const c=document.createElement('canvas');c.width=2400;c.height=150;const x=c.getContext('2d');x.fillStyle='#1B2547';x.fillRect(0,0,2400,150);x.fillStyle='#C8D3FF';x.font='700 52px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';
- x.fillText('RUNTIME PLATFORM · RUNS ON: EKS · AKS · GKE  +  autoscaling  ·  secrets  ·  Terraform IaC   (tap)',1200,76);const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
+ x.fillText(DATA.runtimeLabel||'RUNTIME PLATFORM · RUNS ON: EKS · AKS · GKE  +  autoscaling  ·  secrets  ·  Terraform IaC   (tap)',1200,76);const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
  const W=6*SPX+6,band=new THREE.Mesh(new THREE.BoxGeometry(W,0.25,2.6),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial(i===2?{map:tx}:{color:'#1B2547'})));band.position.set(0,0.13,16.5);scene.add(band);
  const rec={mesh:band,tower:RUNT,floor:{kind:'Runtime',items:DATA.plinth},text:('plinth runtime '+DATA.plinth.map(i=>i[0]).join(' ')).toLowerCase()};band.userData.rec=rec;floors.push(rec);towers.RUN={t:RUNT,x:0,z:16.5,top:0.3}}
 
@@ -1360,7 +1360,7 @@ const RUNT={id:'RUN',name:'Runtime platform: under every building',job:{key:'RUN
 function lens(keys){floors.forEach(r=>{const hit=!keys||keys.includes(r.tower.id);r.dimmed=!hit;[].concat(r.mesh.material).forEach(mm=>{if(mm.userData.b0===undefined)mm.userData.b0=mm.opacity;mm.opacity=(hit?1:0.12)*mm.userData.b0})})}
 
 // ---------- replay one recorded run: packets travel road, floors and trust boundaries ----------
-const RP=DATA.replay, PCOL={request:'#F2A7C3',context:'#60A5FA',model:'#FF8A8A',tool:'#3DDC97',decision:'#B7AEFF'};
+const RP=DATA.replay||{events:[],note:''}, PCOL={request:'#F2A7C3',context:'#60A5FA',model:'#FF8A8A',tool:'#3DDC97',decision:'#B7AEFF'};
 const pk=new THREE.Mesh(new THREE.SphereGeometry(0.55,20,20),new THREE.MeshBasicMaterial({color:'#ffffff'}));pk.visible=false;scene.add(pk);
 const trail=[...Array(6)].map((_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.42-i*0.05,10,10),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0.5-i*0.07}));m.visible=false;scene.add(m);return m});
 const glow=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(FW*1.16,FH*1.3,FW*1.16)),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:0}));scene.add(glow);
@@ -1388,6 +1388,8 @@ function replayTick(dt){if(glow.material.opacity>0)glow.material.opacity=Math.ma
   rp.u+=dt*rp.speed;if(rp.u>=L.hold){rp.leg++;rp.u=0}}
  else{rp.u+=dt*rp.speed/L.d;const u=Math.min(1,rp.u);pk.position.copy(L.c.getPoint(u));pk.material.color.set(L.col);if(u>=1){rp.leg++;rp.u=0}}
  hist.unshift(pk.position.clone());hist.length=Math.min(hist.length,30);trail.forEach((t,i)=>{const p=hist[(i+1)*4];if(p){t.position.copy(p);t.material.color.copy(pk.material.color)}})}
+if(!DATA.replay){const rb=document.getElementById('replay');if(rb)rb.hidden=true}
+if(DATA.title){document.title=DATA.title;const h1=document.querySelector('header h1');if(h1)h1.textContent=DATA.title}
 showStep();
 
 
@@ -1455,7 +1457,7 @@ const tagL=t=>{if(!t)return'';const s=SRC[t];return t==='DC'?'<span class="tag">
 const card=document.getElementById('card');let openId=null;
 const NEXTOF={},PREVOF={};order.forEach((j,i)=>{PREVOF[j.key]=i?order[i-1].name:'START: a Davis problem or an engineer\'s ask';NEXTOF[j.key]=i<order.length-1?order[i+1].name:'END: a person approves or rejects'});
 const NAME=k=>(JOBS.find(j=>j.key===k)||{}).name||k;
-function li([x,st,why,link,tag]){return `<li><i style="background:${STC[st]}"></i><span>${esc(clean(x))} ${tagL(tag)}${st==='next'?' <b style="color:'+STC.next+'">next</b>':''}${why&&st!=='on'?`<br><span class="why">${st==='next'?'When':'Why not'}: ${esc(why)}</span>`:''}${link?`<br><span class="why" style="color:#C4B5FD">${esc(link)}</span>`:''}</span></li>`}
+function li([x,st,why,link,tag]){return `<li><i style="background:${STC[st]}"></i><span>${esc(clean(x))} ${tagL(tag)}${st==='next'?' <b style="color:'+STC.next+'">next</b>':''}${why&&st!=='on'?`<br><span class="why">${st==='next'?(DATA.nextLabel||'When'):'Why not'}: ${esc(why)}</span>`:''}${link?`<br><span class="why" style="color:#C4B5FD">${esc(link)}</span>`:''}</span></li>`}
 function openCard(t,level){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b===t.id;l.mesh.material.opacity=on?.9:.06});
  let h=`<div class="bar"><span>Details</span><button class="x" type="button">✕ Close</button></div>`;
  if(t.ext){h+=`<div class="meta">Outside our process: data crosses a trust boundary</div><h2>${esc(t.name)}</h2>
@@ -1468,7 +1470,7 @@ function openCard(t,level){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id
   if(!obs){const lb=LOOPS.filter(l=>l[0]===j.key).map(l=>NAME(l[1])),lin=LOOPS.filter(l=>l[1]===j.key).map(l=>NAME(l[0])),out=Object.keys(CALLS).filter(k=>CALLS[k].includes(j.key)).map(k=>k==='MP'?'Model provider':'Systems of record (read only)');
    h+=`<h3>Where it sits in the run</h3><div>Comes from: ${esc(PREVOF[j.key])}<br>Goes to: ${esc(NEXTOF[j.key])}${out.length?'<br>Calls outside: '+esc(out.join(', ')):''}${lb.length?'<br>Can loop back to: '+esc(lb.join(', ')):''}${lin.length?'<br>Gets loop-backs from: '+esc(lin.join(', ')):''}</div>`}
   h+=`<h3>How it is built, top to bottom</h3>`;
-  LEVELS.slice().reverse().forEach(lv=>{const items=(j.floors[lv.k]||[]),vis=items.filter(i=>i[1]!=='off'),hl=lv.k===level;
+  LEVELS.slice().reverse().forEach(lv=>{if(lv.k==='gov'&&!obs)return;const items=(j.floors[lv.k]||[]),vis=items.filter(i=>i[1]!=='off'),hl=lv.k===level;
    h+=`<div id="lv-${lv.k}" style="margin:8px 0 2px;padding:6px 8px;border-radius:8px;${hl?'background:#1E2536;':''}"><div style="display:flex;align-items:center;gap:8px;font-weight:600"><i style="width:10px;height:10px;border-radius:3px;flex:0 0 auto;background:${lv.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #DDD6FE':lv.col}"></i>${esc(lv.name)}<span class="tag" style="font-weight:400">${esc(lv.band)}</span></div>`;
    if(lv.k==='gov'&&obs){h+=`<div class="why" style="margin:2px 0 4px">Cross-cutting controls. Tap "Show" to light up the steps each one applies to.</div><ul style="margin-top:4px">${vis.map((i,n)=>li(i).replace('</span></li>',`<br><span class="why">Applies to: ${esc((i[5]||[]).map(NAME).join(', '))}</span> <button class="lensb" data-n="${n}" type="button" style="margin-top:4px;background:#2A3140;border:1px solid #3A4357;color:#fff;border-radius:8px;padding:4px 10px;font:600 12px Inter,sans-serif">Show</button></span></li>`)).join('')}</ul>`;h+='</div>';return}
    h+=vis.length?`<ul style="margin-top:4px">${vis.map(li).join('')}</ul>`:`<div class="why" style="margin-top:2px">Not needed for this step</div>`;h+='</div>'});
