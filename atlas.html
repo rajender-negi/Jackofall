@@ -51,6 +51,10 @@ h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;m
 #card .tag{color:var(--muted);font-size:11.5px}
 #card .why{color:#A7B0C2;font-size:12px}
 #card a{color:#B7AEFF}
+#nav{right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--pw,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#nav button{background:#161B26;border:1px solid #2F3850;color:#E8EAF0;border-radius:10px;min-width:40px;height:40px;font:600 15px Inter,sans-serif;cursor:pointer;padding:0 10px}
+#nav button[aria-pressed="true"]{background:#8B7CF6;border-color:#8B7CF6}
+body.open #nav{display:none}
 #nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9;background:var(--bg)}
 @media (max-width:599px){#card{padding-left:12px!important;padding-right:12px!important;font-size:12.5px}#card .bar{margin:0 -12px 8px!important;padding:8px!important}#card .bar span{display:none}#card .x{padding:8px 12px;font-size:13px;min-height:40px;width:100%}#card h2{font-size:16px}}
 @media (max-height:500px){h1{font-size:15px}.hint{display:none}header.ui{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}.box input{padding:7px 30px 7px 10px}.btn{padding:7px 10px}#chips{margin-top:6px}#card{top:var(--hh,90px)!important}}
@@ -73,6 +77,7 @@ h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;m
   <div class="hint" id="hint"></div>
 </header>
 <div id="legend" class="ui"></div>
+<div id="nav" class="ui" aria-label="View controls"><button type="button" data-a="left" title="Rotate left">⟲</button><button type="button" data-a="right" title="Rotate right">⟳</button><button type="button" data-a="up" title="Tilt up">▲</button><button type="button" data-a="down" title="Tilt down">▼</button><button type="button" data-a="in" title="Zoom in">＋</button><button type="button" data-a="out" title="Zoom out">－</button><button type="button" data-a="spin" title="Auto-rotate" id="spin">▶ Spin</button></div>
 <aside id="card" class="ui" hidden></aside>
 <div id="nogl"><div><h2 style="font-family:Space Grotesk,Inter,sans-serif">3D isn't available in this browser</h2><p style="color:#8A93A6;max-width:46ch">WebGL is turned off or unsupported. Try Chrome or Safari with hardware acceleration on, or open the flat version at jackofall.live.</p></div></div>
 <script>/**
@@ -1197,10 +1202,10 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color('#0A0D13'); scen
 const camera=new THREE.PerspectiveCamera(45,1,0.1,1500);
 const canvas=renderer.domElement;
 const controls=new THREE.OrbitControls(camera,canvas);
-controls.enableDamping=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.48; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
+controls.enableDamping=true; controls.enableZoom=false; controls.rotateSpeed=0.8; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.48; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
 function setControls(){ if(isTouch){controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}} else {controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
   controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
-  document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Drag to rotate · Shift+drag or right-drag to move · scroll or pinch to zoom · click a tower'}
+  document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Two-finger swipe or drag to rotate · pinch to zoom · Shift+drag to move · buttons bottom right · click a tower'}
 setControls();
 scene.add(new THREE.HemisphereLight('#a9bbff','#0a0d13',0.8));
 const L1=new THREE.DirectionalLight('#ffffff',0.8);L1.position.set(40,80,60);scene.add(L1);
@@ -1209,6 +1214,12 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStand
 const grid=new THREE.GridHelper(500,250,'#151B27','#11161F');grid.position.y=0.01;scene.add(grid);
 
 // ---------- text textures ----------
+function floorTex(title,items){const c=document.createElement('canvas');c.width=512;c.height=200;const x=c.getContext('2d');const st=statusOf(items);
+  x.fillStyle='#141A27';x.fillRect(0,0,512,200);x.fillStyle=STC[st];x.fillRect(0,0,512,14);x.fillRect(0,186,512,14);
+  x.fillStyle='#EEF1F7';x.font='700 58px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(title.toUpperCase(),256,86);
+  const on=items.filter(i=>i[1]==='on').length,nx=items.filter(i=>i[1]==='next').length,of=items.filter(i=>i[1]==='off').length;
+  x.font='600 34px Inter, sans-serif';x.fillStyle='#A7B0C2';x.fillText(`${on} on · ${nx} next · ${of} off`,256,150);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 function faceTex(title,items,w=640,h=224,top=false){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#121722';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);
@@ -1226,18 +1237,18 @@ function labelSprite(text,size=1.6,col='#E8EAF0'){
 const statusOf=items=>items.some(i=>i[1]==='on')?'on':items.some(i=>i[1]==='next')?'next':'off';
 
 // ---------- build ----------
-const FW=4.2, FH=1.45, GAPY=0.12, SPX=8.6;
+const FW=4.2, FH=1.55, GAPY=0.55, SPX=8.6;
 const floors=[]; let LBL=0; // {mesh, tower, floor, text}
 const towers={};
 function buildTower(t,x,z){
   let y=0.12; const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
   t.floors.forEach((f,k)=>{
-    const st=statusOf(f.items), tex=faceTex(KIND[f.kind]||f.kind,f.items);
+    const st=statusOf(f.items), tex=floorTex(KIND[f.kind]||f.kind,f.items);
     const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true});
     const cap=new THREE.MeshStandardMaterial({color:STC[st],roughness:.5,emissive:STC[st],emissiveIntensity:.15,transparent:true});
     const m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),[side,side,cap,cap,side,side]);
     m.position.set(0,y+FH/2,0);g.add(m);
-    const band=new THREE.Mesh(new THREE.BoxGeometry(FW+0.06,0.1,FW+0.06),new THREE.MeshBasicMaterial({color:STC[st],transparent:true}));band.position.set(0,y+FH-0.05,0);g.add(band);
+    const band=new THREE.Mesh(new THREE.BoxGeometry(0.5,GAPY,0.5),new THREE.MeshBasicMaterial({color:'#3A4357',transparent:true}));band.position.set(0,y+FH+GAPY/2,0);g.add(band);
     const rec={mesh:m,band,tower:t,floor:f,text:(t.id+' '+t.name+' '+f.kind+' '+f.items.map(i=>i[0]+' '+(i[2]||'')).join(' ')).toLowerCase()};
     m.userData.rec=rec;floors.push(rec);y+=FH+GAPY});
   const lab=labelSprite(`${t.id} ${t.name}`,1.55);lab.position.set(x,y+1.0+(LBL++%3)*1.35,z);scene.add(lab);
@@ -1418,9 +1429,20 @@ function resize(){const hh=Math.ceil(HDR.getBoundingClientRect().height);documen
 const refit=()=>{resize();if(!touched)home(true)};
 addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(refit,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{resize()});
 resize();home(true);setTimeout(refit,400);setTimeout(refit,1200);
+
+// ---- view controls: trackpad two-finger swipe rotates, pinch (ctrl+wheel) or +/- zooms, buttons work everywhere ----
+const sph=new THREE.Spherical();
+function orbit(dTheta,dPhi,zoom=1){const off=camera.position.clone().sub(controls.target);sph.setFromVector3(off);
+  sph.theta+=dTheta;sph.phi=Math.max(0.15,Math.min(controls.maxPolarAngle,sph.phi+dPhi));sph.radius=Math.max(controls.minDistance,Math.min(controls.maxDistance,sph.radius*zoom));
+  off.setFromSpherical(sph);camera.position.copy(controls.target).add(off);anim=null;touched=true}
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){orbit(0,0,Math.exp(e.deltaY*0.01))}else if(isTouch){orbit(0,0,Math.exp(e.deltaY*0.002))}else{orbit(-e.deltaX*0.0025,-e.deltaY*0.002)}},{passive:false});
+let spin=false;const spinBtn=document.getElementById('spin');
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  ({left:()=>orbit(-0.35,0),right:()=>orbit(0.35,0),up:()=>orbit(0,-0.15),down:()=>orbit(0,0.15),in:()=>orbit(0,0,0.8),out:()=>orbit(0,0,1.25),spin:()=>{spin=!spin;spinBtn.setAttribute('aria-pressed',spin)}})[a]()});
 const clock=new THREE.Clock();const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 (function tick(){requestAnimationFrame(tick);if(document.hidden)return;const t=clock.getElapsedTime();
  dots.forEach(s=>{const u=(s.userData.o+t*0.05)%1;s.position.copy(s.userData.c.getPoint(u))});
+ if(spin)orbit(0.0035,0);
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=ease(k);controls.target.lerpVectors(anim.fT,anim.toT,e);camera.position.lerpVectors(anim.fP,anim.toP,e);if(k>=1)anim=null}
  controls.update();renderer.render(scene,camera)})();
 </script>
