@@ -1340,9 +1340,9 @@ const CALLS={MP:['think','protect','check'],SR:['act','understand','remember']};
 // Observe and govern watches every building: faint lines at ground level
 order.forEach(j=>{const o=towers[j.key],c=new THREE.LineCurve3(new THREE.Vector3(0,0.2,-25+FW/2+0.5),new THREE.Vector3(o.x,0.2,o.z));const m=tube(c,'#E8EAF0',.12,0.04);m.userData.base=.12;PLATLINKS.push({mesh:m,a:'observe',b:j.key})});
 // runtime band on the plinth, front edge
-const RUNT={id:'RUN',name:'Plinth: runtime under every building',job:{key:'RUN',name:'Plinth: runtime under every building',input:'',output:'',why:'Every building runs on this',steps:[],floors:{plinth:DATA.plinth},notes:[]}};
+const RUNT={id:'RUN',name:'Runtime platform: under every building',job:{key:'RUN',name:'Runtime platform: under every building',input:'',output:'',why:'Every building runs on this',steps:[],floors:{plinth:DATA.plinth},notes:[]}};
 {const c=document.createElement('canvas');c.width=2400;c.height=150;const x=c.getContext('2d');x.fillStyle='#1B2547';x.fillRect(0,0,2400,150);x.fillStyle='#C8D3FF';x.font='700 52px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';
- x.fillText('PLINTH · RUNS ON: EKS · AKS · GKE  +  autoscaling  ·  secrets  ·  Terraform IaC   (tap)',1200,76);const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
+ x.fillText('RUNTIME PLATFORM · RUNS ON: EKS · AKS · GKE  +  autoscaling  ·  secrets  ·  Terraform IaC   (tap)',1200,76);const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
  const W=6*SPX+6,band=new THREE.Mesh(new THREE.BoxGeometry(W,0.25,2.6),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial(i===2?{map:tx}:{color:'#1B2547'})));band.position.set(0,0.13,16.5);scene.add(band);
  const rec={mesh:band,tower:RUNT,floor:{kind:'Runtime',items:DATA.plinth},text:('plinth runtime '+DATA.plinth.map(i=>i[0]).join(' ')).toLowerCase()};band.userData.rec=rec;floors.push(rec);towers.RUN={t:RUNT,x:0,z:16.5,top:0.3}}
 
@@ -1411,7 +1411,7 @@ legend.innerHTML=`<b>Legend <span style="color:var(--muted);font-weight:400">(ta
 ${LEVELS.slice().reverse().map(l=>`<div class="row"><i style="background:${l.k==='joint'?'transparent;box-shadow:inset 0 0 0 2px #DDD6FE':l.col}"></i>${l.name}</div>`).join('')}
 <div class="row" style="color:var(--muted)">Blues = app system design (cloud, components, code, system design) · purples = agentic system design (integration, concepts, operate and govern)</div>
 <div class="row"><i style="background:${STC.on}"></i>Floor top green: on today</div><div class="row"><i style="background:${STC.next}"></i>Floor top amber, see-through: next</div><div class="row"><i style="background:transparent;box-shadow:inset 0 0 0 1px #5B6475"></i>Empty frame: not needed for this job</div>
-<div class="row"><i style="background:#D9D3FF"></i>White road with violet arrows: run order, START to END</div><div class="row"><i style="background:#B7AEFF"></i>Violet arcs: loop-backs (run loop, retry, retrieval)</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs and glass: calls that leave our process</div><div class="row"><i style="background:#E8EAF0"></i>Faint lines: Observe and govern watches every building</div><div class="row"><i style="background:#1B2547"></i>Plinth: runtime under everything</div></div>`;
+<div class="row"><i style="background:#D9D3FF"></i>White road with violet arrows: run order, START to END</div><div class="row"><i style="background:#B7AEFF"></i>Violet arcs: loop-backs (run loop, retry, retrieval)</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs and glass: calls that leave our process</div><div class="row"><i style="background:#E8EAF0"></i>Faint lines: Observe and govern watches every building</div><div class="row"><i style="background:#1B2547"></i>Runtime platform: under everything</div></div>`;
 legend.onclick=()=>legend.classList.toggle('min'); legend.classList.add('min');
 document.getElementById('info').onclick=()=>{const s=document.getElementById('sub');s.hidden=!s.hidden;refit()};
 new ResizeObserver(()=>resize()).observe(document.querySelector('header.ui'));
