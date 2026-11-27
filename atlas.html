@@ -63,6 +63,8 @@ body.open #nav{display:none}
 
  #legend{font-size:11px;padding:8px 10px}
 }
+#card{pointer-events:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#card .more-hint{position:sticky;bottom:-14px;margin:10px -16px -14px;padding:10px;text-align:center;font-size:12px;color:#E8EAF0;background:linear-gradient(rgba(20,25,37,0),#141925 45%);pointer-events:none}
 #replay{left:max(16px,env(safe-area-inset-left,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--pw,0px));top:calc(var(--hh,120px) + 8px);background:rgba(16,20,29,.88);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 #replay .rrow{display:flex;align-items:center;gap:8px;min-width:0}#replay .btn{padding:7px 10px;flex:0 0 auto}#rplay[aria-pressed="true"]{background:#8B7CF6;border-color:#8B7CF6}
 #rstep{color:var(--muted);font-size:12px;flex:0 0 auto;font-variant-numeric:tabular-nums}#rtext{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#rnote{color:var(--muted);font-size:11px;margin-top:4px}
@@ -1290,7 +1292,10 @@ function buildBuilding(j,n,x,z){
  const t={id:j.key,name:j.name,num:n,job:j};const LY={},LM={};
  LEVELS.forEach(lv=>{const items=j.floors[lv.k]||[],vis=items.filter(i=>i[1]!=='off'),st=vis.some(i=>i[1]==='on')?'on':vis.length?'next':'empty';
   let m;
-  if(st==='empty'){m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),new THREE.MeshBasicMaterial({color:'#5B6475',transparent:true,opacity:0.0,depthWrite:false}));
+  if(st==='empty'){const c=document.createElement('canvas');c.width=640;c.height=232;const q=c.getContext('2d');q.strokeStyle=lv.col;q.globalAlpha=.9;icon(q,lv.k,62,58,64,lv.col);q.fillStyle=lv.col;q.textBaseline='middle';let fs=36;const tt=lv.name.toUpperCase();do{q.font=`700 ${fs}px Inter, sans-serif`;fs-=2}while(q.measureText(tt).width>640-128&&fs>20);q.fillText(tt,112,52);
+    q.fillStyle='#C9CEDB';q.font='500 30px Inter, sans-serif';q.fillText('Not needed for this step',24,118);q.font='500 24px Inter, sans-serif';q.fillStyle='#9AA3B8';q.fillText(items.length?items.length+' option(s) considered and left off: tap for why':'Nothing to add here',24,166);
+    const et=new THREE.CanvasTexture(c);const sm=new THREE.MeshBasicMaterial({map:et,transparent:true,opacity:.55,depthWrite:false});const none=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),[sm,sm,none,none,sm,sm]);
     const ed=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#5B6475',transparent:true,opacity:.7}));m.add(ed);}
   else{const tex=floorTex(lv,items),op=st==='next'?0.5:1,joint=lv.k==='joint';
     const side=joint?new THREE.MeshStandardMaterial({map:tex,transparent:true,opacity:.85,roughness:.2,metalness:.1}):new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true,opacity:op});
@@ -1460,7 +1465,8 @@ function openCard(t,level){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id
    h+=vis.length?`<ul style="margin-top:4px">${vis.map(li).join('')}</ul>`:`<div class="why" style="margin-top:2px">Not needed for this step</div>`;h+='</div>'});
   const off=[];LEVELS.forEach(lv=>(j.floors[lv.k]||[]).filter(i=>i[1]==='off').forEach(i=>off.push(i)));
   if(off.length)h+=`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--muted)">Not used, and why (${off.length})</summary><ul>${off.map(li).join('')}</ul></details>`}
- card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;
+ card.innerHTML=h+'<div class="more-hint" aria-hidden="true">Scroll for more ↓</div>';card.hidden=false;card.scrollTop=0;
+ const hint=card.querySelector('.more-hint'),upd=()=>{hint.style.visibility=card.scrollHeight-card.clientHeight-card.scrollTop>24?'visible':'hidden'};card.onscroll=upd;requestAnimationFrame(upd);legend.hidden=true;card.querySelector('.x').onclick=closeCard;
  if(level){const el=card.querySelector('#lv-'+level);if(el)card.scrollTop=Math.max(0,el.offsetTop-70)}
  const wasOpen=document.body.classList.contains('open');if(!wasOpen)saved={p:camera.position.clone(),t:controls.target.clone()};document.body.classList.add('open');resize();if(!searchFrame)focusOn(t.id)}
 
