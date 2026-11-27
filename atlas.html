@@ -1366,8 +1366,12 @@ function openCard(t){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b=
  if(t.input)h+=`<div class="meta">${esc(t.input)} → ${esc(t.output)}</div>`;
  if(t.why)h+=`<h3>Why required</h3><div>${esc(t.why)}</div>`;
  t.floors.forEach(f=>{h+=`<h3>${esc(f.kind)}</h3><ul>${f.items.map(([x,st,g,why])=>`<li><i style="background:${STC[st]}"></i><span>${esc(x)} ${tagL(g)} <b style="color:${STC[st]==='#5B6475'?'#A7B0C2':STC[st]}">${st==='on'?'on':st==='next'?'next':'off'}</b>${why?`<br><span class="why">Why ${st==='next'?'later':'off'}: ${esc(why)}</span>`:''}</span></li>`).join('')}</ul>`});
- card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;document.body.classList.add('open');resize();if(!searchFrame)home()}
-function closeCard(){card.hidden=true;legend.hidden=false;openId=null;document.body.classList.remove('open');resize();if(!searchFrame)home();PLATLINKS.forEach(l=>{l.mesh.material.opacity=l.mesh.userData.base;l.mesh.material.color.set('#F2A7C3')})}
+ card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;const wasOpen=document.body.classList.contains('open');if(!wasOpen)saved={p:camera.position.clone(),t:controls.target.clone()};document.body.classList.add('open');resize();if(!searchFrame)focusOn(t.id)}
+let saved=null;
+// keep the current zoom; just slide the view so the clicked tower sits in the middle of the remaining area
+function focusOn(id){const o=towers[id];if(!o)return;const toT=new THREE.Vector3(o.x,Math.min(o.top||3,3),o.z),d=toT.clone().sub(controls.target);
+ anim={t0:performance.now(),d:600,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP:camera.position.clone().add(d)}}
+function closeCard(){card.hidden=true;legend.hidden=false;openId=null;document.body.classList.remove('open');resize();if(saved){anim={t0:performance.now(),d:600,fT:controls.target.clone(),fP:camera.position.clone(),toT:saved.t,toP:saved.p};saved=null};PLATLINKS.forEach(l=>{l.mesh.material.opacity=l.mesh.userData.base;l.mesh.material.color.set('#F2A7C3')})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)closeCard()});
 // picking
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;const pickables=floors.map(r=>r.mesh);
