@@ -1202,7 +1202,7 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color('#0A0D13'); scen
 const camera=new THREE.PerspectiveCamera(45,1,0.1,1500);
 const canvas=renderer.domElement;
 const controls=new THREE.OrbitControls(camera,canvas);
-controls.enableDamping=true; controls.enableZoom=false; controls.rotateSpeed=0.8; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.48; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
+controls.enableDamping=true; controls.enableZoom=false; controls.rotateSpeed=0.8; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.44; controls.minPolarAngle=Math.PI*0.1; controls.minDistance=8; controls.maxDistance=600; controls.screenSpacePanning=true;
 function setControls(){ if(isTouch){controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}} else {controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
   controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
   document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Two-finger swipe or drag to rotate · pinch to zoom · Shift+drag to move · buttons bottom right · click a tower'}
@@ -1229,10 +1229,11 @@ function faceTex(title,items,w=640,h=224,top=false){
     x.fillStyle=st==='off'?'#8A93A6':'#EEF1F7';x.font='500 28px Inter, sans-serif';let s=t;while(x.measureText(s).width>w-70&&s.length>4)s=s.slice(0,-2);if(s!==t)s=s.slice(0,-1)+'…';x.fillText(s,50,y);y+=38});
   if(items.length>max){x.fillStyle='#8A93A6';x.font='500 24px Inter, sans-serif';x.fillText(`+${items.length-max} more · tap for all`,50,y+2)}
   const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
-function labelSprite(text,size=1.6,col='#E8EAF0'){
-  const c=document.createElement('canvas'),x=c.getContext('2d'),f=60;x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;const w=x.measureText(text).width+48;c.width=w;c.height=f+34;
-  x.fillStyle='rgba(10,13,19,.78)';const r=22;x.beginPath();x.roundRect?x.roundRect(0,0,w,c.height,r):x.rect(0,0,w,c.height);x.fill();
-  x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;x.fillStyle=col;x.textBaseline='middle';x.fillText(text,24,c.height/2);
+function labelSprite(text,size=1.6,col='#E8EAF0',step=null,stepCol='#B7AEFF'){
+  const c=document.createElement('canvas'),x=c.getContext('2d'),f=60;x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;const H=f+34,pre=step===null?0:H+8;const w=x.measureText(text).width+48+pre;c.width=w;c.height=H;
+  x.fillStyle='rgba(10,13,19,.82)';const r=22;x.beginPath();x.roundRect?x.roundRect(0,0,w,c.height,r):x.rect(0,0,w,c.height);x.fill();
+  if(step!==null){x.fillStyle=stepCol;x.beginPath();x.arc(H/2+4,H/2,H/2-6,0,7);x.fill();x.fillStyle='#0A0D13';x.font=`800 ${f}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(step),H/2+4,H/2+3);x.textAlign='left'}
+  x.font=`600 ${f}px Space Grotesk, Inter, sans-serif`;x.fillStyle=col;x.textBaseline='middle';x.fillText(text,24+pre,c.height/2);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w/c.height*size,size,1);return s}
 const statusOf=items=>items.some(i=>i[1]==='on')?'on':items.some(i=>i[1]==='next')?'next':'off';
 
@@ -1245,13 +1246,14 @@ function buildTower(t,x,z){
   t.floors.forEach((f,k)=>{
     const st=statusOf(f.items), tex=floorTex(KIND[f.kind]||f.kind,f.items);
     const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true});
-    const cap=new THREE.MeshStandardMaterial({color:STC[st],roughness:.5,emissive:STC[st],emissiveIntensity:.15,transparent:true});
+    const cap=new THREE.MeshBasicMaterial({color:STC[st],transparent:true});
     const m=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,FW),[side,side,cap,cap,side,side]);
     m.position.set(0,y+FH/2,0);g.add(m);
     const band=new THREE.Mesh(new THREE.BoxGeometry(0.5,GAPY,0.5),new THREE.MeshBasicMaterial({color:'#3A4357',transparent:true}));band.position.set(0,y+FH+GAPY/2,0);g.add(band);
     const rec={mesh:m,band,tower:t,floor:f,text:(t.id+' '+t.name+' '+f.kind+' '+f.items.map(i=>i[0]+' '+(i[2]||'')).join(' ')).toLowerCase()};
     m.userData.rec=rec;floors.push(rec);y+=FH+GAPY});
-  const lab=labelSprite(`${t.id} ${t.name}`,1.55);lab.position.set(x,y+1.0+(LBL++%3)*1.35,z);scene.add(lab);
+  const si=flowIds.indexOf(t.id);const lab=si<0?labelSprite(`${t.id} ${t.name}`,1.55):labelSprite(t.name.replace(/:.*$/,''),1.6,'#E8EAF0',si,si===0?'#F2A7C3':'#B7AEFF');lab.position.set(x,y+(si<0?1.0+(LBL++%3)*1.35:1.1),z);lab.center.set(0.5,0);
+  if(si>=0){const st=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.9,6),new THREE.MeshBasicMaterial({color:si===0?'#F2A7C3':'#B7AEFF'}));st.position.set(x,y+0.55,z);scene.add(st)}scene.add(lab);
   towers[t.id]={t,g,x,z,top:y,lab};
 }
 const T=DATA.towers, flowIds=['T',...Array.from({length:14},(_,i)=>'1·'+(i+1))];
@@ -1267,7 +1269,7 @@ function buildExt(e,x,z,id){
   const t={id,name:e.name,floors:e.items.map(it=>({kind:id==='MP'?'Model provider':'System of record',items:[it]})),src:'',why:''};
   let y=0.12;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   t.floors.forEach(f=>{const st=f.items[0][1],tex=faceTex(id==='MP'?'Model':'Store',f.items);
-    const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true}),cap=new THREE.MeshStandardMaterial({color:STC[st],emissive:STC[st],emissiveIntensity:.15,transparent:true});
+    const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true}),cap=new THREE.MeshBasicMaterial({color:STC[st],transparent:true});
     const m=new THREE.Mesh(new THREE.BoxGeometry(FW,1.05,FW),[side,side,cap,cap,side,side]);m.position.set(0,y+0.525,0);g.add(m);
     const rec={mesh:m,tower:t,floor:f,text:(e.name+' '+f.items[0][0]).toLowerCase()};m.userData.rec=rec;floors.push(rec);y+=1.15});
   const h=y+0.6, wall=new THREE.BoxGeometry(FW+2.4,h,FW+2.4);
@@ -1283,16 +1285,16 @@ buildExt(DATA.ext.records,43,-8,'SR');
 const PL=n=>DATA.platform.find(p=>p.name.startsWith(n));let BL=0;
 function block(id,name,items,x,z,w=4.2,h=1.3,why=''){
   const st=statusOf(items),tex=faceTex(name.replace(/ · .*$/,''),items);
-  const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true}),cap=new THREE.MeshStandardMaterial({color:STC[st],emissive:STC[st],emissiveIntensity:.15,transparent:true});
+  const side=new THREE.MeshStandardMaterial({map:tex,roughness:.7,transparent:true}),cap=new THREE.MeshBasicMaterial({color:STC[st],transparent:true});
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),[side,side,cap,cap,side,side]);m.position.set(x,h/2+0.12,z);scene.add(m);
   const t={id,name,floors:[{kind:'System design',items}],src:'',why};
   const rec={mesh:m,tower:t,floor:t.floors[0],text:(id+' '+name+' '+items.map(i=>i[0]+' '+(i[3]||'')).join(' ')).toLowerCase()};m.userData.rec=rec;floors.push(rec);
-  const lab=labelSprite(name.replace(/ · .*$/,''),1.15,'#F2A7C3');lab.position.set(x,h+1.2+(BL++%2)*1.3,z);scene.add(lab);
+  const lab=labelSprite(name.replace(/ · .*$/,''),1.5,'#F2A7C3');lab.position.set(x,h+1.2+(BL++%2)*1.3,z);scene.add(lab);
   towers[id]={t,x,z,top:h+0.12,lab};return m}
 // 1) ingress lane: a request reaches the trigger through these
 const tx=towers['T'].x, tz=towers['T'].z;
 const WAF=[["Web application firewall: AWS WAF · Azure WAF · Google Cloud Armor","off","","not internet-facing"]];
-const ING=[['I1','2·1 Client',PL('2·1').items],['I2','WAF',WAF],['I3','2·2 Load balancing',PL('2·2').items],['I4','2·3 API gateway',PL('2·3').items],['I5','2·4 Identity and access',PL('2·4').items]];
+const ING=[['I1','Client',PL('2·1').items],['I2','WAF',WAF],['I3','Load balancer',PL('2·2').items],['I4','API gateway',PL('2·3').items],['I5','Identity',PL('2·4').items]];
 ING.forEach(([id,n,it],i)=>block(id,n,it,tx-6.5-(ING.length-1-i)*6.2,tz,3.6,1.2,'Ingress: the request passes through this before the trigger'));
 const il=labelSprite('Ingress: request → trigger',1.4,'#F2A7C3');il.position.set(tx-6.5-2*6.2,0.6,tz+4.2);scene.add(il);
 // 2) the ground every step runs on
@@ -1309,8 +1311,10 @@ band.position.set((GX0+GX1)/2,0.13,GZ1+3.4);scene.add(band);
 const OPS=[['O1','2·14 Monitoring and SLOs',PL('2·14').items],['O2','2·16 CI/CD release gate',PL('2·16').items],['O3','2·17 Backups, RTO and RPO',PL('2·17').items]];
 OPS.forEach(([id,n,it],i)=>block(id,n,it,-1.5*SPX+(4+i)*SPX,-26,4.2,2.2,'Operates across every step'));
 const PLATLINKS=[];
+{const z14=towers['1·14'];block('END','Person decides: approve or reject',[['A person approves or rejects the fix draft; the agent never applies it','on',''],['npm run decide, with an audit trail in the run folder','on','']],z14.x-2*SPX,z14.z,4.6,2.6,'End of the run: human intervention');towers.END.lab.visible=false;
+ const el=labelSprite('END: a person decides',2.0,'#FFFFFF','✓','#3DDC97');el.position.set(z14.x-2*SPX,3.2,z14.z);el.center.set(0.5,0);scene.add(el)}
 // flow: T -> 1..14 at base level, plus arcs to model provider and systems of record
-const fpts=flowIds.map(id=>new THREE.Vector3(towers[id].x,0.35,towers[id].z+(towers[id].z>0?2.8:-2.8)));
+const fpts=flowIds.concat(['END']).map(id=>new THREE.Vector3(towers[id].x,0.35,towers[id].z+(towers[id].z>0?2.8:-2.8)));
 const flow=new THREE.CatmullRomCurve3(fpts,false,'catmullrom',.2);
 scene.add(new THREE.Mesh(new THREE.TubeGeometry(flow,400,0.09,6,false),new THREE.MeshBasicMaterial({color:'#8B7CF6',transparent:true,opacity:.7})));
 // ingress chain into the trigger
@@ -1321,10 +1325,9 @@ function arrowOn(c,u,col){const p=c.getPoint(u),tg=c.getTangent(u);const m=new T
 for(let k=1;k<40;k++)arrowOn(flow,k/40,'#B7AEFF');
 function badge(text,bg,fg='#0A0D13',w=1){const c=document.createElement('canvas');c.width=256*w;c.height=256;const x=c.getContext('2d');x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(8,8,c.width-16,240,120):x.arc(128,128,120,0,7);x.fill();
   x.fillStyle=fg;x.font=`800 ${w>1?96:150}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,136);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,depthTest:false}));s.renderOrder=10;s.scale.set(2.2*w,2.2,1);return s}
-flowIds.forEach((id,i)=>{const o=towers[id],b=badge(id==='T'?'0':String(i),id==='T'?'#F2A7C3':'#B7AEFF');b.position.set(o.x,1.3,o.z+3.9);scene.add(b)});
-{const s=badge('START',  '#F2A7C3','#0A0D13',2.6);const o=towers['I1'];s.position.set(o.x,1.4,o.z+4.6);scene.add(s);
- const e=badge('END · a person decides','#F5B942','#0A0D13',6);const z=towers['1·14'];e.position.set(z.x-10,1.4,z.z+3.9);scene.add(e)}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.renderOrder=10;s.scale.set(2.2*w,2.2,1);return s}
+{const s=badge('START','#F2A7C3','#0A0D13',2.6);const o=towers['I1'];s.position.set(o.x,1.4,o.z+4.6);scene.add(s);
+ }
 
 function arc(a,b){const m=a.clone().add(b).multiplyScalar(.5);m.y+=9;const c=new THREE.QuadraticBezierCurve3(a,m,b);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,80,0.06,6,false),new THREE.MeshBasicMaterial({color:'#FF8A8A',transparent:true,opacity:.6})));return c}
 const tp=id=>new THREE.Vector3(towers[id].x,towers[id].top*0.6,towers[id].z);
@@ -1353,6 +1356,12 @@ arcs.concat(loops).forEach(c=>{for(let i=0;i<3;i++){const s=new THREE.Mesh(dg,ne
 // ---------- camera fit / fly ----------
 const SCENE_BOX=new THREE.Box3(new THREE.Vector3(-63,0,-30),new THREE.Vector3(49,5,16));
 let anim=null;
+// the whole city sits on one plinth (a box), like the Berlin view
+{const P0=SCENE_BOX.min.clone().add(new THREE.Vector3(-3,0,-3)),P1=SCENE_BOX.max.clone().add(new THREE.Vector3(3,0,3)),H=2.2;
+ const g=new THREE.BoxGeometry(P1.x-P0.x,H,P1.z-P0.z);
+ const pl=new THREE.Mesh(g,[...Array(6)].map((_,i)=>new THREE.MeshBasicMaterial({color:i===2?'#121A30':'#26305A'})));pl.position.set((P0.x+P1.x)/2,-H/2-0.02,(P0.z+P1.z)/2);scene.add(pl);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:'#7C8CD6'}));ed.position.copy(pl.position);scene.add(ed)}
+const PAN_MIN=SCENE_BOX.min.clone().add(new THREE.Vector3(-2,0,-2)),PAN_MAX=new THREE.Vector3(SCENE_BOX.max.x+2,4,SCENE_BOX.max.z+2);
 function frame(box,instant){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
   const dist=Math.max((s.x/2+2)/Math.tan(hf/2),(Math.max(s.z,s.y)*0.62+2)/Math.tan(vf/2),14);
@@ -1366,6 +1375,7 @@ function frame(box,instant){const c=box.getCenter(new THREE.Vector3()),s=box.get
     const right=new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld,1);
     const d=toP.distanceTo(toT),h=Math.tan(vf/2)*d,w=h*camera.aspect;const shift=right.multiplyScalar(cx*w).add(up.multiplyScalar(cy*h));
     toT.add(shift);toP.add(shift);const s=span/0.88;toP.copy(toT.clone().addScaledVector(dir,d*s))}
+  const fd=toP.distanceTo(toT);controls.maxDistance=fd*1.3;controls.minDistance=Math.max(10,fd*0.15);
   if(instant){controls.target.copy(toT);camera.position.copy(toP);controls.update();return}
   anim={t0:performance.now(),d:700,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP}}
 const home=(instant)=>frame(SCENE_BOX,instant);
@@ -1374,7 +1384,7 @@ const home=(instant)=>frame(SCENE_BOX,instant);
 const legend=document.getElementById('legend');
 legend.innerHTML=`<b>Legend <span style="color:var(--muted);font-weight:400">(tap)</span></b><div class="more">
 <div class="row"><i style="background:${STC.on}"></i>On: in the app today</div><div class="row"><i style="background:${STC.next}"></i>Next: add when shared or hosted</div><div class="row"><i style="background:${STC.off}"></i>Off: a deliberate no, with a reason</div>
-<div class="row"><i style="background:#FF5D5D"></i>Red glass: trust boundary, data leaves our process</div><div class="row"><i style="background:#8B7CF6"></i>Purple: the run trigger → 1·14, loop-backs, and X1–X4 watching every step</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs: calls to Claude and reads from systems of record</div><div class="row"><i style="background:#F2A7C3"></i>Pink: ingress lane (client → WAF → load balancer → gateway → identity → trigger) and system design blocks</div><div class="row"><i style="background:#B7AEFF"></i>Numbers 0–14: the order of the run, START to END</div><div class="row"><i style="background:#202A48"></i>Blue ground: the runtime platform every step runs on</div>
+<div class="row"><i style="background:#FF5D5D"></i>Red glass: trust boundary, data leaves our process</div><div class="row"><i style="background:#8B7CF6"></i>Purple: the run trigger → 1·14, loop-backs, and X1–X4 watching every step</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs: calls to Claude and reads from systems of record</div><div class="row"><i style="background:#F2A7C3"></i>Pink: ingress lane (client → WAF → load balancer → gateway → identity → trigger) and system design blocks</div><div class="row"><i style="background:#B7AEFF"></i>Numbers 0–14: the order of the run, START to END</div><div class="row"><i style="background:#3DDC97"></i>✓ END: a person approves or rejects; the agent never applies a fix</div><div class="row"><i style="background:#7C8CD6"></i>Outlined plinth: the whole system sits in one box; zoom and pan stay inside it</div><div class="row"><i style="background:#202A48"></i>Blue ground: the runtime platform every step runs on</div>
 <div class="row" style="color:var(--muted)">Floor top colour = the best status on that floor; tap for every item and its on or off reason</div><div class="row" style="color:var(--muted)">Floors, ground up: Agentic · System design · Tools · Data · Cloud · Operate</div></div>`;
 legend.onclick=()=>legend.classList.toggle('min'); legend.classList.add('min');
 document.getElementById('info').onclick=()=>{const s=document.getElementById('sub');s.hidden=!s.hidden;refit()};
@@ -1419,7 +1429,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)closeCard()});
 // picking
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;const pickables=floors.map(r=>r.mesh);
 function pick(e){const r=canvas.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(pickables,false).find(h=>{const m=[].concat(h.object.material)[0];return m.opacity>0.5});return h&&h.object.userData.rec}
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];anim=null});
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];anim=null;if(spin){spin=false;spinBtn.setAttribute('aria-pressed',false)}});
 canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const r=pick(e);if(!card.hidden&&(!r||r.tower.id===openId))closeCard();else if(r)openCard(r.tower)}down=null});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')canvas.style.cursor=pick(e)?'pointer':'grab'});
 // sizing
@@ -1433,9 +1443,9 @@ resize();home(true);setTimeout(refit,400);setTimeout(refit,1200);
 // ---- view controls: trackpad two-finger swipe rotates, pinch (ctrl+wheel) or +/- zooms, buttons work everywhere ----
 const sph=new THREE.Spherical();
 function orbit(dTheta,dPhi,zoom=1){const off=camera.position.clone().sub(controls.target);sph.setFromVector3(off);
-  sph.theta+=dTheta;sph.phi=Math.max(0.15,Math.min(controls.maxPolarAngle,sph.phi+dPhi));sph.radius=Math.max(controls.minDistance,Math.min(controls.maxDistance,sph.radius*zoom));
+  sph.theta+=dTheta;sph.phi=Math.max(controls.minPolarAngle,Math.min(controls.maxPolarAngle,sph.phi+dPhi));sph.radius=Math.max(controls.minDistance,Math.min(controls.maxDistance,sph.radius*zoom));
   off.setFromSpherical(sph);camera.position.copy(controls.target).add(off);anim=null;touched=true}
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){orbit(0,0,Math.exp(e.deltaY*0.01))}else if(isTouch){orbit(0,0,Math.exp(e.deltaY*0.002))}else{orbit(-e.deltaX*0.0025,-e.deltaY*0.002)}},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){orbit(0,0,Math.exp(e.deltaY*0.01))}else if(isTouch||(e.deltaX===0&&e.deltaMode===0&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=50)||e.deltaMode===1){orbit(0,0,Math.exp(e.deltaY*0.002))}else{orbit(-e.deltaX*0.0025,-e.deltaY*0.002)}},{passive:false});
 let spin=false;const spinBtn=document.getElementById('spin');
 document.getElementById('nav').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
   ({left:()=>orbit(-0.35,0),right:()=>orbit(0.35,0),up:()=>orbit(0,-0.15),down:()=>orbit(0,0.15),in:()=>orbit(0,0,0.8),out:()=>orbit(0,0,1.25),spin:()=>{spin=!spin;spinBtn.setAttribute('aria-pressed',spin)}})[a]()});
@@ -1444,6 +1454,7 @@ const clock=new THREE.Clock();const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
  dots.forEach(s=>{const u=(s.userData.o+t*0.05)%1;s.position.copy(s.userData.c.getPoint(u))});
  if(spin)orbit(0.0035,0);
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=ease(k);controls.target.lerpVectors(anim.fT,anim.toT,e);camera.position.lerpVectors(anim.fP,anim.toP,e);if(k>=1)anim=null}
+ {const before=controls.target.clone();controls.target.clamp(PAN_MIN,PAN_MAX);camera.position.add(controls.target.clone().sub(before))}
  controls.update();renderer.render(scene,camera)})();
 </script>
 
