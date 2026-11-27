@@ -11,9 +11,14 @@
 :root{--bg:#0A0D13;--panel:#10141D;--line:#232A38;--fg:#E8EAF0;--muted:#8A93A6;--accent:#8B7CF6;--chip:#161B26;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#scene{position:fixed;left:0;top:var(--hh,120px);width:calc(100% - var(--pw,0px));height:calc(100% - var(--hh,120px) - var(--ph,0px));display:block;touch-action:none}
+body.open{--pw:min(420px,42vw)}
+@media (max-width:599px){body.open{--pw:0px;--ph:50vh}}
 .ui{position:fixed;z-index:5;pointer-events:none}.ui>*{pointer-events:auto}
-header.ui{top:env(safe-area-inset-top,0px);left:0;right:0;padding:12px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+header.ui{top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:#0E121A;border-bottom:1px solid var(--line);pointer-events:auto}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.top h1{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;width:30px;height:30px;font:600 14px Inter,sans-serif;cursor:pointer;flex:0 0 auto}
 h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;margin:0;pointer-events:none!important}
 .sub{color:var(--muted);font-size:12.5px;margin:3px 0 8px;max-width:70ch;pointer-events:none!important}
 .search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -27,12 +32,13 @@ h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;m
 .chip b{color:#B7AEFF;font-weight:600}
 #status{color:var(--muted);font-size:12px}
 .hint{color:var(--muted);font-size:11.5px;margin-top:6px;pointer-events:none!important}
+.sub[hidden]{display:none}
 #legend{left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;max-width:min(330px,calc(100vw - 32px));cursor:pointer}
 #legend b{display:block;margin-bottom:6px;font-size:12.5px}
 #legend .row{display:flex;align-items:center;gap:8px;margin:3px 0;color:#C9CEDA}
 #legend i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
 #legend.min .more{display:none}
-#card{z-index:7;right:max(16px,env(safe-area-inset-right,0px));top:calc(170px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px 14px;overflow:auto;font-size:13px;line-height:1.45}
+#card{z-index:7;right:0;top:var(--hh,120px);bottom:0;width:var(--pw,420px);border-radius:0!important;border-width:0 0 0 1px!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px 14px;overflow:auto;font-size:13px;line-height:1.45}
 #card .bar{position:sticky;top:0;margin:0 -16px 8px;padding:10px 12px 10px 16px;background:#141925;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:1}
 #card .bar span{color:var(--muted);font-size:12px}
 #card .x{background:#2A3140;border:1px solid #3A4357;color:#fff;font:600 14px Inter,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
@@ -45,9 +51,11 @@ h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;m
 #card .tag{color:var(--muted);font-size:11.5px}
 #card a{color:#B7AEFF}
 #nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9;background:var(--bg)}
+@media (max-width:599px){#card{left:0;right:0;width:auto;top:auto!important;height:50vh;border-width:1px 0 0 0!important}}
+@media (max-height:500px){h1{font-size:15px}.hint{display:none}header.ui{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}.box input{padding:7px 30px 7px 10px}.btn{padding:7px 10px}#chips{margin-top:6px}#card{top:var(--hh,90px)!important}}
 @media (max-width:720px){
- h1{font-size:16px}.sub{display:none}
- #card{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:52vh;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ h1{font-size:16px}
+
  #legend{font-size:11px;padding:8px 10px}
 }
 </style>
@@ -57,9 +65,9 @@ h1{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:20px;m
 
 <canvas id="scene" aria-label="3D view of the RCA agent: each agentic step is a tower whose floors are the system design, tools, data and cloud behind it"></canvas>
 <header class="ui">
-  <h1>RCA Agent: app system design inside the agentic design</h1>
-  <p class="sub">Each tower is one agentic step, trigger to human decision. Floors from the ground up: agentic concept · system design · tools and products · data · cloud · operate and govern. Colour: green on today, amber next, grey off.</p>
-  <div class="search"><div class="box"><input id="q" type="search" placeholder="Search anything: Redis, Kafka, EKS, routing…" aria-label="Search the architecture" autocomplete="off"><button id="clr" type="button" aria-label="Clear search">✕</button></div><button class="btn" id="reset" type="button">Reset view</button><span id="status"></span></div>
+  <div class="top"><h1>RCA Agent: app system design inside the agentic design</h1><button id="info" type="button" aria-label="About this view">i</button></div>
+  <p class="sub" id="sub" hidden>Each tower is one agentic step, trigger to human decision. Floors from the ground up: agentic concept · system design · tools and products · data · cloud · operate and govern. Colour: green on today, amber next, grey off.</p>
+  <div class="search" style="margin-top:8px"><div class="box"><input id="q" type="search" placeholder="Search anything: Redis, Kafka, EKS, routing…" aria-label="Search the architecture" autocomplete="off"><button id="clr" type="button" aria-label="Clear search">✕</button></div><button class="btn" id="reset" type="button">Reset view</button><span id="status"></span></div>
   <div id="chips" aria-label="Search results"></div>
   <div class="hint" id="hint"></div>
 </header>
@@ -1180,7 +1188,7 @@ const DATA={"towers": [{"id": "T", "key": "T", "name": "Trigger and interface", 
 const SRC=DATA.sources;
 const STC={on:'#3DDC97',next:'#F5B942',off:'#5B6475'};
 const KIND={'Agentic concept':'Agentic','System design':'System design','Tools and products':'Tools','Data':'Data','Cloud':'Cloud','Operate and govern':'Operate'};
-const isPhone=()=>innerWidth<720;
+const isTouch=matchMedia('(pointer:coarse)').matches; const isPhone=()=>innerWidth<720||(isTouch&&innerHeight<500);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:document.getElementById('scene'),antialias:true});}catch(e){document.getElementById('nogl').style.display='flex';throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isPhone()?1.5:2));
@@ -1189,9 +1197,9 @@ const camera=new THREE.PerspectiveCamera(45,1,0.1,600);
 const canvas=renderer.domElement;
 const controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.48; controls.minDistance=8; controls.maxDistance=200; controls.screenSpacePanning=true;
-function setControls(){ if(isPhone()){controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}} else {controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
+function setControls(){ if(isTouch){controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}} else {controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
   controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
-  document.getElementById('hint').textContent=isPhone()?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Drag to rotate · Shift+drag or right-drag to move · scroll or pinch to zoom · click a tower'}
+  document.getElementById('hint').textContent=isTouch?'Drag to move · pinch to zoom · two-finger twist to rotate · tap a tower':'Drag to rotate · Shift+drag or right-drag to move · scroll or pinch to zoom · click a tower'}
 setControls();
 scene.add(new THREE.HemisphereLight('#a9bbff','#0a0d13',0.8));
 const L1=new THREE.DirectionalLight('#ffffff',0.8);L1.position.set(40,80,60);scene.add(L1);
@@ -1231,7 +1239,7 @@ function buildTower(t,x,z){
     const band=new THREE.Mesh(new THREE.BoxGeometry(FW+0.06,0.1,FW+0.06),new THREE.MeshBasicMaterial({color:STC[st],transparent:true}));band.position.set(0,y+FH-0.05,0);g.add(band);
     const rec={mesh:m,band,tower:t,floor:f,text:(t.id+' '+t.name+' '+f.kind+' '+f.items.map(i=>i[0]+' '+(i[2]||'')).join(' ')).toLowerCase()};
     m.userData.rec=rec;floors.push(rec);y+=FH+GAPY});
-  const lab=labelSprite(`${t.id} ${t.name}`,1.15);lab.position.set(x,y+1.0+(LBL++%2)*1.5,z);scene.add(lab);
+  const lab=labelSprite(`${t.id} ${t.name}`,1.55);lab.position.set(x,y+1.0+(LBL++%3)*1.35,z);scene.add(lab);
   towers[t.id]={t,g,x,z,top:y,lab};
 }
 const T=DATA.towers, flowIds=['T',...Array.from({length:14},(_,i)=>'1·'+(i+1))];
@@ -1240,7 +1248,7 @@ rowA.forEach((id,i)=>buildTower(T.find(t=>t.id===id),-3.5*SPX+i*SPX,8));
 rowB.forEach((id,i)=>buildTower(T.find(t=>t.id===id),3.5*SPX-i*SPX,-8));
 const crossIds=['X1','X2','X3','X4'];
 crossIds.forEach((id,i)=>buildTower(T.find(t=>t.id===id),-1.5*SPX+i*SPX,-26));
-const xl=labelSprite('Across every step',1.4,'#B7AEFF');xl.position.set(0,0.8,-21.5);scene.add(xl);
+const xl=labelSprite('Across every step',1.4,'#B7AEFF');xl.position.set(0,0.8,-30.5);scene.add(xl);
 
 // external districts: model provider and systems of record, red glass walls
 function buildExt(e,x,z,id){
@@ -1262,7 +1270,7 @@ buildExt(DATA.ext.records,43,-8,'SR');
 // foundation: platform blocks along the front
 const plat=DATA.platform, PW=9.6, PD=3.6;
 plat.forEach((p,i)=>{const col=i%6,row=Math.floor(i/6),x=-26+col*(PW+0.8),z=17.5+row*(PD+1);
-  const st=statusOf(p.items),tex=faceTex(p.name,p.items,640,300,true);
+  const st=statusOf(p.items),tex=faceTex(p.name.replace(/ · .*$/,''),p.items,560,300,true);
   const topM=new THREE.MeshStandardMaterial({map:tex,roughness:.8,transparent:true}),sideM=new THREE.MeshStandardMaterial({color:'#1A2030',transparent:true});
   const m=new THREE.Mesh(new THREE.BoxGeometry(PW,0.5,PD),[sideM,sideM,topM,sideM,sideM,sideM]);m.position.set(x,0.25,z);scene.add(m);
   const t={id:'P'+(i+1),name:p.name,floors:[{kind:'Platform',items:p.items}],src:'',why:'Platform outside the agent loop'};
@@ -1282,6 +1290,7 @@ const arcs=['1·1','1·2','1·6','1·12'].map(id=>arc(tp(id),tp('MP'))).concat([
 function loopArc(a,b,col='#B7AEFF',lift=6){const A=new THREE.Vector3(towers[a].x,towers[a].top+0.3,towers[a].z),B=new THREE.Vector3(towers[b].x,towers[b].top+0.3,towers[b].z),m=A.clone().add(B).multiplyScalar(.5);m.y+=lift;const c=new THREE.QuadraticBezierCurve3(A,m,B);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,60,0.05,6,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.55})));return c}
 const loops=[loopArc('1·9','1·8'),loopArc('1·12','1·8',undefined,8),loopArc('1·10','1·4',undefined,7),loopArc('1·11','1·4',undefined,9)];
 // cross-cutting X1..X4 watch every step: bus line to both rows
+function lineMesh(a,b,col,op,r){const c=new THREE.LineCurve3(a,b),m=new THREE.Mesh(new THREE.TubeGeometry(c,2,r,5,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op}));m.userData.base=op;scene.add(m);return m}
 function line(a,b,col,op=.35,r=0.035){const c=new THREE.LineCurve3(a,b);scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,2,r,5,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op})));return c}
 const busZ=-17, bx0=-3.5*SPX, bx1=3.5*SPX;
 line(new THREE.Vector3(bx0,0.3,busZ),new THREE.Vector3(bx1,0.3,busZ),'#8B7CF6',.45,0.05);
@@ -1292,19 +1301,27 @@ line(new THREE.Vector3(bx0,0.3,busZ),new THREE.Vector3(bx0,0.3,8-2.2),'#8B7CF6',
 const PLATLINKS=[];
 plat.forEach((p,i)=>{const ids=(p.name.match(/2B?·\d+/g)||[]);const o=towers['P'+(i+1)];let targets=Object.values(towers).filter(tw=>tw.t.floors&&!String(tw.t.id).startsWith('P')&&tw.t.floors.some(f=>f.items.some(it=>ids.some(k=>String(it[0]).startsWith(k)))));
   if(!targets.length)targets=[towers[/2·1 |2·2 |2·3 |2B·7/.test(p.name+' ')?'T':'1·8']];
-  targets.forEach(tw=>{const c=line(new THREE.Vector3(o.x,0.55,o.z-PD/2),new THREE.Vector3(tw.x,0.2,tw.z+(tw.z>0?2.2:-2.2)),'#F2A7C3',.4,0.04);PLATLINKS.push(c)})});
+  targets.forEach(tw=>{const mesh=lineMesh(new THREE.Vector3(o.x,0.55,o.z-PD/2),new THREE.Vector3(tw.x,0.2,tw.z+(tw.z>0?2.2:-2.2)),'#F2A7C3',.22,0.035);PLATLINKS.push({mesh,a:'P'+(i+1),b:tw.t.id})})});
 const dots=[],dg=new THREE.SphereGeometry(0.2,10,10);
 for(let i=0;i<18;i++){const s=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:'#D9D3FF'}));s.userData={c:flow,o:i/18};scene.add(s);dots.push(s)}
 arcs.concat(loops).forEach(c=>{for(let i=0;i<3;i++){const s=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:'#FFC2C2'}));s.userData={c,o:i/4};scene.add(s);dots.push(s)}});
 
 // ---------- camera fit / fly ----------
-const SCENE_BOX=new THREE.Box3(new THREE.Vector3(-34,0,-30),new THREE.Vector3(49,14,28));
+const SCENE_BOX=new THREE.Box3(new THREE.Vector3(-34,0,-30),new THREE.Vector3(49,5,27));
 let anim=null;
 function frame(box,instant){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
   const dist=Math.max((s.x/2+2)/Math.tan(hf/2),(Math.max(s.z,s.y)*0.62+2)/Math.tan(vf/2),14);
   const dir=(isPhone()?new THREE.Vector3(0,0.9,0.44):new THREE.Vector3(0.12,0.7,0.7)).normalize();
   const toT=new THREE.Vector3(c.x,Math.min(c.y,3),c.z), toP=toT.clone().addScaledVector(dir,dist);
+  // refine: shrink or grow distance and re-centre so the box fills ~88% of the view
+  const cs=[];for(const X of [box.min.x,box.max.x])for(const Y of [box.min.y,box.max.y])for(const Z of [box.min.z,box.max.z])cs.push(new THREE.Vector3(X,Y,Z));
+  const tmp=camera.clone();for(let k=0;k<6;k++){tmp.position.copy(toP);tmp.lookAt(toT);tmp.updateMatrixWorld();
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;cs.forEach(p=>{const v=p.clone().project(tmp);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)});
+    const span=Math.max((x1-x0)/2,(y1-y0)/2),cx=(x0+x1)/2,cy=(y0+y1)/2;
+    const right=new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(tmp.matrixWorld,1);
+    const d=toP.distanceTo(toT),h=Math.tan(vf/2)*d,w=h*camera.aspect;const shift=right.multiplyScalar(cx*w).add(up.multiplyScalar(cy*h));
+    toT.add(shift);toP.add(shift);const s=span/0.88;toP.copy(toT.clone().addScaledVector(dir,d*s))}
   if(instant){controls.target.copy(toT);camera.position.copy(toP);controls.update();return}
   anim={t0:performance.now(),d:700,fT:controls.target.clone(),fP:camera.position.clone(),toT,toP}}
 const home=(instant)=>frame(SCENE_BOX,instant);
@@ -1315,9 +1332,11 @@ legend.innerHTML=`<b>Legend <span style="color:var(--muted);font-weight:400">(ta
 <div class="row"><i style="background:${STC.on}"></i>On: in the app today</div><div class="row"><i style="background:${STC.next}"></i>Next: add when shared or hosted</div><div class="row"><i style="background:${STC.off}"></i>Off: a deliberate no, with a reason</div>
 <div class="row"><i style="background:#FF5D5D"></i>Red glass: trust boundary, data leaves our process</div><div class="row"><i style="background:#8B7CF6"></i>Purple: the run trigger → 1·14, loop-backs, and X1–X4 watching every step</div><div class="row"><i style="background:#FF8A8A"></i>Red arcs: calls to Claude and reads from systems of record</div><div class="row"><i style="background:#F2A7C3"></i>Pink: platform block → the steps that use it</div>
 <div class="row" style="color:var(--muted)">Floors, ground up: Agentic · System design · Tools · Data · Cloud · Operate</div></div>`;
-legend.onclick=()=>legend.classList.toggle('min'); if(isPhone())legend.classList.add('min');
+legend.onclick=()=>legend.classList.toggle('min'); legend.classList.add('min');
+document.getElementById('info').onclick=()=>{const s=document.getElementById('sub');s.hidden=!s.hidden;refit()};
+new ResizeObserver(()=>resize()).observe(document.querySelector('header.ui'));
 const q=document.getElementById('q'),chips=document.getElementById('chips'),status=document.getElementById('status');
-let hits=new Set();
+let hits=new Set(),searchFrame=false;
 function applySearch(){
   const s=q.value.trim().toLowerCase(); hits=new Set(); chips.innerHTML='';
   const toks=s.split(/\s+/).filter(Boolean);
@@ -1330,7 +1349,7 @@ function applySearch(){
   [...hits].slice(0,12).forEach(r=>{const b=document.createElement('button');b.className='chip';b.type='button';
     const item=r.floor.items.find(i=>toks.every(k=>(r.tower.id+' '+r.tower.name+' '+r.floor.kind+' '+i[0]).toLowerCase().includes(k)))||r.floor.items[0];
     b.innerHTML=`<b>${esc(r.tower.id.startsWith('P')?'Platform':r.tower.id)}</b> · ${esc(KIND[r.floor.kind]||r.floor.kind)} · ${esc(item[0])}`;
-    b.onclick=()=>{flyTo([r]);openCard(r.tower)};chips.appendChild(b)});
+    b.onclick=()=>{searchFrame=true;openCard(r.tower);flyTo([r]);searchFrame=false};chips.appendChild(b)});
   if(hits.size)flyTo([...hits]);
 }
 function flyTo(recs){const box=new THREE.Box3();recs.forEach(r=>box.expandByObject(r.mesh));box.expandByScalar(3);frame(box)}
@@ -1341,13 +1360,13 @@ document.getElementById('reset').onclick=()=>{closeCard();home()};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tagL=t=>{if(!t)return'';const s=SRC[t];return t==='DC'?'<span class="tag">[DC]</span>':s&&s.u?`<a class="tag" href="${esc(s.u)}" target="_blank" rel="noopener" title="${esc(s.t)}">[${esc(t)}]</a>`:`<span class="tag">[${esc(t)}]</span>`};
 const card=document.getElementById('card');let openId=null;
-function openCard(t){openId=t.id;let h=`<div class="bar"><span>Tap outside to close</span><button class="x" type="button">✕ Close</button></div>
+function openCard(t){openId=t.id;PLATLINKS.forEach(l=>{const on=l.a===t.id||l.b===t.id;l.mesh.material.opacity=on?.95:.08;l.mesh.material.color.set(on?'#FFD1E3':'#F2A7C3')});let h=`<div class="bar"><span>Details</span><button class="x" type="button">✕ Close</button></div>
  <div class="meta">${esc(t.id)}${t.src?' · '+esc(t.src):''}</div><h2>${esc(t.name)}</h2>`;
  if(t.input)h+=`<div class="meta">${esc(t.input)} → ${esc(t.output)}</div>`;
  if(t.why)h+=`<h3>Why required</h3><div>${esc(t.why)}</div>`;
  t.floors.forEach(f=>{h+=`<h3>${esc(f.kind)}</h3><ul>${f.items.map(([x,st,g])=>`<li><i style="background:${STC[st]}"></i><span>${esc(x)} ${tagL(g)}${st==='next'?' <b style="color:#F5B942">next</b>':''}</span></li>`).join('')}</ul>`});
- card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard}
-function closeCard(){card.hidden=true;legend.hidden=false;openId=null}
+ card.innerHTML=h;card.hidden=false;card.scrollTop=0;legend.hidden=true;card.querySelector('.x').onclick=closeCard;document.body.classList.add('open');resize();if(!searchFrame)home()}
+function closeCard(){card.hidden=true;legend.hidden=false;openId=null;document.body.classList.remove('open');resize();if(!searchFrame)home();PLATLINKS.forEach(l=>{l.mesh.material.opacity=l.mesh.userData.base;l.mesh.material.color.set('#F2A7C3')})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden)closeCard()});
 // picking
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;const pickables=floors.map(r=>r.mesh);
@@ -1357,7 +1376,8 @@ canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')canvas.style.cursor=pick(e)?'pointer':'grab'});
 // sizing
 let touched=false;controls.addEventListener('start',()=>{touched=true});
-function resize(){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=isPhone()?58:45;camera.updateProjectionMatrix();setControls()}
+const HDR=document.querySelector('header.ui');
+function resize(){const hh=Math.ceil(HDR.getBoundingClientRect().height);document.documentElement.style.setProperty('--hh',hh+'px');const rc=canvas.getBoundingClientRect(),w=Math.max(100,Math.round(rc.width)),h=Math.max(100,Math.round(rc.height));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=isPhone()?58:45;camera.updateProjectionMatrix();setControls()}
 const refit=()=>{resize();if(!touched)home(true)};
 addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(refit,300));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{resize()});
 resize();home(true);setTimeout(refit,400);setTimeout(refit,1200);
