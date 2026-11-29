@@ -1277,13 +1277,14 @@ function floorTex(lv,items){const W=640,H=232,c=document.createElement('canvas')
  x.fillStyle=fg;x.textBaseline='middle';let fs=38;const t=lv.name.toUpperCase();do{x.font=`700 ${fs}px Inter, sans-serif`;fs-=2}while(x.measureText(t).width>W-128&&fs>20);x.fillText(t,112,52);
  // body: every item's short name, whole words only, wrapped to at most 3 lines; font shrinks to fit, else whole items drop with "+N more"
  const SRCN={E1:'EU AI Act',F1:'Twelve-Factor',R6:'Anthropic',R7:'Anthropic',K1:'Kubernetes RBAC',S3:'Google SRE',A4:'Anthropic',I1:'ISO/IEC 42001',N1:'NIST AI 600-1',DC:'our design choice'};
- const full=vis.map(i=>clean(i[0])+(lv.k==='gov'&&SRCN[i[4]]?` (${SRCN[i[4]]})`:'')+(i[1]==='next'?' (next)':''));
+ const B=i=>i[1]==='on'?'● ':'◆ ',offN=items.filter(i=>i[1]==='off').length,OFFT=offN?[`○ ${offN} off (tap)`]:[];
+ const full=vis.map(i=>B(i)+clean(i[0])+(lv.k==='gov'&&SRCN[i[4]]?` (${SRCN[i[4]]})`:'')).concat(OFFT);
  const maxW=W-48;
  // prefer the full wording when it fits in 3 lines at a readable size; else fall back to short names
- x.font='500 26px Inter, sans-serif';const fullFits=vis.length&&wrapAll(x,full.join(' · ').split(' '),maxW).length<=3;
- const names=!vis.length?['Not needed for this step']:fullFits?full:vis.map(i=>shortName(i[0])+(i[1]==='next'?' (next)':''));
+ x.font='500 26px Inter, sans-serif';const fullFits=vis.length&&wrapAll(x,('Rooms: '+full.join('  ')).split(' '),maxW).length<=3;
+ const names=!vis.length?['Rooms: none needed for this step']:fullFits?full:vis.map(i=>B(i)+shortName(i[0])).concat(OFFT);
  let lines=null,shown=names.length,f=fullFits?26:30;
- for(;;){x.font=`500 ${f}px Inter, sans-serif`;const body=names.slice(0,shown).join(' · ')+(shown<names.length?` · +${names.length-shown} more`:'');lines=wrapAll(x,body.split(' '),maxW);
+ for(;;){x.font=`500 ${f}px Inter, sans-serif`;const body=(vis.length?'Rooms: ':'')+names.slice(0,shown).join('  ')+(shown<names.length?`  +${names.length-shown} more`:'');lines=wrapAll(x,body.split(' '),maxW);
   const ML=lv.io?2:3;if(lines.length<=ML)break; if(f>22){f-=2;continue} if(shown>1){shown--;continue} lines=lines.slice(0,ML);break}
  x.fillStyle='rgba(255,255,255,.92)';lines.forEach((l,k)=>x.fillText(l,24,104+k*(f+8)));
  const on=items.filter(i=>i[1]==='on').length,nx=items.filter(i=>i[1]==='next').length,of=items.filter(i=>i[1]==='off').length;
