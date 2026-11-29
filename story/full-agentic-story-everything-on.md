@@ -27,12 +27,12 @@ One message, four problems: a damaged item, a duplicate charge, a refund and a p
 
 **1·1 Guardrails: input validation.** Before any agent acts, the message passes a set of checks that run side by side. *Why:* catch unsafe, off-topic or manipulative input before the agent acts. *In → out:* the request → an allowed request, or a refusal → 1·2.
 
-Every guardrail type is on:
+Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Output validation check the output in 1·13):
 
 - **Relevance classifier:** is this about orders, payments or policy? Yes. (A request to write a poem would be refused politely.)
 - **Safety classifier:** does it try to jailbreak or inject instructions? The customer pasted text from an email; the classifier checks it holds no hidden orders.
 - **Moderation:** is there hateful or abusive content? No.
-- **PII filter:** the customer typed a full card number; it is masked before any model sees it.
+- **Card number masking (part of Rules-based protections):** the customer typed a full card number; a regex masks it before any model sees it.
 - **Rules-based protections:** a blocklist, an input length limit and a regex for card numbers run without a model.
 - **Harmlessness screen with a lightweight model:** a small, fast model does a cheap first pass.
 
@@ -278,7 +278,7 @@ Every guardrail type is on:
 | Concept | Options, all on in this story | Source |
 | --- | --- | --- |
 | T · Trigger and interface | Customer message starts a run with a case id | Our design choice |
-| 1·1 Guardrails: input validation | Relevance classifier, Safety classifier, Moderation, PII filter, Rules-based protections, Harmlessness screen | OpenAI; Anthropic |
+| 1·1 Guardrails: input validation | Relevance classifier, Safety classifier, Moderation, Rules-based protections, Harmlessness screen | OpenAI; Anthropic |
 | 1·2 Routing | Rules or classic classifier first; LLM routing | Anthropic |
 | 1·3 Instructions | Routines from existing documents; small steps; edge-case branches; right altitude; few-shot canonical examples | OpenAI; Anthropic |
 | 1·4 Context engineering | Smallest high-signal set; just-in-time retrieval; clear old tool results; Compaction; Structured note-taking; Sub-agent architectures | Anthropic |
