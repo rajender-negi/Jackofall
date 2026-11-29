@@ -23,18 +23,18 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** the request → an allowed request, or a refusal → 1·2.
 - **Why:** catch unsafe or manipulative input before the agent acts.
-- **Chosen here:** Rules-based protections; Safety classifier; Harmlessness screens: a lightweight model pre-screens input.
-- **Other options:** Relevance classifier (when users send off-topic asks); Moderation (for public-facing content).
+- **Chosen here:** Rules-based protections; Safety classifier; Relevance classifier: off-topic asks refused; Harmlessness screens: a lightweight model pre-screens input.
+- **Other options:** Moderation (for public-facing content).
 - **Sources:** OpenAI, Guardrails; Anthropic, Input validation.
 
 ## 1·2 Routing
 
-**Story:** a rules-based classifier reads the request and decides which kind of incident this is, for example "errors after a deployment". It sends the request down the path built for that kind.
+**Story:** a rules-based classifier reads the request and decides which kind of incident this is, for example "errors after a deployment". When the rules cannot decide, a small model classifies it instead. It sends the request down the path built for that kind.
 
 - **In → out:** screened request → request on a specialized path → 1·8.
 - **Why:** distinct input types are handled better by separate, specialized follow-ups.
-- **Chosen here:** Routing classifies an input and directs it to a specialized followup task; Classification by a more traditional classification model/algorithm.
-- **Other options:** Without routing: optimizing for one kind of input can hurt performance on other inputs (the risk Routing avoids); Classification by an LLM (a traditional classifier is enough here).
+- **Chosen here:** Routing classifies an input and directs it to a specialized followup task; Classification by a more traditional classification model/algorithm; Classification by an LLM: only when the rules cannot decide.
+- **Other options:** Without routing: optimizing for one kind of input can hurt performance on other inputs (the risk Routing avoids).
 - **Source:** Anthropic, Workflow: Routing.
 
 ## 1·3 Instructions
@@ -145,8 +145,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** draft output and its evidence → kept claims, or feedback for another loop → 1·13.
 - **Why:** a second evaluation with clear criteria improves output; unsupported claims are retracted.
-- **Chosen here:** One LLM call generates a response while another provides evaluation and feedback in a loop; Use direct quotes for factual grounding; Verify with citations: retract claims without a supporting quote; Allow Claude to say "I don't know".
-- **Other options:** Best-of-N verification (N runs, compare); Chain-of-thought verification (explain, then check); Iterative refinement (output fed back as input); External knowledge restriction (only the given documents); Voting (same task run several times).
+- **Chosen here:** One LLM call generates a response while another provides evaluation and feedback in a loop; Verify with citations: retract claims without a supporting quote; Allow Claude to say "I don't know".
+- **Other options:** Use direct quotes for factual grounding (claims cite evidence ids and exact numbers, not quotes); Best-of-N verification (N runs, compare); Chain-of-thought verification (explain, then check); Iterative refinement (output fed back as input); External knowledge restriction (only the given documents); Voting (same task run several times).
 - **Sources:** Anthropic, Workflow: Evaluator-optimizer; Reduce hallucinations.
 
 ## 1·13 Guardrails: output validation
@@ -180,8 +180,8 @@ Four rows are not one step: they watch over every chapter.
 
 **X1 Evals.** Before release and after every change, the agent is tested on real tasks. Evals catch problems before users do and set a baseline for new models.
 
-- Chosen: Tasks, trials, graders, transcripts, outcomes, evaluation harness; Code-based graders: first, where possible; Model-based graders, calibrated by human graders; Capability evals and regression evals; pass@k and pass^k (consistency); 20-50 simple tasks drawn from real failures.
-- Other options: Production monitoring (next: real behaviour at scale); A/B testing (needs real traffic); User feedback (sparse, self-selected); Manual transcript review (builds intuition, slow); Systematic human studies (gold standard, slow).
+- Chosen: Tasks, trials, graders, transcripts, outcomes, evaluation harness; Code-based graders: first, where possible; Capability evals and regression evals; pass@k and pass^k (consistency); 20-50 simple tasks drawn from real failures.
+- Other options: Model-based graders, calibrated by human graders (next: the optional model grader exists; calibrating it against a person is not done yet); Production monitoring (next: real behaviour at scale); A/B testing (needs real traffic); User feedback (sparse, self-selected); Manual transcript review (builds intuition, slow); Systematic human studies (gold standard, slow).
 - Source: Anthropic, Demystifying evals for AI agents.
 
 **X2 Writing effective tools for agents.** Tools get better by measuring agents that use them.
