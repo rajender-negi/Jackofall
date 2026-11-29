@@ -1,0 +1,300 @@
+# The Full Agentic Story: Everything On
+
+Nov 29, 2026 · @Rajender
+
+One story in which every agentic concept and every official option from index.html is switched on, in index.html order. Nothing is off. Each chapter gives the official name, what happens, why it is needed, and each option at work.
+
+## The case
+
+An online retailer runs a customer resolution system built with agentic AI. One evening a customer writes:
+
+> "My order arrived broken, I was charged twice, and I want my money back. Also, what is your return policy for electronics?"
+
+One message, four problems: a damaged item, a duplicate charge, a refund and a policy question. Some parts need only facts, some need actions that move money, and one needs a person's approval. That is why this case needs every concept.
+
+**The cast**
+
+- **Triage agent:** the front door. It reads the message and hands each part to the right specialist.
+- **Case manager agent:** owns the case and calls specialist agents as tools: Orders, Billing and Policy.
+- **Reviewer:** a second model that checks every answer before it leaves.
+- **Rita, the human support lead:** approves anything risky and takes over when the agents fail.
+
+**The road:** T · Trigger and interface → 1·1 to 1·14 in order, with X1 to X4 watching over every step.
+
+## T and 1·1 Guardrails: input validation
+
+**T · Trigger and interface.** The message arrives in the chat widget. A run starts with a case id and the customer's id. *In → out:* a customer message → a run with a case id → 1·1.
+
+**1·1 Guardrails: input validation.** Before any agent acts, the message passes a set of checks that run side by side. *Why:* catch unsafe, off-topic or manipulative input before the agent acts. *In → out:* the request → an allowed request, or a refusal → 1·2.
+
+Every guardrail type is on:
+
+- **Relevance classifier:** is this about orders, payments or policy? Yes. (A request to write a poem would be refused politely.)
+- **Safety classifier:** does it try to jailbreak or inject instructions? The customer pasted text from an email; the classifier checks it holds no hidden orders.
+- **Moderation:** is there hateful or abusive content? No.
+- **PII filter:** the customer typed a full card number; it is masked before any model sees it.
+- **Rules-based protections:** a blocklist, an input length limit and a regex for card numbers run without a model.
+- **Harmlessness screen with a lightweight model:** a small, fast model does a cheap first pass.
+
+*Sources:* OpenAI, Guardrails; Anthropic, Input validation.
+
+## 1·2 Routing
+
+**Story:** the message holds four needs. Routing classifies each one and sends it to the path built for it: damage to Orders, duplicate charge to Billing, refund to Billing, policy question to Policy.
+
+- **In → out:** screened request → request on a specialized path → 1·3.
+- **Why:** distinct input types are handled better by separate, specialized follow-ups.
+- **Options at work:**
+  - **Rules or a classic classifier before an LLM:** keywords such as "charged twice" route to Billing instantly, with no model call.
+  - **LLM routing:** the vaguer parts ("arrived broken") go to a small model that picks the path.
+- **Source:** Anthropic, Workflow: Routing.
+
+## 1·3 Instructions
+
+**Story:** each specialist gets its playbook. The Billing agent's says: "1. Find both charges. 2. If they match the same order, the second is a duplicate. 3. Refund the duplicate. 4. If the amount is above the limit, ask Rita."
+
+- **In → out:** route → system prompt for the step → 1·4.
+- **Why:** clear routines with a defined action per step reduce ambiguity and errors.
+- **Options at work:**
+  - **Routines built from existing documents:** the playbooks were turned from the support team's real help-centre articles and SOPs.
+  - **Small steps, a clear action per step:** each numbered step maps to one tool call or one message.
+  - **Edge cases as conditional branches:** "if the order is older than 30 days", "if the card has expired".
+  - **System prompt at the right altitude:** specific enough to guide, flexible enough to reason, without hardcoded brittle logic or vague guidance.
+  - **Few-shot canonical examples:** three solved duplicate-charge cases show the expected answer.
+- **Sources:** OpenAI, Configuring instructions; Anthropic, Effective context engineering.
+
+## 1·4 Context engineering
+
+**Story:** this customer has written to support six times this year, and tonight's chat runs long. The agents must not drown in it.
+
+- **In → out:** instructions, history, tool results → the smallest high-signal context → 1·5.
+- **Why:** context is a finite attention budget; extra tokens can degrade results (context rot).
+- **Options at work:**
+  - **Smallest set of high-signal tokens:** only this order, these two charges and this policy section go in.
+  - **Just-in-time retrieval through tools:** order details are fetched when needed, not loaded up front.
+  - **Clear old tool results:** once a payment lookup is summarized, the raw response is dropped.
+  - **Compaction:** when the chat nears the context limit, earlier turns are summarized into a short brief.
+  - **Structured note-taking:** the Case manager keeps a case-notes file ("duplicate confirmed, refund pending approval") outside the window.
+  - **Sub-agent architectures:** Orders, Billing and Policy each work in their own clean context window and return only a short result.
+- **Source:** Anthropic, Effective context engineering for AI agents.
+
+## 1·5 Selecting models
+
+**Story:** not every step needs the strongest model. Triage, routing and the guardrail screen run on a small, fast model. The Case manager, which reasons across all four problems, runs on the most capable one.
+
+- **In → out:** context and task type → a model call sized to the task → 1·6.
+- **Why:** balance accuracy against cost and latency for each task.
+- **Options at work:**
+  - **Prototype with the most capable model:** the team first built every agent on the largest model.
+  - **Evals set a baseline:** that version's scores became the bar.
+  - **Smaller models where they pass:** triage and routing were moved to a small model only after their evals still passed.
+- **What they avoided:** one model for every task (ignores cost and latency); the smallest model first (no accuracy baseline).
+- **Source:** OpenAI, Selecting your models.
+
+## 1·6 Augmented LLM
+
+**Story:** every agent in the cast is the same building block: a model given search, tools and memory. The model decides what to search, which tool to call and what to remember.
+
+- **In → out:** model call → a model that can retrieve, call tools and keep memory → 1·7.
+- **Why:** this is the base unit every workflow and agent is built from.
+- **Options at work:**
+  - **LLM with retrieval, tools and memory:** used by the Triage agent, the Case manager and each specialist.
+  - **The model picks queries, tools and what to keep:** no fixed script decides it.
+  - **Optimized single LLM call:** the simple policy question ("30-day returns on electronics?") is answered by one call with the right policy page. No agent is needed for that part.
+- **Source:** Anthropic, Building block: The augmented LLM.
+
+## 1·7 Orchestration
+
+**Story:** this chapter is the shape of the whole case. Each official pattern has a job somewhere in it.
+
+- **In → out:** the task → control flow for the run → 1·8.
+- **Why:** start with the simplest pattern; add complexity only when it improves results. Each pattern below earns its place.
+
+| Pattern (official name) | Kind | Where it works in the story |
+| --- | --- | --- |
+| Single-agent systems | Agent (OpenAI) | The Policy agent alone answers the return-policy question in its own loop |
+| Decentralized (agents handing off to agents) | Multi-agent system (OpenAI) | The Triage agent hands the whole case to the Case manager, which takes over the conversation |
+| Manager (agents as tools) | Multi-agent system (OpenAI) | The Case manager calls Orders, Billing and Policy as tools and keeps control of the reply |
+| Routing | Workflow (Anthropic) | Chapter 1·2: each need goes to its specialist path |
+| Parallelization: sectioning | Workflow (Anthropic) | Orders, Billing and Policy work at the same time on their parts |
+| Parallelization: voting | Workflow (Anthropic) | The damage photo is assessed three times; two of three must agree it is broken |
+| Orchestrator-workers | Workflow (Anthropic) | For the duplicate charge, Billing decides at runtime which checks to run (card network, wallet, bank) and combines the workers' results |
+| Prompt chaining | Workflow (Anthropic) | The reply is built in fixed steps: outline → draft → tone check (gate) → translate to the customer's language |
+| Evaluator-optimizer | Workflow (Anthropic) | Chapter 1·12: the Reviewer checks the reply and sends it back if needed |
+
+- **Sources:** OpenAI, Orchestration; Anthropic, Building effective agents.
+
+## 1·8 Agents: the run loop
+
+**Story:** inside the Case manager, the loop turns. It calls Orders, reads the result, calls Billing, reads that, then decides what to do next. Each turn it chooses from what the tools actually returned.
+
+- **In → out:** context and tools → tool calls, then a final output → 1·12.
+- **Why:** open-ended tasks need the next step chosen from ground truth each turn.
+- **Options at work:**
+  - **Uses tools on environment feedback, in a loop:** the core of every agent here.
+  - **Ground truth from tool results each step:** no guessing about the order or the charges.
+  - **Exit through a final-output tool with a specific output type (structured output):** the Case manager ends by calling `submit_resolution` with a typed result (refund, replacement, answer).
+  - **Exit on a reply without tool calls:** the Policy agent ends when it replies in plain text with no tool call.
+  - **Exit on errors or maximum turns:** if the payment system keeps failing, the loop stops and hands over.
+  - **Fully autonomous agent (in a sandbox, with guardrails):** a replacement under a low value limit is shipped without asking anyone. It runs only in a scoped environment, with every guardrail on.
+- **Sources:** Anthropic, Agents; OpenAI, run and exit conditions.
+
+## 1·9 Tools
+
+**Story:** the agents act through tools. Some only read, some move money, and some call other agents.
+
+- **In → out:** tool call → high-signal results or actionable errors → back to 1·8.
+- **Why:** tools are how the agent sees and acts; the interface needs the care of a UI.
+- **The three tool types (OpenAI), all on:**
+  - **Data tools:** `orders_get`, `payments_list`, `policy_search` read facts.
+  - **Action tools:** `refund_issue`, `replacement_create` change things. They are rated high risk and gated behind human approval above a limit.
+  - **Orchestration tools:** the Orders, Billing and Policy agents, exposed to the Case manager as tools (the manager pattern).
+- **Tool design options at work (Anthropic, Writing effective tools for agents):**
+  - **Few, purpose-built tools:** one `payments_list`, not five overlapping payment tools.
+  - **Namespacing your tools:** `orders_*`, `payments_*`, `policy_*`.
+  - **Token efficiency:** pagination, filtering and truncation, so a lookup returns only the two relevant charges.
+  - **Errors that suggest the fix:** "order id must look like ORD-123456".
+  - **Poka-yoke your tools:** `refund_issue` takes a charge id, never a free amount, so it cannot refund more than was paid.
+  - **Tool safeguards:** every tool has a risk rating (low for data tools, high for action tools) that decides when a person must approve.
+- **Sources:** OpenAI, Defining tools; Anthropic, Writing effective tools for agents.
+
+## 1·10 Retrieval
+
+**Story:** three kinds of knowledge are needed: the return policy (a document set), the customer's order and payment data (live systems), and similar past cases (a history store). Each is retrieved in the way that suits it.
+
+- **In → out:** query from the agent → context loaded at runtime → back to 1·4.
+- **Why:** ground answers in current data instead of model memory.
+- **Options at work:**
+  - **Pre-inference embedding retrieval (classic RAG):** the policy pages are split into chunks, embedded and stored in a vector index. Before the Policy agent answers, the top matching chunks for "electronics return policy" are loaded into its context.
+  - **Hybrid retrieval:** keyword search (exact phrases such as "30-day") combined with vector search (meaning) gives the best policy matches. The core policy summary is loaded up front, then the agent explores for details.
+  - **Agent writes its own search queries (agentic search):** the Billing agent writes its own query for charges on this card in the last 48 hours.
+  - **Just-in-time loading by reference:** the agent keeps only order ids and file paths, and loads the full record when it needs it.
+- **Why several:** classic RAG is fast for stable documents but can go stale. Agentic search suits live data. Hybrid balances both.
+- **Sources:** Anthropic, the augmented LLM (retrieval); Effective context engineering.
+
+## 1·11 Memory
+
+**Story:** the case takes two days, because the refund waits for Rita's approval and the replacement ships later. The agents must remember across that gap and across conversations.
+
+- **In → out:** results, plans, decisions → state carried to the next step → back to 1·8.
+- **Why:** the agent decides what to retain so the work stays coherent.
+- **Options at work:**
+  - **Working memory within the run:** what the Case manager learned this turn ("charge 2 is a duplicate").
+  - **Pause and resume at checkpoints:** the run pauses while waiting for Rita and resumes exactly where it stopped.
+  - **Structured note-taking (agentic memory):** the case-notes file outside the context window, updated after each step.
+  - **Memory tool across sessions:** next month, when the customer writes again, the agent recalls "had a damaged item and a duplicate charge in November" and their preferred language.
+- **Sources:** Anthropic, the augmented LLM (memory); Effective context engineering.
+
+## 1·12 Evaluator-optimizer
+
+**Story:** before the reply goes out, the Reviewer checks it. The first draft says "refunded in 3 days", but the policy says 5 to 7 days, so it goes back for another loop.
+
+- **In → out:** draft output and its evidence → kept claims, or feedback for another loop → 1·13.
+- **Why:** a second evaluation with clear criteria improves output; unsupported claims are retracted.
+- **Options at work:**
+  - **Evaluator LLM gives feedback in a loop:** the Reviewer returns specific feedback until the reply passes.
+  - **Claims backed by quotes; retract unsupported:** every promise in the reply quotes the policy or the payment record.
+  - **Permission to say "I don't know":** for the replacement's delivery date, the reply says it will confirm by email instead of guessing.
+  - **Best-of-N verification:** three reply drafts are produced and the Reviewer picks the one with the most supported claims.
+  - **Chain-of-thought verification:** the Reviewer explains its reasoning step by step, then checks each step.
+  - **Voting:** the damage assessment from 1·7 (three runs, majority wins).
+- **Sources:** Anthropic, Workflow: Evaluator-optimizer; Reduce hallucinations.
+
+## 1·13 Guardrails: output validation
+
+**Story:** the approved reply passes the gate on its way out to the customer.
+
+- **In → out:** final output → output safe to show → 1·14.
+- **Why:** validate the output against policy before anyone relies on it.
+- **Options at work:**
+  - **Output validation:** the reply matches the brand voice and the resolution schema, and makes no promise the policy does not allow.
+  - **PII filter:** the card number shows only its last four digits; no other customer's data appears.
+  - **Moderation:** the reply is public-facing, so it is checked for harmful or offensive content.
+  - **Continuous monitoring:** a sample of sent replies is reviewed every week to catch slow drift.
+- **Source:** OpenAI, Output validation, PII filter.
+
+## 1·14 Human intervention
+
+**Story:** the duplicate refund is above the auto-approval limit, so the run pauses and Rita gets a card: the cited evidence and the proposed refund. She approves it. Earlier that night, on a different case, the payment system failed three times in a row, so the agent stopped and handed that case to Rita.
+
+- **In → out:** output and any proposed action → approve or reject.
+- **Why:** high-risk actions need a person; the agent pauses when blocked.
+- **Options at work:**
+  - **High-risk actions: a person approves:** the large refund.
+  - **Exceeding failure thresholds: hand over:** after repeated failure, a person takes the case.
+  - **Pause for human feedback at checkpoints:** the run waits for Rita, then resumes (1·11).
+  - **Human-AI configuration risk managed:** Rita sees why the agent proposed the refund, so she does not approve on blind trust (NIST AI 600-1).
+  - **Fully autonomous action:** only for low-value replacements, in a sandbox with guardrails (1·8).
+- **The ending:** the customer gets the duplicate charge refunded, a replacement on its way and a clear policy answer. Rita stays accountable for the money that moved.
+- **Sources:** OpenAI, Plan for human intervention; Anthropic; NIST AI 600-1.
+
+## X1 to X4: the rules around every step
+
+**X3 Stopping conditions.** Every loop has limits: a maximum number of iterations or turns, a time limit and a cost budget per case. Autonomy raises cost and the risk of compounding errors, so latency and cost are spent only for real gains. Unbounded loops are never allowed. (Anthropic, stopping conditions; OpenAI, maximum number of turns)
+
+**X1 Evals.** The team measures the agents before and after every change. Evals catch problems before customers do and set a baseline for new models. (Anthropic, Demystifying evals for AI agents)
+
+- **Tasks, trials, graders, harness:** 50 real past cases run several times each through the agents.
+- **Code-based graders first:** did the refund amount equal the duplicate charge exactly?
+- **Model graders calibrated by people:** is the tone right? A model scores it, and support leads checked those scores.
+- **Capability and regression suites:** new skills are tested, and old ones must not break.
+- **pass^k when consistency matters:** a refund must be right in every run, not just one.
+- **Start with 20 to 50 real failures:** the suite began with cases the old bot got wrong.
+- **Production monitoring:** live resolution rate and refund errors on a dashboard.
+- **A/B testing:** the new reply style goes to 10% of customers first.
+- **User feedback:** the customer's rating after each chat.
+- **Systematic human studies:** each quarter, experts review a sample of cases in depth.
+
+**X2 Evaluating tools.** The tools improve by measuring the agents that use them. (Anthropic, Writing effective tools for agents)
+
+- **Prototype, then evaluate on realistic tasks:** `payments_list` was tested on real duplicate-charge cases.
+- **Refine descriptions from results:** its description now says "use for charges on one card within a date range".
+- **Agents analyse transcripts and improve tools:** an agent reads failed transcripts and proposes better tool descriptions.
+
+**X4 Agentic security risks.** Money moves, so every risk is in scope.
+
+- **OWASP Top 10 for Agentic Applications:**
+  - **ASI01 Agent Goal Hijack:** text pasted from an email is treated as data, never as instructions.
+  - **ASI02 Tool Misuse:** `refund_issue` only accepts a charge id, and large refunds need Rita.
+  - **ASI03 Identity & Privilege Abuse:** each agent has its own least-privilege credential; Policy cannot touch payments.
+  - **ASI04 Agentic Supply Chain Vulnerabilities:** models, MCP servers and libraries are pinned and reviewed.
+  - **ASI05 Unexpected Code Execution:** the agents run no code outside a sandbox.
+  - **ASI06 Memory & Context Poisoning:** only verified facts enter cross-session memory.
+  - **ASI07 Insecure Inter-Agent Communication:** handoffs between agents are authenticated and carry only the fields needed.
+  - **ASI08 Cascading Failures:** budgets, stopping conditions and failure hand-over stop one error from spreading.
+  - **ASI09 Human-Agent Trust Exploitation:** replies are marked AI-generated, and Rita sees evidence, not just a recommendation.
+  - **ASI10 Rogue Agents:** every action is logged, budgeted and can be switched off.
+- **MCP specification, Security best practices:**
+  - **Confused deputy:** the payments MCP proxy server gets per-client consent before using its OAuth credentials.
+  - **Token passthrough:** forbidden; each MCP server uses tokens issued for itself.
+  - **Server-Side Request Forgery (SSRF):** the agents can only reach allow-listed hosts.
+  - **Session hijacking:** the HTTP MCP servers use secure random session ids and never use them for authentication.
+  - **Local MCP server compromise:** local servers are pinned and run with least privilege.
+  - **Scope minimization:** tokens carry only the scopes each tool needs.
+  - **OAuth authorization URL validation:** the client checks every authorization URL before opening it.
+
+## Checklist: every concept, every option, all on
+
+| Concept | Options, all on in this story | Source |
+| --- | --- | --- |
+| T · Trigger and interface | Customer message starts a run with a case id | Our design choice |
+| 1·1 Guardrails: input validation | Relevance classifier, Safety classifier, Moderation, PII filter, Rules-based protections, Harmlessness screen | OpenAI; Anthropic |
+| 1·2 Routing | Rules or classic classifier first; LLM routing | Anthropic |
+| 1·3 Instructions | Routines from existing documents; small steps; edge-case branches; right altitude; few-shot canonical examples | OpenAI; Anthropic |
+| 1·4 Context engineering | Smallest high-signal set; just-in-time retrieval; clear old tool results; Compaction; Structured note-taking; Sub-agent architectures | Anthropic |
+| 1·5 Selecting models | Prototype with the most capable; evals set a baseline; smaller models where they pass | OpenAI |
+| 1·6 Augmented LLM | LLM with retrieval, tools, memory; model picks queries and tools; optimized single LLM call | Anthropic |
+| 1·7 Orchestration | Single-agent systems; Manager; Decentralized; Routing; Parallelization (sectioning, voting); Orchestrator-workers; Prompt chaining; Evaluator-optimizer | OpenAI; Anthropic |
+| 1·8 Agents: the run loop | Tools in a loop; ground truth each step; final-output tool (structured output); exit on a reply without tool calls; exit on errors or maximum turns; fully autonomous in a sandbox | Anthropic; OpenAI |
+| 1·9 Tools | Data, Action, Orchestration tools; few purpose-built; namespacing; token efficiency; errors that suggest the fix; poka-yoke; Tool safeguards | OpenAI; Anthropic |
+| 1·10 Retrieval | Classic RAG (pre-inference embedding retrieval); Hybrid retrieval; agentic search; just-in-time by reference | Anthropic |
+| 1·11 Memory | Working memory; checkpoints; Structured note-taking; memory tool across sessions | Anthropic |
+| 1·12 Evaluator-optimizer | Evaluator feedback loop; claims backed by quotes; permission to say I don't know; Best-of-N; chain-of-thought verification; Voting | Anthropic |
+| 1·13 Guardrails: output validation | Output validation; PII filter; Moderation; continuous monitoring | OpenAI |
+| 1·14 Human intervention | High-risk actions; exceeding failure thresholds; checkpoints; Human-AI configuration; fully autonomous only when safe | OpenAI; NIST AI 600-1 |
+| X1 Evals | Tasks, trials, graders, harness; code graders; calibrated model graders; capability and regression suites; pass^k; 20 to 50 real failures; production monitoring; A/B testing; user feedback; human studies | Anthropic |
+| X2 Evaluating tools | Prototype then evaluate; refine descriptions; agents improve tools from transcripts | Anthropic |
+| X3 Stopping conditions | Maximum turns; spend only for real gains; no unbounded loops | Anthropic; OpenAI |
+| X4 Agentic security risks | ASI01 to ASI10; Confused deputy, Token passthrough, SSRF, Session hijacking, Local MCP server compromise, Scope minimization, OAuth authorization URL validation | OWASP; MCP specification |
+
+In a real system you switch on only what the problem needs ("start with the simplest pattern"). This story switches everything on so you can see each concept at work once.
