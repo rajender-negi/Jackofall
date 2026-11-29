@@ -73,7 +73,7 @@ pre.mermaid {{ overflow-x:auto; background:var(--bg); }}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="start.html">Start here</a><a href="index.html">Index</a><a href="atlas.html">3D 1 Full city</a><a href="atlas-agentic.html">3D 2 Agentic city</a><a href="atlas-sd.html">3D 3 App city</a><a href="atlas-both.html">3D 4 Agentic + App</a></div>
+<div class="top"><a href="start.html">Start here</a><a href="index.html">Index</a><a href="atlas.html">3D 1 RCA agent city</a><a href="atlas-agentic.html">3D 2 Agentic city</a><a href="atlas-sd.html">3D 3 App city</a><a href="atlas-both.html">3D 4 Agentic + App</a></div>
 <h1 class="site">Agentic Stories</h1>
 <p class="lede">Every concept told as one story. <b>Bold</b> names are official names from the sources; case names are only this story's labels.</p>
 <nav class="tabs">{''.join(tabs)}</nav>

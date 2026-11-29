@@ -59,6 +59,7 @@ details{margin:6px 0 10px}summary{cursor:pointer;color:#B9B0FF;font-size:12.5px}
 #tour h3{margin:4px 0 6px;font-size:18px}#tour p{margin:0 0 12px;line-height:1.5}#tour .tr{display:flex;gap:8px;justify-content:flex-end}#tour .btn.on{background:var(--accent);border-color:var(--accent)}
 @media (max-width:1100px){#key{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:640px){#key{top:var(--hdr,150px);bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right,0px));max-width:none;padding:4px}#key>*:not(#help){display:none}#city{max-width:calc(100vw - 110px)}#play .t>div:nth-child(n+4){display:none}body.carded #key{visibility:hidden}}
+.uc{margin-top:5px;font-size:12.5px;padding:3px 7px;border-radius:6px;background:rgba(61,220,151,.12)}.uc.off{background:rgba(91,100,117,.25)}.uc.next{background:rgba(245,185,66,.14)}
 #nogl{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
@@ -66,7 +67,7 @@ details{margin:6px 0 10px}summary{cursor:pointer;color:#B9B0FF;font-size:12.5px}
 <canvas id="scene" aria-label="Agentic AI city: buildings, floors and rooms in 3D"></canvas>
 <header class="ui">
  <div class="top"><h1>Agentic AI city</h1>
-  <nav class="views" aria-label="Atlas views"><a href="start.html" data-v="start">Start here</a><a href="atlas.html" data-v="city">1 Full city</a><a href="atlas-agentic.html" data-v="agentic" aria-current="page">2 Agentic city</a><a href="atlas-sd.html" data-v="sd">3 App city</a><a href="atlas-both.html" data-v="both">4 Agentic + App</a><a href="index.html" data-v="index">Index</a><a href="story.html" data-v="story">Stories</a></nav></div>
+  <nav class="views" aria-label="Atlas views"><a href="start.html" data-v="start">Start here</a><a href="atlas.html" data-v="city">1 RCA agent city</a><a href="atlas-agentic.html" data-v="agentic" aria-current="page">2 Agentic city</a><a href="atlas-sd.html" data-v="sd">3 App city</a><a href="atlas-both.html" data-v="both">4 Agentic + App</a><a href="index.html" data-v="index">Index</a><a href="story.html" data-v="story">Stories</a></nav></div>
  <p class="sub">Any business use case solved with agentic AI. Building = a part that runs. Floor = an official concept (index table 1). Room = an official option that executes; open it for in → runs → out. Press Play to walk one request through every room.</p>
  <div class="bar"><input id="q" type="search" placeholder="Search a building, floor, room, product…" aria-label="Search" autocomplete="off">
   <button class="btn" id="reset">Reset view</button><span class="count" id="count"></span></div>
@@ -1206,14 +1207,14 @@ function sprite(lines,o={}){const W=o.w||1024,pad=24;const c=document.createElem
  x.fillStyle=o.bg||'rgba(10,13,19,.86)';x.fillRect(0,0,W,H);if(o.col){x.fillStyle=o.col;x.fillRect(0,0,10,H)}
  let y=pad*0.7;L.forEach(([s,i])=>{x.font=`${i?500:700} ${i?f*0.72:f}px Inter, sans-serif`;x.fillStyle=i?'#AEB6C8':(o.fg||'#FFFFFF');x.textBaseline='top';x.fillText(s,pad+(o.col?8:0),y);y+=lh(i)});
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,transparent:true}));const sc=o.s||6;sp.scale.set(sc,sc*H/W,1);sp.center.set(0.5,0);return sp}
-function badge(n,col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#FFFFFF';x.beginPath();x.arc(64,64,58,0,7);x.fill();x.lineWidth=8;x.strokeStyle=col||'#8B7CF6';x.stroke();
- x.fillStyle='#1E1B4B';x.font=`800 ${String(n).length>1?50:64}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),64,68);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,depthTest:false}));s.renderOrder=998;s.scale.set(1.8,1.8,1);return s}
+const BADGES=[];function badge(n,col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#FFFFFF';x.beginPath();x.arc(64,64,58,0,7);x.fill();x.lineWidth=8;x.strokeStyle=col||'#8B7CF6';x.stroke();
+ x.fillStyle='#1E1B4B';x.font=`800 ${String(n).length>1?50:64}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),64,68);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,depthTest:false}));s.renderOrder=998;s.scale.set(1.8,1.8,1);BADGES.push(s);return s}
 function kindOf(w){return /^if:/.test(w)?'if':/^alt:/.test(w)?'alt':'always'}
 function short(n){return String(n).split(': ')[0]}
 function bandMat(text,col,w){const W=1024,H=Math.round(W*SLAB/w);const c=document.createElement('canvas');c.width=W;c.height=Math.max(40,H);const x=c.getContext('2d');
  x.fillStyle='#141A26';x.fillRect(0,0,W,c.height);x.fillStyle=col;x.fillRect(0,0,14,c.height);x.fillStyle='#FFFFFF';x.textBaseline='middle';let f=Math.floor(c.height*0.62);x.font=`700 ${f}px Inter, sans-serif`;
  while(x.measureText(text).width>W-40&&f>12){f-=2;x.font=`700 ${f}px Inter, sans-serif`}x.fillText(text,28,c.height/2+2);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return new THREE.MeshBasicMaterial({map:t})}
-function faceMat(name,col,w,h,when){const W=512,H=Math.max(140,Math.min(512,Math.round(W*h/w)));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const TAG={always:['ALWAYS','#3DDC97'],if:['ONLY IF','#F5B942'],alt:['ALTERNATIVE','#A5B4FC']}[kindOf(when||'always')];
+function faceMat(name,col,w,h,when,st){const W=512,H=Math.max(140,Math.min(512,Math.round(W*h/w)));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let TAG={always:['ALWAYS','#3DDC97'],if:['ONLY IF','#F5B942'],alt:['ALTERNATIVE','#A5B4FC']}[kindOf(when||'always')];if(st==='off'){TAG=['OFF FOR THIS AGENT','#5B6475'];col='#3A4254'}else if(st==='next'){TAG=['NEXT FOR THIS AGENT','#E5E7EB']}
  const cc=new THREE.Color(col);x.fillStyle='#'+cc.clone().multiplyScalar(0.32).getHexString();x.fillRect(0,0,W,H);x.strokeStyle=col;x.lineWidth=10;x.strokeRect(5,5,W-10,H-10);
  x.fillStyle=TAG[1];x.fillRect(10,H-50,W-20,40);x.fillStyle='#0A0D13';x.font='800 30px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(TAG[0],W/2,H-29);const top=0;x.fillStyle='#FFFFFF';let f=64,L;for(;;){x.font=`700 ${f}px Inter, sans-serif`;L=wrap(x,short(name),W-36);if((L.length*f*1.15<=H-70)||f<=22)break;f-=4}
  const maxL=Math.max(1,Math.floor((H-70)/(f*1.15)));if(L.length>maxL){L=L.slice(0,maxL);L[maxL-1]=L[maxL-1].replace(/\s*\S*$/,'')+'…'}
@@ -1229,7 +1230,7 @@ DATA.buildings.forEach(b=>{const W=b.big?8.4:6.2,D=b.big?7.2:5.6;const x=b.pos[0
   const glass=new THREE.Mesh(new THREE.BoxGeometry(W,FH-SLAB,D),new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:b.ours?0.05:0.08,depthWrite:false,side:THREE.DoubleSide}));glass.position.y=y0+FH/2+SLAB/2;g.add(glass);glass.userData.T=T;glass.userData.fl=fl;picks.push(glass);fl.glass=glass;
   glass.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.55})));
   const n=f.rooms.length,cols=n,rows=1,rw=(W-0.6)/cols,rd=(D-0.9)/rows;
-  f.rooms.forEach((r,i)=>{const cx=i%cols,cz=Math.floor(i/cols);const bw=rw*0.9,bh=FH*0.62,bd=Math.min(rd*0.6,3);const side=new THREE.MeshStandardMaterial({color:col,emissive:col.clone().multiplyScalar(0.18),transparent:true,opacity:kindOf(r.w||'')==='alt'?.45:.9,roughness:.6});const fr=faceMat(r.n,b.col,bw,bh,r.w),tp=faceMat(r.n,b.col,bw,bd,r.w);const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),[side,side,tp,side,fr,side]);m.userData.mats=[side,fr,tp];
+  f.rooms.forEach((r,i)=>{const cx=i%cols,cz=Math.floor(i/cols);const bw=rw*0.9,bh=FH*0.62,bd=Math.min(rd*0.6,3);const side=new THREE.MeshStandardMaterial({color:col,emissive:col.clone().multiplyScalar(0.18),transparent:true,opacity:kindOf(r.w||'')==='alt'?.45:.9,roughness:.6});const fr=faceMat(r.n,b.col,bw,bh,r.w,r.s),tp=faceMat(r.n,b.col,bw,bd,r.w,r.s);if(r.s==='off'){side.color.set('#1A1F2B');side.emissive.set('#000000');side.opacity=.35;fr.opacity=tp.opacity=.45}else if(r.s==='next'){side.opacity=.25;fr.opacity=tp.opacity=.6}const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),[side,side,tp,side,fr,side]);m.userData.mats=[side,fr,tp];
    m.position.set(-W/2+0.4+rw*(cx+0.5),y0+SLAB+0.08+bh/2,D/2-0.45-rd*(rows-cz-0.5));g.add(m);
    const room={r,m,fl,T,lit:0,i:ROOMS.length,base:side.emissive.clone(),mats:[side,fr,tp]};m.userData.room=room;picks.push(m);fl.rooms.push(room);ROOMS.push(room)});
   
@@ -1268,7 +1269,7 @@ function focusB(T){const b=new THREE.Box3(new THREE.Vector3(T.x-T.W,0,T.z-T.D),n
 // ---------- card ----------
 const card=document.getElementById('card');let SEL=null,roomLabels=[];
 function roomHtml(R){const r=R.r;return `<div class="opt on" id="rm${R.i}"><span class="n">${esc(r.n)}</span> <span class="g">(${esc(r.src)})</span>
- <div style="margin-top:4px">${whenTag(r.w||'always')}</div><div class="io"><span>In</span>${esc(r.i)}<span>Runs</span>${esc(r.run)}<span>Out</span>${esc(r.out)}<span>Why</span>${esc(r.y||'')}<span>Without</span>${esc(r.wo||'')}</div>${r.m?`<div class="w">Method: ${esc(r.m)}</div>`:''}${r.idx&&r.idx.length?`<div class="g">Index: ${esc(r.idx.join(', '))}</div>`:''}</div>`}
+ <div style="margin-top:4px">${whenTag(r.w||'always')}</div>${r.s?`<div class="uc ${r.s}">For this agent: <b>${r.s.toUpperCase()}</b>${r.uw?' · '+esc(r.uw):''}${r.ux?' <span class="g">('+esc(r.ux)+')</span>':''}</div>`:''}<div class="io"><span>In</span>${esc(r.i)}<span>Runs</span>${esc(r.run)}<span>Out</span>${esc(r.out)}<span>Why</span>${esc(r.y||'')}<span>Without</span>${esc(r.wo||'')}</div>${r.m?`<div class="w">Method: ${esc(r.m)}</div>`:''}${r.idx&&r.idx.length?`<div class="g">Index: ${esc(r.idx.join(', '))}</div>`:''}</div>`}
 function optsHtml(f){const O=(DATA.options||{})[f.idx];if(!O)return '';const lab={on:'ON',next:'NEXT',off:'OFF'};
  return `<details><summary>All official options for ${esc(f.idx)} (${O.length}): on, next, off for the RCA use case</summary>`+O.map(o=>`<div class="opt ${o.s}"><span class="s ${o.s}">${lab[o.s]}</span><span class="n">${esc(o.n)}</span>${o.w?`<div class="w">${esc(o.w)}</div>`:''}</div>`).join('')+'</details>'}
 function homes(f){const H=(f.idx_rows||[]);return H.length?`<div class="meta"><b>Index rows homed here:</b> ${H.map(esc).join(' · ')}</div>`:''}
@@ -1308,7 +1309,7 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
 const WALK=(DATA.walk||[]).map(w=>{const T=B[w.b];if(!T)return null;const fl=T.floors.find(x=>x.f.id===w.f);if(!fl)return null;const R=fl.rooms.find(x=>x.r.n.startsWith(w.r));return R?{T,fl,R,p:w.p||'',x:w.x||''}:null}).filter(Boolean);
 const bar=document.getElementById('play'),pbtn=document.getElementById('pplay'),ptx=bar.querySelector('.t'),pn=bar.querySelector('.n'),rng=document.getElementById('prange');
 const pk=new THREE.Mesh(new THREE.SphereGeometry(0.6,20,16),new THREE.MeshBasicMaterial({color:'#FFFFFF'}));pk.add(new THREE.Mesh(new THREE.SphereGeometry(1.1,20,16),new THREE.MeshBasicMaterial({color:'#8B7CF6',transparent:true,opacity:.35})));pk.visible=false;scene.add(pk);
-let pl=null;function payload(t){if(pl){pk.remove(pl);pl.material.map.dispose()}pl=sprite(['Carrying: '+t],{s:7,f:44,col:'#FFFFFF',bg:'rgba(83,74,183,.95)',max:2});pl.material.depthTest=false;pl.renderOrder=999;pl.position.set(0,1.4,0);pk.add(pl)}
+let pl=null;function payload(t){if(pl){pk.remove(pl);pl.material.map.dispose()}pl=sprite(['Carrying: '+t],{s:5,f:44,col:'#FFFFFF',bg:'rgba(83,74,183,.95)',max:2});pl.material.depthTest=false;pl.renderOrder=999;pl.position.set(0,2.2,0);pk.add(pl)}
 let follow=true;const fb=document.getElementById('follow');if(fb){fb.onclick=()=>{follow=!follow;fb.setAttribute('aria-pressed',follow);fb.textContent=follow?'Follow: on':'Follow: off';if(!follow)fit(bb,true)}}
 let on=false,si=-1,from=null,mt=0,hold=0,SPD=1;const HOLD=3.2,MOVE=1.0;
 function setOn(v){on=v;pbtn.textContent=v?'❚❚ Pause':'▶ Play';pbtn.setAttribute('aria-pressed',v)}
@@ -1318,9 +1319,9 @@ const rp=R=>{const p=R.m.getWorldPosition(new THREE.Vector3());p.y+=FH*0.45;retu
 const WL={always:['ALWAYS','#3DDC97'],if:['ONLY IF','#F5B942'],alt:['ALTERNATIVE','#A5B4FC']};
 function whenTag(w){const k=kindOf(w),c=WL[k];return `<span class="wt" style="background:${c[1]}">${c[0]}</span>${k==='always'?'':' '+esc(w.replace(/^(if|alt): /,''))}`}
 function show(k){const S=WALK[k];pn.textContent=`Step ${k+1} of ${WALK.length}`;rng.value=k+1;const f=S.fl.f,r=S.R.r;
- ptx.innerHTML=`<div><b>${esc(S.T.b.n)}</b> › ${esc(f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))}${esc(f.n)} › <b>${esc(r.n)}</b> <span class="g">(${esc(r.src)})</span> ${whenTag(r.w||'always')}</div>`+
+ ptx.innerHTML=`<div><b>${esc(S.T.b.n)}</b> › ${esc(f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))}${esc(f.n)} › <b>${esc(r.n)}</b> <span class="g">(${esc(r.src)})</span> ${whenTag(r.w||'always')}${r.s&&r.s!=='on'?' <span class="wt" style="background:#5B6475;color:#fff">'+r.s.toUpperCase()+'</span>':''}</div>`+
  `<div><span class="lab">Carrying</span> ${esc(S.p)}</div><div><span class="lab">Runs</span> ${esc(r.run)} → ${esc(r.out)}</div><div><span class="lab">Why</span> ${esc(r.y||'')}</div>`+(S.x?`<div class="br"><span class="lab">Branch</span> ${esc(S.x)}</div>`:'');
- payload(S.p);S.R.lit=HOLD/SPD+0.6;if(follow){const t=rp(S.R);const d=camera.position.clone().sub(controls.target);d.y=0;d.setLength(1);d.add(new THREE.Vector3(0,0.42,0)).setLength(innerWidth<640?22:17);fly(t.clone().add(d),t,true)}}
+ payload(S.p);S.R.lit=HOLD/SPD+0.6;if(follow){const t=S.R.m.getWorldPosition(new THREE.Vector3());const d=camera.position.clone().sub(controls.target);d.y=0;d.setLength(1);d.add(new THREE.Vector3(0,0.2,0)).setLength(innerWidth<640?20:15);fly(t.clone().add(d),t,true)}}
 function go(k,anim){k=(k+WALK.length)%WALK.length;const S=WALK[k];from=anim&&pk.visible?pk.position.clone():null;si=k;mt=0;hold=0;if(!from){pk.position.copy(rp(S.R));pk.visible=true;show(si);hold=1e-6}}
 function step(){go(si+1,true)}
 document.getElementById('pprev').onclick=()=>{pause();go(si<0?0:si-1,false)};document.getElementById('pnext').onclick=()=>{pause();go(si+1,false)};
@@ -1338,12 +1339,14 @@ function tourShow(){const t=TOUR[ti];tv.innerHTML=`<div class="tb"><div class="g
  document.getElementById('tskip').onclick=tourEnd;document.getElementById('tnext').onclick=()=>{if(++ti<TOUR.length)tourShow();else tourEnd()}}
 function tourEnd(){tv.hidden=true;fit(bb,true);try{localStorage.setItem('cityTour','1')}catch(e){}}
 document.getElementById('help').onclick=()=>{ti=0;closeCard();pause();tourShow()};
+if(DATA.usecase){const k=document.getElementById('key');const sp=document.createElement('span');sp.innerHTML='<i style="background:#1A1F2B;outline:1px solid #5B6475"></i>Dark: off for this agent';k.insertBefore(sp,document.getElementById('help'))}
 let seen=false;try{seen=!!localStorage.getItem('cityTour')}catch(e){}if(!seen)setTimeout(()=>{ti=0;tourShow()},600);
 // ---------- loop ----------
 let LT=0;(function tick(){requestAnimationFrame(tick);if(document.hidden)return;const now=performance.now()/1000,dt=LT?Math.min(0.25,now-LT):0.016;LT=now;
  if(F){F.k=Math.min(1,F.k+dt*2.2);const e=1-Math.pow(1-F.k,3);camera.position.lerpVectors(F.p0,F.p1,e);controls.target.lerpVectors(F.t0,F.t1,e);if(F.k>=1)F=null}
+ {const near=camera.position.distanceTo(controls.target)<45;BADGES.forEach(b=>{b.material.opacity=near?0.12:1;b.material.transparent=true})}
  RD.forEach(r=>r.dots.forEach(d=>{d.u=(d.u+dt*(r.e.k==='flow'?0.22:0.15))%1;d.s.position.copy(r.c.getPoint(d.u))}));
- ROOMS.forEach(R=>{const [sd,fr,tp]=R.mats;if(R.lit>0){R.lit-=dt;const k=0.45+0.3*Math.sin(now*10);sd.emissive.set('#FFFFFF').multiplyScalar(k);fr.emissiveIntensity=tp.emissiveIntensity=1.2;R.m.scale.y=1.2}else{sd.emissive.copy(R.base).multiplyScalar(0.8+0.35*Math.sin(now*1.6+R.i));fr.emissiveIntensity=tp.emissiveIntensity=0.35;R.m.scale.y=1}});
+ ROOMS.forEach(R=>{const [sd,fr,tp]=R.mats;if(R.lit>0){R.lit-=dt;const k=0.45+0.3*Math.sin(now*10);sd.emissive.set('#FFFFFF').multiplyScalar(k);fr.emissiveIntensity=tp.emissiveIntensity=2.4+Math.sin(now*10);fr.emissive.set('#FFFFFF');tp.emissive.set('#FFFFFF');R.m.scale.set(1.06,1.15,1.06)}else{sd.emissive.copy(R.base).multiplyScalar(0.8+0.35*Math.sin(now*1.6+R.i));fr.emissiveIntensity=tp.emissiveIntensity=0.35;fr.emissive.set('#000000');tp.emissive.set('#000000');R.m.scale.set(1,1,1)}});
  if(on&&WALK.length){if(si<0)step();else{const S=WALK[si];if(from&&hold===0){mt+=dt/MOVE;const k=Math.min(1,mt),to=rp(S.R),p=from.clone().lerp(to,k);const far=from.distanceTo(to)>3;if(far)p.y+=Math.sin(k*Math.PI)*4;pk.position.copy(p);if(k>=1){show(si);hold=1e-6}}else{hold+=dt;pk.scale.setScalar(1+0.12*Math.sin(now*8));if(hold>HOLD)step()}}}
  controls.update();renderer.render(scene,camera)})();
 resize();setTimeout(resize,300);window.__city={B,ROOMS,WALK,openCard,fit,bb};
