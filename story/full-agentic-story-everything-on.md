@@ -14,9 +14,9 @@ One message, four problems: a damaged item, a duplicate charge, a refund and a p
 
 **The cast**
 
-- **Triage agent:** the front door. It reads the message and hands each part to the right specialist.
-- **Case manager agent:** owns the case and calls specialist agents as tools: Orders, Billing and Policy.
-- **Reviewer:** a second model that checks every answer before it leaves.
+- **Triage agent:** the front door. It reads the message and hands each part to the right specialized agent (OpenAI's example names it Triage Agent).
+- **Manager agent:** owns the case and calls specialized agents as tools: Orders, Billing and Policy.
+- **Evaluator:** a second model that checks every answer before it leaves.
 - **Rita, the human support lead:** approves anything risky and takes over when the agents fail.
 
 **The road:** T · Trigger and interface → 1·1 to 1·14 in order, with X1 to X4 watching over every step.
@@ -50,7 +50,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 ## 1·3 Instructions
 
-**Story:** each specialist gets its playbook. The Billing agent's says: "1. Find both charges. 2. If they match the same order, the second is a duplicate. 3. Refund the duplicate. 4. If the amount is above the limit, ask Rita."
+**Story:** each specialized agent gets its playbook. The Billing agent's says: "1. Find both charges. 2. If they match the same order, the second is a duplicate. 3. Refund the duplicate. 4. If the amount is above the limit, ask Rita."
 
 - **In → out:** route → system prompt for the step → 1·4.
 - **Why:** clear routines with a defined action per step reduce ambiguity and errors.
@@ -73,13 +73,13 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
   - **"Just in time" context strategy:** order details are fetched when needed, not loaded up front.
   - **Tool result clearing:** once a payment lookup is summarized, the raw response is dropped.
   - **Compaction:** when the chat nears the context limit, earlier turns are summarized into a short brief.
-  - **Structured note-taking:** the Case manager keeps a case-notes file ("duplicate confirmed, refund pending approval") outside the window.
+  - **Structured note-taking:** the Manager agent keeps a case-notes file ("duplicate confirmed, refund pending approval") outside the window.
   - **Sub-agent architectures:** Orders, Billing and Policy each work in their own clean context window and return only a short result.
 - **Source:** Anthropic, Effective context engineering for AI agents.
 
 ## 1·5 Selecting models
 
-**Story:** not every step needs the strongest model. Triage, routing and the guardrail screen run on a small, fast model. The Case manager, which reasons across all four problems, runs on the most capable one.
+**Story:** not every step needs the strongest model. Triage, routing and the guardrail screen run on a small, fast model. The Manager agent, which reasons across all four problems, runs on the most capable one.
 
 - **In → out:** context and task type → a model call sized to the task → 1·6.
 - **Why:** balance accuracy against cost and latency for each task.
@@ -97,7 +97,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** model call → a model that can retrieve, call tools and keep memory → 1·7.
 - **Why:** this is the base unit every workflow and agent is built from.
 - **Options at work:**
-  - **LLM with retrieval, tools and memory:** used by the Triage agent, the Case manager and each specialist.
+  - **LLM with retrieval, tools and memory:** used by the Triage agent, the Manager agent and each specialist.
   - **The model picks queries, tools and what to keep:** no fixed script decides it.
   - **Optimizing single LLM calls with retrieval and in-context examples:** the simple policy question ("30-day returns on electronics?") is answered by one call with the right policy page. No agent is needed for that part.
 - **Source:** Anthropic, Building block: The augmented LLM.
@@ -112,27 +112,27 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | Pattern (official name) | Kind | Where it works in the story |
 | --- | --- | --- |
 | Single-agent systems | Agent (OpenAI) | The Policy agent alone answers the return-policy question in its own loop |
-| Decentralized pattern (agents handing off to agents) | Multi-agent system (OpenAI) | The Triage agent hands the whole case to the Case manager, which takes over the conversation |
-| Manager pattern (agents as tools) | Multi-agent system (OpenAI) | The Case manager calls Orders, Billing and Policy as tools and keeps control of the reply |
+| Decentralized pattern (agents handing off to agents) | Multi-agent system (OpenAI) | The Triage agent hands the whole case to the Manager agent, which takes over the conversation |
+| Manager pattern (agents as tools) | Multi-agent system (OpenAI) | The Manager agent calls Orders, Billing and Policy as tools and keeps control of the reply |
 | Routing | Workflow (Anthropic) | Chapter 1·2: each need goes to its specialist path |
 | Parallelization: sectioning | Workflow (Anthropic) | Orders, Billing and Policy work at the same time on their parts |
 | Parallelization: voting | Workflow (Anthropic) | The damage photo is assessed three times; two of three must agree it is broken |
 | Orchestrator-workers | Workflow (Anthropic) | For the duplicate charge, Billing decides at runtime which checks to run (card network, wallet, bank) and combines the workers' results |
 | Prompt chaining | Workflow (Anthropic) | The reply is built in fixed steps: outline → draft → tone check (gate) → translate to the customer's language |
-| Evaluator-optimizer | Workflow (Anthropic) | Chapter 1·12: the Reviewer checks the reply and sends it back if needed |
+| Evaluator-optimizer | Workflow (Anthropic) | Chapter 1·12: the Evaluator checks the reply and sends it back if needed |
 
 - **Sources:** OpenAI, Orchestration; Anthropic, Building effective agents.
 
 ## 1·8 Agents: the run loop
 
-**Story:** inside the Case manager, the loop turns. It calls Orders, reads the result, calls Billing, reads that, then decides what to do next. Each turn it chooses from what the tools actually returned.
+**Story:** inside the Manager agent, the loop turns. It calls Orders, reads the result, calls Billing, reads that, then decides what to do next. Each turn it chooses from what the tools actually returned.
 
 - **In → out:** context and tools → tool calls, then a final output → 1·12.
 - **Why:** open-ended tasks need the next step chosen from ground truth each turn.
 - **Options at work:**
   - **Uses tools on environment feedback, in a loop:** the core of every agent here.
   - **Ground truth from tool results each step:** no guessing about the order or the charges.
-  - **Exit through a final-output tool with a specific output type (structured output):** the Case manager ends by calling `submit_resolution` with a typed result (refund, replacement, answer).
+  - **Exit through a final-output tool with a specific output type (structured output):** the Manager agent ends by calling `submit_resolution` with a typed result (refund, replacement, answer).
   - **Exit on a reply without tool calls:** the Policy agent ends when it replies in plain text with no tool call.
   - **Exit on errors or maximum turns:** if the payment system keeps failing, the loop stops and hands over.
   - **Fully autonomous agent (in a sandbox, with guardrails):** a replacement under a low value limit is shipped without asking anyone. It runs only in a scoped environment, with every guardrail on.
@@ -147,7 +147,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **The three tool types (OpenAI), all on:**
   - **Data tools:** `orders_get`, `payments_list`, `policy_search` read facts.
   - **Action tools:** `refund_issue`, `replacement_create` change things. They are rated high risk and gated behind human approval above a limit.
-  - **Orchestration tools:** the Orders, Billing and Policy agents, exposed to the Case manager as tools (the manager pattern).
+  - **Orchestration tools:** the Orders, Billing and Policy agents, exposed to the Manager agent as tools (the manager pattern).
 - **Tool design options at work (Anthropic, Writing effective tools for agents):**
   - **Choosing the right tools for agents:** one `payments_list`, not five overlapping payment tools.
   - **Namespacing your tools:** `orders_*`, `payments_*`, `policy_*`. Returning meaningful context from your tools: names and ids a model can use, not raw internal codes.
@@ -178,7 +178,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** results, plans, decisions → state carried to the next step → back to 1·8.
 - **Why:** the agent decides what to retain so the work stays coherent.
 - **Options at work:**
-  - **Memory (an augmentation of the LLM):** what the Case manager learned this turn ("charge 2 is a duplicate").
+  - **Memory (an augmentation of the LLM):** what the Manager agent learned this turn ("charge 2 is a duplicate").
   - **Pause for human feedback at checkpoints:** the run pauses while waiting for Rita and resumes exactly where it stopped.
   - **Structured note-taking (agentic memory):** the case-notes file outside the context window, updated after each step.
   - **Memory tool across sessions:** next month, when the customer writes again, the agent recalls "had a damaged item and a duplicate charge in November" and their preferred language.
@@ -186,16 +186,16 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 ## 1·12 Evaluator-optimizer
 
-**Story:** before the reply goes out, the Reviewer checks it. The first draft says "refunded in 3 days", but the policy says 5 to 7 days, so it goes back for another loop.
+**Story:** before the reply goes out, the Evaluator checks it. The first draft says "refunded in 3 days", but the policy says 5 to 7 days, so it goes back for another loop.
 
 - **In → out:** draft output and its evidence → kept claims, or feedback for another loop → 1·13.
 - **Why:** a second evaluation with clear criteria improves output; unsupported claims are retracted.
 - **Options at work:**
-  - **Evaluator LLM gives feedback in a loop:** the Reviewer returns specific feedback until the reply passes.
+  - **Evaluator LLM gives feedback in a loop:** the Evaluator returns specific feedback until the reply passes.
   - **Use direct quotes for factual grounding; Verify with citations:** every promise in the reply quotes the policy or the payment record.
   - **Allow Claude to say "I don't know":** for the replacement's delivery date, the reply says it will confirm by email instead of guessing.
-  - **Best-of-N verification:** three reply drafts are produced and the Reviewer picks the one with the most supported claims.
-  - **Chain-of-thought verification:** the Reviewer explains its reasoning step by step, then checks each step. Iterative refinement: the corrected draft is fed back as the next input. External knowledge restriction: the Policy agent answers only from the policy pages, never from general knowledge.
+  - **Best-of-N verification:** three reply drafts are produced and the Evaluator picks the one with the most supported claims.
+  - **Chain-of-thought verification:** the Evaluator explains its reasoning step by step, then checks each step. Iterative refinement: the corrected draft is fed back as the next input. External knowledge restriction: the Policy agent answers only from the policy pages, never from general knowledge.
   - **Voting:** the damage assessment from 1·7 (three runs, majority wins).
 - **Sources:** Anthropic, Workflow: Evaluator-optimizer; Reduce hallucinations.
 
@@ -208,7 +208,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **Options at work:**
   - **Output validation:** the reply matches the brand voice and the resolution schema, and makes no promise the policy does not allow.
   - **PII filter:** the card number shows only its last four digits; no other customer's data appears.
-  - **Chain safeguards:** output validation, the PII filter and the Reviewer are layered, so what one misses the next catches.
+  - **Chain safeguards:** output validation, the PII filter and the Evaluator are layered, so what one misses the next catches.
   - **Continuous monitoring:** a sample of sent replies is reviewed every week to catch slow drift.
 - **Sources:** OpenAI, Output validation, PII filter; Anthropic, Continuous monitoring, Chain safeguards.
 
