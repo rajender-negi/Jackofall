@@ -14,10 +14,19 @@ One message, four problems: a damaged item, a duplicate charge, a refund and a p
 
 **The cast**
 
-- **Triage agent:** the front door. It reads the message and hands each part to the right specialized agent (OpenAI's example names it Triage Agent).
-- **Manager agent:** owns the case and calls specialized agents as tools: Orders, Billing and Policy.
-- **Evaluator:** a second model that checks every answer before it leaves.
-- **Rita, the human support lead:** approves anything risky and takes over when the agents fail.
+How to read names in this story: the **bold** name is the official name from the source. "Our case name" is only the label this retailer gives it. In an interview, say the official name first.
+
+| Official name | Source | Our case name | What it does here |
+| --- | --- | --- | --- |
+| **Triage agent** | OpenAI, Decentralized pattern (their example is named "Triage Agent") | Triage agent | Reads the message and hands each part to the right specialized agent |
+| **Manager agent** | OpenAI, Manager pattern (a central "manager" agent) | Manager agent | Owns the case and calls the specialized agents as tools |
+| **Specialized agents** | OpenAI, Manager pattern | Orders agent, Billing agent, Policy agent | Each handles one part of the case |
+| **Evaluator** | Anthropic, Evaluator-optimizer workflow | Evaluator | Checks every answer before it leaves |
+| **Human intervention** | OpenAI, Plan for human intervention | Rita, the support lead | Approves high-risk actions and takes over when failure thresholds are exceeded |
+| **Data tools** | OpenAI, tool types | orders\_get, payments\_list, policy\_search | Read facts |
+| **Action tools** | OpenAI, tool types | refund\_issue, replacement\_create | Change things |
+| **Orchestration tools** | OpenAI, tool types | the Orders, Billing and Policy agents, called as tools | Let one agent call another |
+| **Final-output tool** (defined by a specific output type) | OpenAI, exit conditions | submit\_resolution | Ends the run with a typed result |
 
 **The road:** T · Trigger and interface → 1·1 to 1·14 in order, with X1 to X4 watching over every step.
 
@@ -44,8 +53,8 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** screened request → request on a specialized path → 1·3.
 - **Why:** distinct input types are handled better by separate, specialized follow-ups.
 - **Options at work:**
-  - **Rules or a classic classifier before an LLM:** keywords such as "charged twice" route to Billing instantly, with no model call.
-  - **LLM routing:** the vaguer parts ("arrived broken") go to a small model that picks the path.
+  - **A more traditional classification model/algorithm:** keywords such as "charged twice" route to Billing instantly, with no model call.
+  - **Classification by an LLM:** the vaguer parts ("arrived broken") go to a small model that picks the path.
 - **Source:** Anthropic, Workflow: Routing.
 
 ## 1·3 Instructions
@@ -69,7 +78,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** instructions, history, tool results → the smallest high-signal context → 1·5.
 - **Why:** context is a finite attention budget; extra tokens can degrade results (context rot).
 - **Options at work:**
-  - **Smallest set of high-signal tokens:** only this order, these two charges and this policy section go in.
+  - **The smallest possible set of high-signal tokens:** only this order, these two charges and this policy section go in.
   - **"Just in time" context strategy:** order details are fetched when needed, not loaded up front.
   - **Tool result clearing:** once a payment lookup is summarized, the raw response is dropped.
   - **Compaction:** when the chat nears the context limit, earlier turns are summarized into a short brief.
@@ -97,8 +106,8 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** model call → a model that can retrieve, call tools and keep memory → 1·7.
 - **Why:** this is the base unit every workflow and agent is built from.
 - **Options at work:**
-  - **LLM with retrieval, tools and memory:** used by the Triage agent, the Manager agent and each specialist.
-  - **The model picks queries, tools and what to keep:** no fixed script decides it.
+  - **An LLM enhanced with augmentations such as retrieval, tools, and memory:** used by the Triage agent, the Manager agent and each specialized agent.
+  - **Generating their own search queries, selecting appropriate tools, and determining what information to retain:** no fixed script decides it.
   - **Optimizing single LLM calls with retrieval and in-context examples:** the simple policy question ("30-day returns on electronics?") is answered by one call with the right policy page. No agent is needed for that part.
 - **Source:** Anthropic, Building block: The augmented LLM.
 
@@ -114,7 +123,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | Single-agent systems | Agent (OpenAI) | The Policy agent alone answers the return-policy question in its own loop |
 | Decentralized pattern (agents handing off to agents) | Multi-agent system (OpenAI) | The Triage agent hands the whole case to the Manager agent, which takes over the conversation |
 | Manager pattern (agents as tools) | Multi-agent system (OpenAI) | The Manager agent calls Orders, Billing and Policy as tools and keeps control of the reply |
-| Routing | Workflow (Anthropic) | Chapter 1·2: each need goes to its specialist path |
+| Routing | Workflow (Anthropic) | Chapter 1·2: each need goes to its specialized path |
 | Parallelization: sectioning | Workflow (Anthropic) | Orders, Billing and Policy work at the same time on their parts |
 | Parallelization: voting | Workflow (Anthropic) | The damage photo is assessed three times; two of three must agree it is broken |
 | Orchestrator-workers | Workflow (Anthropic) | For the duplicate charge, Billing decides at runtime which checks to run (card network, wallet, bank) and combines the workers' results |
@@ -130,12 +139,12 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** context and tools → tool calls, then a final output → 1·12.
 - **Why:** open-ended tasks need the next step chosen from ground truth each turn.
 - **Options at work:**
-  - **Uses tools on environment feedback, in a loop:** the core of every agent here.
-  - **Ground truth from tool results each step:** no guessing about the order or the charges.
-  - **Exit through a final-output tool with a specific output type (structured output):** the Manager agent ends by calling `submit_resolution` with a typed result (refund, replacement, answer).
-  - **Exit on a reply without tool calls:** the Policy agent ends when it replies in plain text with no tool call.
-  - **Exit on errors or maximum turns:** if the payment system keeps failing, the loop stops and hands over.
-  - **Fully autonomous agent (in a sandbox, with guardrails):** a replacement under a low value limit is shipped without asking anyone. It runs only in a scoped environment, with every guardrail on.
+  - **LLMs using tools based on environmental feedback in a loop:** the core of every agent here.
+  - **Gain "ground truth" from the environment at each step:** no guessing about the order or the charges.
+  - **A final-output tool is invoked, defined by a specific output type:** the Manager agent ends by calling `submit_resolution` with a typed result (refund, replacement, answer).
+  - **The model returns a response without any tool calls:** the Policy agent ends when it replies in plain text with no tool call.
+  - **Errors, or reaching a maximum number of turns:** if the payment system keeps failing, the loop stops and hands over.
+  - **Autonomous agents, after extensive testing in sandboxed environments, along with the appropriate guardrails:** a replacement under a low value limit is shipped without asking anyone. It runs only in a scoped environment, with every guardrail on.
 - **Sources:** Anthropic, Agents; OpenAI, run and exit conditions.
 
 ## 1·9 Tools
@@ -152,7 +161,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
   - **Choosing the right tools for agents:** one `payments_list`, not five overlapping payment tools.
   - **Namespacing your tools:** `orders_*`, `payments_*`, `policy_*`. Returning meaningful context from your tools: names and ids a model can use, not raw internal codes.
   - **Optimizing tool responses for token efficiency:** pagination, filtering and truncation, so a lookup returns only the two relevant charges.
-  - **Actionable error responses:** "order id must look like ORD-123456".
+  - **Error responses with specific and actionable improvements (part of Optimizing tool responses for token efficiency):** "order id must look like ORD-123456".
   - **Poka-yoke your tools:** `refund_issue` takes a charge id, never a free amount, so it cannot refund more than was paid. Prompt-engineering your tool descriptions: each description says when to use the tool and gives an example input.
   - **Tool safeguards:** every tool has a risk rating (low for data tools, high for action tools) that decides when a person must approve.
 - **Sources:** OpenAI, Defining tools; Anthropic, Writing effective tools for agents.
@@ -166,8 +175,8 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **Options at work:**
   - **Embedding-based pre-inference time retrieval (classic RAG):** the policy pages are split into chunks, embedded and stored in a vector index. Before the Policy agent answers, the top matching chunks for "electronics return policy" are loaded into its context.
   - **Hybrid strategy:** keyword search (exact phrases such as "30-day") combined with vector search (meaning) gives the best policy matches. The core policy summary is loaded up front, then the agent explores for details.
-  - **Agent writes its own search queries (agentic search):** the Billing agent writes its own query for charges on this card in the last 48 hours.
-  - **Just-in-time loading by reference:** the agent keeps only order ids and file paths, and loads the full record when it needs it.
+  - **Agentic search: generating their own search queries:** the Billing agent writes its own query for charges on this card in the last 48 hours.
+  - **"Just in time": lightweight identifiers (file paths, stored queries, web links):** the agent keeps only order ids and file paths, and loads the full record when it needs it.
 - **Why several:** classic RAG is fast for stable documents but can go stale. Agentic search suits live data. Hybrid balances both.
 - **Sources:** Anthropic, the augmented LLM (retrieval); Effective context engineering.
 
@@ -180,8 +189,8 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **Options at work:**
   - **Memory (an augmentation of the LLM):** what the Manager agent learned this turn ("charge 2 is a duplicate").
   - **Pause for human feedback at checkpoints:** the run pauses while waiting for Rita and resumes exactly where it stopped.
-  - **Structured note-taking (agentic memory):** the case-notes file outside the context window, updated after each step.
-  - **Memory tool across sessions:** next month, when the customer writes again, the agent recalls "had a damaged item and a duplicate charge in November" and their preferred language.
+  - **Structured note-taking, or agentic memory:** the case-notes file outside the context window, updated after each step.
+  - **A memory tool:** next month, when the customer writes again, the agent recalls "had a damaged item and a duplicate charge in November" and their preferred language.
 - **Sources:** Anthropic, the augmented LLM (memory); Effective context engineering.
 
 ## 1·12 Evaluator-optimizer
@@ -191,7 +200,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** draft output and its evidence → kept claims, or feedback for another loop → 1·13.
 - **Why:** a second evaluation with clear criteria improves output; unsupported claims are retracted.
 - **Options at work:**
-  - **Evaluator LLM gives feedback in a loop:** the Evaluator returns specific feedback until the reply passes.
+  - **One LLM call generates a response while another provides evaluation and feedback in a loop:** the Evaluator returns specific feedback until the reply passes.
   - **Use direct quotes for factual grounding; Verify with citations:** every promise in the reply quotes the policy or the payment record.
   - **Allow Claude to say "I don't know":** for the replacement's delivery date, the reply says it will confirm by email instead of guessing.
   - **Best-of-N verification:** three reply drafts are produced and the Evaluator picks the one with the most supported claims.
@@ -219,11 +228,11 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** output and any proposed action → approve or reject.
 - **Why:** high-risk actions need a person; the agent pauses when blocked.
 - **Options at work:**
-  - **High-risk actions: a person approves:** the large refund.
-  - **Exceeding failure thresholds: hand over:** after repeated failure, a person takes the case.
+  - **High-risk actions:** the large refund.
+  - **Exceeding failure thresholds:** after repeated failure, a person takes the case.
   - **Pause for human feedback at checkpoints:** the run waits for Rita, then resumes (1·11).
-  - **Human-AI configuration risk managed:** Rita sees why the agent proposed the refund, so she does not approve on blind trust (NIST AI 600-1).
-  - **Fully autonomous action:** only for low-value replacements, in a sandbox with guardrails (1·8).
+  - **Human-AI configuration (a NIST AI 600-1 risk):** Rita sees why the agent proposed the refund, so she does not approve on blind trust.
+  - **Autonomous agents:** only for low-value replacements, in a sandbox with guardrails (1·8).
 - **The ending:** the customer gets the duplicate charge refunded, a replacement on its way and a clear policy answer. Rita stays accountable for the money that moved.
 - **Sources:** OpenAI, Plan for human intervention; Anthropic; NIST AI 600-1.
 
@@ -278,16 +287,16 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | --- | --- | --- |
 | T · Trigger and interface | A customer message starts a run with a case id | Our framework (index.html) |
 | 1·1 Guardrails: input validation | Relevance classifier; Safety classifier; Moderation; Rules-based protections; Harmlessness screens | OpenAI; Anthropic |
-| 1·2 Routing | Rules or a classic classifier first; LLM routing | Anthropic |
+| 1·2 Routing | Classification by an LLM or a more traditional classification model/algorithm | Anthropic |
 | 1·3 Instructions | Use existing documents; Prompt agents to break down tasks; Define clear actions; Capture edge cases; system prompt at the right altitude; few-shot prompting | OpenAI; Anthropic |
 | 1·4 Context engineering | Attention budget; "just in time" context; tool result clearing; Compaction; Structured note-taking; Sub-agent architectures | Anthropic |
 | 1·5 Selecting models | Set up evals to establish a performance baseline; Focus on meeting your accuracy target with the best models available; Optimize for cost and latency by replacing larger models with smaller ones where possible | OpenAI |
 | 1·6 Augmented LLM | An LLM enhanced with retrieval, tools and memory; optimizing single LLM calls with retrieval and in-context examples | Anthropic |
 | 1·7 Orchestration | Single-agent systems; Multi-agent systems: Manager pattern, Decentralized pattern; Workflows: Prompt chaining, Routing, Parallelization (sectioning, voting), Orchestrator-workers, Evaluator-optimizer | OpenAI; Anthropic |
-| 1·8 Agents: the run loop | Ground truth from the environment each step; exit: a final-output tool with a specific output type, a response without tool calls, errors, maximum number of turns; autonomy only after testing in sandboxed environments | Anthropic; OpenAI |
+| 1·8 Agents: the run loop | LLMs using tools based on environmental feedback in a loop; "ground truth" from the environment at each step; exits: a final-output tool defined by a specific output type, a response without any tool calls, errors, a maximum number of turns; autonomous agents after extensive testing in sandboxed environments | Anthropic; OpenAI |
 | 1·9 Tools | Data, Action, Orchestration tools; Choosing the right tools for agents; Namespacing your tools; Returning meaningful context from your tools; Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions; Poka-yoke your tools; Tool safeguards | OpenAI; Anthropic |
 | 1·10 Retrieval | Embedding-based pre-inference time retrieval (classic RAG); Hybrid strategy; agentic search; "just in time" loading by reference | Anthropic |
-| 1·11 Memory | Memory in the augmented LLM; pause for human feedback at checkpoints; Structured note-taking; a memory tool | Anthropic |
+| 1·11 Memory | Memory (an augmentation of the LLM); pause for human feedback at checkpoints; Structured note-taking, or agentic memory; a memory tool | Anthropic |
 | 1·12 Evaluator-optimizer | Evaluator feedback loop; Allow Claude to say "I don't know"; Use direct quotes for factual grounding; Verify with citations; Chain-of-thought verification; Best-of-N verification; Iterative refinement; External knowledge restriction; Voting | Anthropic |
 | 1·13 Guardrails: output validation | Output validation; PII filter; Continuous monitoring; Chain safeguards | OpenAI; Anthropic |
 | 1·14 Human intervention | High-risk actions; Exceeding failure thresholds; checkpoints; Human-AI configuration | OpenAI; Anthropic; NIST AI 600-1 |
