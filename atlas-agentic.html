@@ -60,6 +60,10 @@ details{margin:6px 0 10px}summary{cursor:pointer;color:#B9B0FF;font-size:12.5px}
 @media (max-width:1100px){#key{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:640px){#key{top:var(--hdr,150px);bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right,0px));max-width:none;padding:4px}#key>*:not(#help){display:none}#city{max-width:calc(100vw - 110px)}#play .t>div:nth-child(n+4){display:none}body.carded #key{visibility:hidden}}
 .uc{margin-top:5px;font-size:12.5px;padding:3px 7px;border-radius:6px;background:rgba(61,220,151,.12)}.uc.off{background:rgba(91,100,117,.25)}.uc.next{background:rgba(245,185,66,.14)}
+#focusExit{display:none;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));background:rgba(16,20,29,.85)}
+body.focus header.ui,body.focus #key,body.focus #city{display:none!important}body.focus #focusExit{display:block}
+body.focus #play .t>div:nth-child(n+3){display:none}body.focus #play{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 24px))!important;opacity:.92}
+body.focus #card{top:calc(56px + env(safe-area-inset-top,0px))!important}
 #nogl{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px}
 </style>
 </head>
@@ -70,11 +74,12 @@ details{margin:6px 0 10px}summary{cursor:pointer;color:#B9B0FF;font-size:12.5px}
   <nav class="views" aria-label="Atlas views"><a href="start.html" data-v="start">Start here</a><a href="atlas.html" data-v="city">1 RCA agent city</a><a href="atlas-agentic.html" data-v="agentic" aria-current="page">2 Agentic city</a><a href="atlas-sd.html" data-v="sd">3 App city</a><a href="atlas-both.html" data-v="both">4 Agentic + App</a><a href="index.html" data-v="index">Index</a><a href="story.html" data-v="story">Stories</a></nav></div>
  <p class="sub">Any business use case solved with agentic AI. Building = a part that runs. Floor = an official concept (index table 1). Room = an official option that executes; open it for in → runs → out. Press Play to walk one request through every room.</p>
  <div class="bar"><input id="q" type="search" placeholder="Search a building, floor, room, product…" aria-label="Search" autocomplete="off">
-  <button class="btn" id="reset">Reset view</button><span class="count" id="count"></span></div>
+  <button class="btn" id="reset">Reset view</button><button class="btn" id="focusBtn" aria-pressed="false">⛶ Focus</button><span class="count" id="count"></span></div>
 </header>
 <div id="play" class="ui" role="status"><div class="pc"><button class="btn" id="pprev" aria-label="Previous step">◀</button><button class="btn" id="pplay">▶ Play</button><button class="btn" id="pnext" aria-label="Next step">▶</button><button class="btn" id="pspeed" aria-label="Speed">1×</button><button class="btn" id="follow" aria-pressed="true">Follow: on</button><span class="n">Step 0</span><input type="range" id="prange" min="1" max="1" value="1" aria-label="Jump to step"></div><div class="t">Press Play: one request walks its real path. Tap a building to open it.</div></div>
 <div id="key" class="ui"><b>Key</b> <span>▣ Building: a part that runs</span><span>▬ Floor: an official concept</span><span>■ Room: an option that executes</span><span>→ Road</span><span><i style="background:#3DDC97"></i>Always</span><span><i style="background:#F5B942"></i>Only if</span><span><i style="background:#A5B4FC"></i>Alternative</span><button class="btn" id="help" aria-label="Quick tour">? Tour</button></div>
 <div id="tour" class="ui" hidden></div>
+<button class="btn ui" id="focusExit" aria-label="Exit focus">✕ Exit focus</button>
 <div id="city" class="ui"></div>
 <aside id="card" class="ui" hidden></aside>
 <div id="nogl"><div><h2>3D isn't available in this browser</h2><p style="color:#8A93A6">Open the flat version: <a href="index.html" style="color:#B9B0FF">index.html</a></p></div></div>
@@ -1283,7 +1288,7 @@ function roadsHtml(id){const E=(DATA.roads||[]).filter(e=>e.f===id||e.t===id);if
  return '<h3>Roads</h3>'+E.map(e=>`<div class="meta">${e.f===id?'→ Out to <b>'+esc(nm(e.t))+'</b>':'← In from <b>'+esc(nm(e.f))+'</b>'}: ${esc(e.l)}</div>`).join('')}
 function hlRoom(R){const el=card.querySelector('#rm'+R.i);if(el){el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.classList.remove('hl'),1800)}R.lit=2}
 function closeCard(){card.hidden=true;document.body.classList.remove('carded');SEL=null;roomLabels.forEach(s=>s.parent.remove(s));roomLabels=[];Object.values(B).forEach(t=>t.floors.forEach(fl=>fl.glass.material.opacity=t.b.ours?0.05:0.08))}
-addEventListener('keydown',e=>{if(e.key==='Escape')closeCard()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!card.hidden)closeCard();else if(document.body.classList.contains('focus'))setFocus(false)}});
 // ---------- city panel: ground, layout switch, road properties, city rules ----------
 const P=document.getElementById('city');
 P.innerHTML=`<button class="btn" id="cityBtn" aria-expanded="false">City rules, layout, roads</button><div id="cityBody" hidden>`+
@@ -1298,6 +1303,12 @@ const qi=document.getElementById('q'),cnt=document.getElementById('count');
 function apply(){const t=qi.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;ROOMS.forEach(R=>{const s=(R.r.n+' '+R.r.src+' '+R.fl.f.n+' '+(R.fl.f.idx||'')+' '+R.T.b.n+' '+R.r.run+' '+(R.r.m||'')+' '+(R.r.idx||[]).join(' ')).toLowerCase();R.hit=!t.length||t.every(k=>s.includes(k));R.mats.forEach(m=>m.opacity=R.hit?0.92:0.1);if(R.hit)n++});
  cnt.textContent=`${DATA.buildings.length} buildings · ${DATA.buildings.reduce((a,b)=>a+b.floors.length,0)} floors · ${ROOMS.length} rooms${t.length?' · '+n+' match':''}`}
 qi.addEventListener('input',apply);qi.addEventListener('keydown',e=>{if(e.key==='Enter'){const h=ROOMS.filter(R=>R.hit);if(h.length){const Ts=[...new Set(h.map(R=>R.T))];if(Ts.length===1){focusB(Ts[0]);openCard(Ts[0],h[0])}}qi.blur()}});apply();
+function setFocus(v){document.body.classList.toggle('focus',v);document.getElementById('focusBtn').setAttribute('aria-pressed',v);
+ const d=document.documentElement;try{if(v&&d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ setTimeout(()=>{resize();fit(bb,true)},120)}
+document.getElementById('focusBtn').onclick=()=>setFocus(true);document.getElementById('focusExit').onclick=()=>setFocus(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('focus'))setFocus(false)});
+addEventListener('keydown',e=>{if(e.key==='f'&&document.activeElement.tagName!=='INPUT')setFocus(!document.body.classList.contains('focus'))});
 document.getElementById('reset').onclick=()=>{closeCard();fit(bb,true)};
 // ---------- picking ----------
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
