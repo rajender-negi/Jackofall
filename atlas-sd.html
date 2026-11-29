@@ -1207,7 +1207,7 @@ function sprite(lines,o={}){const W=o.w||1024,pad=24;const c=document.createElem
  let y=pad*0.7;L.forEach(([s,i])=>{x.font=`${i?500:700} ${i?f*0.72:f}px Inter, sans-serif`;x.fillStyle=i?'#AEB6C8':(o.fg||'#FFFFFF');x.textBaseline='top';x.fillText(s,pad+(o.col?8:0),y);y+=lh(i)});
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,transparent:true}));const sc=o.s||6;sp.scale.set(sc,sc*H/W,1);sp.center.set(0.5,0);return sp}
 function badge(n,col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#FFFFFF';x.beginPath();x.arc(64,64,58,0,7);x.fill();x.lineWidth=8;x.strokeStyle=col||'#8B7CF6';x.stroke();
- x.fillStyle='#1E1B4B';x.font='800 64px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),64,68);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));s.scale.set(1.8,1.8,1);return s}
+ x.fillStyle='#1E1B4B';x.font=`800 ${String(n).length>1?50:64}px Inter, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),64,68);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,depthTest:false}));s.renderOrder=998;s.scale.set(1.8,1.8,1);return s}
 function kindOf(w){return /^if:/.test(w)?'if':/^alt:/.test(w)?'alt':'always'}
 function short(n){return String(n).split(': ')[0]}
 function bandMat(text,col,w){const W=1024,H=Math.round(W*SLAB/w);const c=document.createElement('canvas');c.width=W;c.height=Math.max(40,H);const x=c.getContext('2d');
@@ -1241,11 +1241,12 @@ const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemet
 (DATA.roads||[]).forEach(e=>{const A=B[e.f],Z=B[e.t];if(!A||!Z)return;const col=RC[e.k]||'#D9D3FF';
  const a=new THREE.Vector3(A.x,0,A.z),b=new THREE.Vector3(Z.x,0,Z.z);const d=b.clone().sub(a);const L=d.length();d.normalize();
  const ea=Math.max(A.W,A.D)/2+0.6,eb=Math.max(Z.W,Z.D)/2+0.6;const p0=a.clone().add(d.clone().multiplyScalar(ea)),p1=b.clone().sub(d.clone().multiplyScalar(eb));
- let c;if(e.k==='flow'){p0.y=p1.y=0.35;c=new THREE.LineCurve3(p0,p1)}else{const side=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(e.k==='loop'?2.2:0.8);p0.y=1.2;p1.y=1.2;const m=p0.clone().add(p1).multiplyScalar(.5).add(side);m.y=4+L*0.12;p0.add(side.clone().multiplyScalar(0.3));p1.add(side.clone().multiplyScalar(0.3));c=new THREE.QuadraticBezierCurve3(p0,m,p1)}
+ const blocked=Object.values(B).some(O=>{if(O===A||O===Z)return false;const v=new THREE.Vector3(O.x,0,O.z).sub(a);const t=Math.max(0,Math.min(L,v.dot(d)));const q=a.clone().add(d.clone().multiplyScalar(t));return q.distanceTo(new THREE.Vector3(O.x,0,O.z))<Math.max(O.W,O.D)/2+0.8});
+ let c;if(e.k==='flow'&&!blocked){p0.y=p1.y=0.35;c=new THREE.LineCurve3(p0,p1)}else{const side=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(e.k==='loop'?2.2:blocked?-3:0.8);p0.y=1.2;p1.y=1.2;const m=p0.clone().add(p1).multiplyScalar(.5).add(side);m.y=blocked?Math.max(A.top,Z.top,...Object.values(B).map(O=>O.top))+4:4+L*0.12;p0.add(side.clone().multiplyScalar(0.3));p1.add(side.clone().multiplyScalar(0.3));c=new THREE.QuadraticBezierCurve3(p0,m,p1)}
  const tube=new THREE.Mesh(new THREE.TubeGeometry(c,40,e.k==='flow'?0.18:0.1,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:e.k==='flow'?0.95:0.8}));scene.add(tube);
  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.42,1,12),new THREE.MeshBasicMaterial({color:col}));tip.position.copy(c.getPoint(0.97));tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),c.getTangent(0.97).normalize());scene.add(tip);
  const lb=sprite([e.l],{s:6.4,f:38,fg:col,bg:'rgba(10,13,19,.8)',max:1});lb.position.copy(c.getPoint(0.5)).add(new THREE.Vector3(0,0.5,0));scene.add(lb);
- if(e.n){const bd=badge(e.n,col);bd.position.copy(c.getPoint(0.18)).add(new THREE.Vector3(0,1.6,0));scene.add(bd)}
+ if(e.n){const bd=badge(e.n,col);bd.position.copy(c.getPoint(e.k==='flow'&&!blocked?0.5:0.35)).add(new THREE.Vector3(0,2.3,0));scene.add(bd)}
  const dots=[];for(let i=0;i<(e.k==='flow'?3:2);i++){const s=new THREE.Mesh(new THREE.SphereGeometry(e.k==='flow'?0.28:0.2,10,8),new THREE.MeshBasicMaterial({color:col}));scene.add(s);dots.push({s,u:i/3})}
  RD.push({e,c,dots,tube})});
 // districts (combined view)
@@ -1255,12 +1256,12 @@ const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemet
 const bb=new THREE.Box3();Object.values(B).forEach(T=>{bb.expandByPoint(new THREE.Vector3(T.x-T.W,0,T.z-T.D));bb.expandByPoint(new THREE.Vector3(T.x+T.W,T.top+3,T.z+T.D))});
 const gw=bb.max.x-bb.min.x+26,gd=bb.max.z-bb.min.z+26;const gp=new THREE.Mesh(new THREE.BoxGeometry(gw,0.6,gd),new THREE.MeshStandardMaterial({color:'#0F141E'}));gp.position.set((bb.min.x+bb.max.x)/2,-0.3,(bb.min.z+bb.max.z)/2);scene.add(gp);
 gp.add(new THREE.LineSegments(new THREE.EdgesGeometry(gp.geometry),new THREE.LineBasicMaterial({color:'#2A3350'})));
-if(DATA.ground){const gl=sprite(['Ground: '+DATA.ground.n],{s:16,f:46,col:'#64748B',max:1});gl.position.set((bb.min.x+bb.max.x)/2,0.1,bb.max.z+9);gl.center.set(0.5,0);scene.add(gl)}
+if(DATA.ground){const gl=sprite(['Ground: '+DATA.ground.n],{s:16,f:46,col:'#64748B',max:1});gl.position.set(bb.min.x-6,0.1,bb.min.z-9);gl.center.set(0,0);scene.add(gl)}
 // ---------- camera ----------
 function hdrH(){return document.querySelector('header').offsetHeight}
 let F=null;function fly(p,t,anim){if(!anim){camera.position.copy(p);controls.target.copy(t);controls.update();return}F={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,k:0}}
 function fit(box,anim){const c=box.getCenter(new THREE.Vector3());const R=box.getBoundingSphere(new THREE.Sphere()).radius;const v=camera.fov*Math.PI/360,h=Math.atan(Math.tan(v)*camera.aspect);
- const dir=(camera.aspect<1?new THREE.Vector3(0,0.85,0.6):new THREE.Vector3(0.05,0.5,0.86)).normalize();const dist=R/Math.sin(Math.min(v,h))*(camera.aspect<1?0.78:0.6);fly(c.clone().add(dir.multiplyScalar(dist)),c,anim)}
+ const dir=(camera.aspect<1?new THREE.Vector3(0,0.85,0.6):new THREE.Vector3(0.05,0.5,0.86)).normalize();const dist=R/Math.sin(Math.min(v,h))*(camera.aspect<1?0.92:0.7);scene.fog.near=dist*0.9;scene.fog.far=dist*2.6;c.z+=camera.aspect<1?0:R*0.08;fly(c.clone().add(dir.multiplyScalar(dist)),c,anim)}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();document.documentElement.style.setProperty('--hdr',(hdrH()+6)+'px');const c=document.getElementById('card');c.style.top=innerWidth>640?(hdrH()+8)+'px':''}
 addEventListener('resize',resize);resize();fit(bb,false);
 function focusB(T){const b=new THREE.Box3(new THREE.Vector3(T.x-T.W,0,T.z-T.D),new THREE.Vector3(T.x+T.W,T.top+2,T.z+T.D));fit(b.expandByScalar(3),true)}
