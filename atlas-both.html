@@ -1356,7 +1356,7 @@ function tourShow(){const t=TOUR[ti];tv.innerHTML=`<div class="tb"><div class="g
 function tourEnd(){tv.hidden=true;fit(bb,true);try{localStorage.setItem('cityTour','1')}catch(e){}}
 document.getElementById('help').onclick=()=>{ti=0;closeCard();pause();tourShow()};
 {const k=document.getElementById('key');const sp=document.createElement('div');sp.className='areas';
- sp.innerHTML='<details'+(innerWidth>1500?' open':'')+'><summary><b>Colour = component</b> '+(DATA.legend||[]).map(g=>`<i style="background:${g.items[0].col}"></i>`).join('')+'</summary>'+(DATA.legend||[]).map(g=>`<div class="lg"><span class="g">${esc(g.n)}</span>${g.items.map(i=>`<span><i style="background:${i.col}"></i>${esc(i.n)}</span>`).join('')}</div>`).join('')+
+ sp.innerHTML='<details'+(innerWidth>1100?' open':'')+'><summary><b>Colour = component</b> '+(DATA.legend||[]).map(g=>`<i style="background:${g.items[0].col}"></i>`).join('')+'</summary>'+(DATA.legend||[]).map(g=>`<div class="lg"><span class="g">${esc(g.n)}</span>${g.items.map(i=>`<span><i style="background:${i.col}"></i>${esc(i.n)}</span>`).join('')}</div>`).join('')+
  (DATA.floorcats?'<div class="lg"><span class="g">Floor colours</span>'+DATA.floorcats.map(d=>`<span><i style="background:${d.col}"></i>${esc(d.n)}</span>`).join('')+'</div>':'')+'</details>';k.insertBefore(sp,k.firstChild)}
 if(DATA.usecase){const k=document.getElementById('key');const sp=document.createElement('span');sp.innerHTML='<i style="background:#1A1F2B;outline:1px solid #5B6475"></i>Dark: off for this agent';k.insertBefore(sp,document.getElementById('help'))}
 let seen=false;try{seen=!!localStorage.getItem('cityTour')}catch(e){}if(!seen)setTimeout(()=>{ti=0;tourShow()},600);
