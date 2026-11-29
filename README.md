@@ -6,7 +6,7 @@ Agentic AI and app system design, from a business problem to a decision a person
 |---|---|
 | `start.html` | Start here: vision, mission, reading order and why you can trust it. |
 | `index.html` | Source of truth: every concept with input, output, why, and its on and off options, each tagged with its source. Ends with "What is official, what is ours" and the sources. |
-| `atlas.html` | 3D 1, One city: generic app with an agent inside it, one road through app and agentic buildings, colour = area. |
+| `atlas.html` | 3D 1, All concepts: one city: every row of index tables 1, 2, 2B, 4, 5 and 6 with one home; components keep their city colours; cloud, language and model floors by category. |
 | `atlas-agentic.html` | 3D 2, Agentic city: 8 buildings that run, floors = official concepts, 36 rooms with in → runs → out, Play walks one request. |
 | `atlas-sd.html` | 3D 3, App city: 13 buildings, rooms with in → runs → out, products as equipment, every table 2 and 2B row with one home. |
 | `atlas-both.html` | 3D 4, Side by side: the agentic and app cities as two districts, joined by roads. |
