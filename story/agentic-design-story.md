@@ -31,7 +31,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 **Story:** a small, fast model reads the request and decides which kind of incident this is, for example "errors after a deployment". It sends the request down the path built for that kind.
 
-- **In → out:** screened request → request on a specialized path → 1·3.
+- **In → out:** screened request → request on a specialized path → 1·8.
 - **Why:** distinct input types are handled better by separate, specialized follow-ups.
 - **Chosen here:** classify the input and send it to a specialized path; rules or a classic classifier before an LLM.
 - **Other options:** one path for every input (weaker per-type handling); LLM-only routing (a classifier can be enough).
@@ -41,7 +41,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 **Story:** the path comes with its playbook, written from the team's real runbooks: "Find what changed before the errors rose. Check the last deployment. Cite every claim."
 
-- **In → out:** route → system prompt for the step → 1·4.
+- **In → out:** route → system prompt for the step → used inside every 1·8 turn.
 - **Why:** clear routines with a defined action per step reduce ambiguity and errors.
 - **Chosen here:** routines built from existing documents; small steps with a clear action per step; edge cases as conditional branches; a system prompt at the right altitude.
 - **Other options:** few-shot canonical examples (add once real cases exist). Avoid hardcoded brittle logic (fails on edge cases) and vague high-level guidance (gives no concrete signal).
@@ -51,17 +51,17 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 **Story:** the agent could pull in every log line from the night. It doesn't. It loads only what matters for this step and fetches more only when needed.
 
-- **In → out:** instructions, history, tool results → the smallest high-signal context → 1·5.
+- **In → out:** instructions, history, tool results → the smallest high-signal context → used inside every 1·8 turn.
 - **Why:** context is a finite attention budget; extra tokens can degrade results (context rot).
 - **Chosen here:** the smallest set of high-signal tokens; just-in-time retrieval through tools; clear old tool results.
 - **Other options:** Compaction (for long-horizon tasks), Structured note-taking (for long tasks), Sub-agent architectures (a clean window per sub-task).
 - **Source:** Anthropic, Effective context engineering for AI agents.
 
-## 1·5 Selecting models
+## 1·5 Selecting your models
 
 **Story:** deep reasoning about the cause gets the most capable model. Quick checks get a smaller, faster one. The evals decide where the small one is good enough.
 
-- **In → out:** context and task type → a model call sized to the task → 1·6.
+- **In → out:** context and task type → a model call sized to the task → used inside every 1·8 turn.
 - **Why:** balance accuracy against cost and latency for each task.
 - **Chosen here:** prototype with the most capable model; evals set a baseline; smaller models where they pass.
 - **Other options (avoid):** one model for every task (ignores cost and latency trade-offs); smallest model first (no accuracy baseline).
@@ -71,7 +71,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 **Story:** the model is not working alone. It can search, call tools and remember what it found. It decides which query to run, which tool to call and what to keep.
 
-- **In → out:** model call → a model that can retrieve, call tools and keep memory → 1·7.
+- **In → out:** model call → a model that can retrieve, call tools and keep memory → used by every model call.
 - **Why:** this is the base unit that every workflow and agent is built from.
 - **Chosen here:** an LLM with retrieval, tools and memory; the model picks queries, tools and what to keep.
 - **Other option:** an optimized single LLM call, often enough for simple tasks.
@@ -81,7 +81,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 **Story:** now the team picks the shape of the run. The incident needs open-ended digging, so one agent in a loop is enough. Nothing more complex is added.
 
-- **In → out:** the task → control flow for the run → 1·8.
+- **In → out:** the task → control flow around every step.
 - **Why:** start with the simplest pattern; add complexity only when it improves results.
 - **Chosen here:** Single-agent systems; simple, composable patterns. (Routing and Evaluator-optimizer are also on: chapters 1·2 and 1·12.)
 
@@ -100,7 +100,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 **Sources:** OpenAI, Orchestration; Anthropic, Building effective agents.
 
-## 1·8 Agents: the run loop
+## 1·8 Agents
 
 **Story:** the investigation starts. Each turn, the agent looks at what the last tool returned and decides the next step: errors, then traces, then the last deployment. It stops when it calls a final-output tool with a structured answer, or when it hits an error or the maximum number of turns.
 
@@ -186,13 +186,13 @@ Four rows are not one step: they watch over every chapter.
 - Other options: production monitoring, A/B testing, user feedback, systematic human studies.
 - Source: Anthropic, Demystifying evals for AI agents.
 
-**X2 Evaluating tools.** Tools get better by measuring agents that use them.
+**X2 Writing effective tools for agents.** Tools get better by measuring agents that use them.
 
 - Chosen: prototype, then evaluate on realistic tasks; refine descriptions from results.
 - Other option: agents analyse transcripts and improve the tools.
 - Source: Anthropic, Writing effective tools for agents.
 
-**X4 Agentic security risks.** Agents widen the attack surface.
+**X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices.** Agents widen the attack surface.
 
 - OWASP Top 10 for Agentic Applications: ASI01 Agent Goal Hijack, ASI02 Tool Misuse, ASI03 Identity & Privilege Abuse, ASI04 Agentic Supply Chain Vulnerabilities, ASI05 Unexpected Code Execution, ASI06 Memory & Context Poisoning, ASI07 Insecure Inter-Agent Communication, ASI08 Cascading Failures, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue Agents.
 - MCP specification, Security best practices: Confused deputy, Token passthrough, Server-Side Request Forgery (SSRF), Session hijacking, Local MCP server compromise, Scope minimization.
@@ -202,15 +202,19 @@ Four rows are not one step: they watch over every chapter.
 
 ```mermaid
 flowchart LR
-  S([START: business problem]) --> T[T · Trigger and interface] --> G1[1·1 Guardrails: input validation] --> R[1·2 Routing] --> I[1·3 Instructions] --> C[1·4 Context engineering] --> M[1·5 Selecting models] --> A[1·6 Augmented LLM] --> O[1·7 Orchestration] --> AG[1·8 Agents: the run loop]
-  AG <--> TO[1·9 Tools]
-  AG --> RE[1·10 Retrieval] --> C
-  AG <--> ME[1·11 Memory]
-  AG --> E[1·12 Evaluator-optimizer]
-  E -- feedback: another loop --> AG
-  E --> G2[1·13 Guardrails: output validation] --> H[1·14 Human intervention] --> END([END: a person decides])
+  S([IN: business problem]) -- the request --> T[T · Trigger and interface] -- a run with the problem id --> G1[1·1 Guardrails: input validation] -- allowed request --> R[1·2 Routing] -- request on a specialized path --> AG[1·8 Agents]
+  I[1·3 Instructions] -. used inside every turn .-> AG
+  C[1·4 Context engineering] -. used inside every turn .-> AG
+  M[1·5 Selecting your models] -. used inside every turn .-> AG
+  A[1·6 Augmented LLM] -. used inside every turn .-> AG
+  AG -- tool call --> TO[1·9 Tools] -- results or actionable errors --> AG
+  AG -- query --> RE[1·10 Retrieval] -- context loaded at runtime --> C
+  AG -- results, plans, decisions --> ME[1·11 Memory] -- state for the next step --> AG
+  AG -- draft output and evidence --> E[1·12 Evaluator-optimizer]
+  E -- feedback for another loop --> AG
+  E -- kept claims --> G2[1·13 Guardrails: output validation] -- output safe to show --> H[1·14 Human intervention] -- approve or reject --> END([OUT: a person decides])
 ```
 
-Around every step: X1 Evals, X2 Evaluating tools, X3 Stopping conditions, X4 Agentic security risks.
+1·7 Orchestration shapes the flow around every step. Across every step: X1 Evals, X2 Writing effective tools for agents, X3 Stopping conditions, X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices.
 
-The road runs left to right, then snakes back. 1·8 is the heart: it loops with 1·9 Tools, 1·10 Retrieval and 1·11 Memory every turn, and 1·12 sends weak drafts back for another loop.
+The runtime order is our framework; each link rests on a source (see index.html, What is official). The road runs left to right, then snakes back. 1·8 is the heart: it loops with 1·9 Tools, 1·10 Retrieval and 1·11 Memory every turn, and 1·12 sends weak drafts back for another loop.

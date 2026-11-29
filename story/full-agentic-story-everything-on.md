@@ -28,7 +28,9 @@ How to read names in this story: the **bold** name is the official name from the
 | **Orchestration tools** | OpenAI, tool types | the Orders, Billing and Policy agents, called as tools | Let one agent call another |
 | **Final-output tool** (defined by a specific output type) | OpenAI, exit conditions | submit\_resolution | Ends the run with a typed result |
 
-**The road:** T · Trigger and interface → 1·1 to 1·14 in order, with X1 to X4 watching over every step.
+**The road (runtime order):** T · Trigger and interface → 1·1 Guardrails: input validation → 1·2 Routing → 1·8 Agents, which calls 1·9 Tools, 1·10 Retrieval and 1·11 Memory on each turn → 1·12 Evaluator-optimizer → 1·13 Guardrails: output validation → 1·14 Human intervention. 1·3 Instructions, 1·4 Context engineering, 1·5 Selecting your models and 1·6 Augmented LLM are used inside every 1·8 turn. 1·7 Orchestration shapes the flow around every step. X1 to X4 apply across steps.
+
+**What is official:** every concept and option name below comes from the sources at the end. No source numbers the steps: the runtime order is our framework, and each link in it rests on a source (for example, Routing "classifies an input and directs it to a specialized followup task"). Chapters follow index.html numbering, not runtime order.
 
 ## T and 1·1 Guardrails: input validation
 
@@ -50,7 +52,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 **Story:** the message holds four needs. Routing classifies each one and sends it to the path built for it: damage to Orders, duplicate charge to Billing, refund to Billing, policy question to Policy.
 
-- **In → out:** screened request → request on a specialized path → 1·3.
+- **In → out:** screened request → request on a specialized path → 1·8.
 - **Why:** distinct input types are handled better by separate, specialized follow-ups.
 - **Options at work:**
   - **A more traditional classification model/algorithm:** keywords such as "charged twice" route to Billing instantly, with no model call.
@@ -61,7 +63,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 **Story:** each specialized agent gets its playbook. The Billing agent's says: "1. Find both charges. 2. If they match the same order, the second is a duplicate. 3. Refund the duplicate. 4. If the amount is above the limit, ask Rita."
 
-- **In → out:** route → system prompt for the step → 1·4.
+- **In → out:** route → system prompt for the step → used inside every 1·8 turn.
 - **Why:** clear routines with a defined action per step reduce ambiguity and errors.
 - **Options at work:**
   - **Use existing documents:** the playbooks were turned from the support team's real help-centre articles and SOPs.
@@ -75,7 +77,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 **Story:** this customer has written to support six times this year, and tonight's chat runs long. The agents must not drown in it.
 
-- **In → out:** instructions, history, tool results → the smallest high-signal context → 1·5.
+- **In → out:** instructions, history, tool results → the smallest high-signal context → used inside every 1·8 turn.
 - **Why:** context is a finite attention budget; extra tokens can degrade results (context rot).
 - **Options at work:**
   - **The smallest possible set of high-signal tokens:** only this order, these two charges and this policy section go in.
@@ -86,24 +88,23 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
   - **Sub-agent architectures:** Orders, Billing and Policy each work in their own clean context window and return only a short result.
 - **Source:** Anthropic, Effective context engineering for AI agents.
 
-## 1·5 Selecting models
+## 1·5 Selecting your models
 
 **Story:** not every step needs the strongest model. Triage, routing and the guardrail screen run on a small, fast model. The Manager agent, which reasons across all four problems, runs on the most capable one.
 
-- **In → out:** context and task type → a model call sized to the task → 1·6.
+- **In → out:** context and task type → a model call sized to the task → used inside every 1·8 turn.
 - **Why:** balance accuracy against cost and latency for each task.
 - **Options at work:**
   - **Focus on meeting your accuracy target with the best models available:** the team first built every agent on the largest model.
   - **Set up evals to establish a performance baseline:** that version's scores became the bar.
   - **Optimize for cost and latency by replacing larger models with smaller ones where possible:** triage and routing were moved to a small model only after their evals still passed.
-- **What they avoided:** one model for every task (ignores cost and latency); the smallest model first (no accuracy baseline).
 - **Source:** OpenAI, Selecting your models.
 
 ## 1·6 Augmented LLM
 
 **Story:** every agent in the cast is the same building block: a model given search, tools and memory. The model decides what to search, which tool to call and what to remember.
 
-- **In → out:** model call → a model that can retrieve, call tools and keep memory → 1·7.
+- **In → out:** model call → a model that can retrieve, call tools and keep memory → used by every model call.
 - **Why:** this is the base unit every workflow and agent is built from.
 - **Options at work:**
   - **An LLM enhanced with augmentations such as retrieval, tools, and memory:** used by the Triage agent, the Manager agent and each specialized agent.
@@ -115,7 +116,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 **Story:** this chapter is the shape of the whole case. Each official pattern has a job somewhere in it.
 
-- **In → out:** the task → control flow for the run → 1·8.
+- **In → out:** the task → control flow around every step.
 - **Why:** start with the simplest pattern; add complexity only when it improves results. Each pattern below earns its place.
 
 | Pattern (official name) | Kind | Where it works in the story |
@@ -132,7 +133,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 - **Sources:** OpenAI, Orchestration; Anthropic, Building effective agents.
 
-## 1·8 Agents: the run loop
+## 1·8 Agents
 
 **Story:** inside the Manager agent, the loop turns. It calls Orders, reads the result, calls Billing, reads that, then decides what to do next. Each turn it chooses from what the tools actually returned.
 
@@ -253,13 +254,13 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **User feedback:** the customer's rating after each chat. Manual transcript review: the team reads full agent transcripts each week.
 - **Systematic human studies:** each quarter, experts review a sample of cases in depth.
 
-**X2 Evaluating tools.** The tools improve by measuring the agents that use them. (Anthropic, Writing effective tools for agents)
+**X2 Writing effective tools for agents.** The tools improve by measuring the agents that use them. (Anthropic, Writing effective tools for agents)
 
 - **Building a prototype, then Running an evaluation:** `payments_list` was tested on real duplicate-charge cases.
 - **Prompt-engineering your tool descriptions from the results:** its description now says "use for charges on one card within a date range".
 - **Collaborating with agents:** an agent reads failed transcripts and proposes better tool descriptions.
 
-**X4 Agentic security risks.** Money moves, so every risk is in scope.
+**X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices.** Money moves, so every risk is in scope.
 
 - **OWASP Top 10 for Agentic Applications:**
   - **ASI01 Agent Goal Hijack:** text pasted from an email is treated as data, never as instructions.
@@ -290,10 +291,10 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | 1·2 Routing | Classification by an LLM or a more traditional classification model/algorithm | Anthropic |
 | 1·3 Instructions | Use existing documents; Prompt agents to break down tasks; Define clear actions; Capture edge cases; system prompt at the right altitude; few-shot prompting | OpenAI; Anthropic |
 | 1·4 Context engineering | Attention budget; "just in time" context; tool result clearing; Compaction; Structured note-taking; Sub-agent architectures | Anthropic |
-| 1·5 Selecting models | Set up evals to establish a performance baseline; Focus on meeting your accuracy target with the best models available; Optimize for cost and latency by replacing larger models with smaller ones where possible | OpenAI |
+| 1·5 Selecting your models | Set up evals to establish a performance baseline; Focus on meeting your accuracy target with the best models available; Optimize for cost and latency by replacing larger models with smaller ones where possible | OpenAI |
 | 1·6 Augmented LLM | An LLM enhanced with retrieval, tools and memory; optimizing single LLM calls with retrieval and in-context examples | Anthropic |
 | 1·7 Orchestration | Single-agent systems; Multi-agent systems: Manager pattern, Decentralized pattern; Workflows: Prompt chaining, Routing, Parallelization (sectioning, voting), Orchestrator-workers, Evaluator-optimizer | OpenAI; Anthropic |
-| 1·8 Agents: the run loop | LLMs using tools based on environmental feedback in a loop; "ground truth" from the environment at each step; exits: a final-output tool defined by a specific output type, a response without any tool calls, errors, a maximum number of turns; autonomous agents after extensive testing in sandboxed environments | Anthropic; OpenAI |
+| 1·8 Agents | LLMs using tools based on environmental feedback in a loop; "ground truth" from the environment at each step; exits: a final-output tool defined by a specific output type, a response without any tool calls, errors, a maximum number of turns; autonomous agents after extensive testing in sandboxed environments | Anthropic; OpenAI |
 | 1·9 Tools | Data, Action, Orchestration tools; Choosing the right tools for agents; Namespacing your tools; Returning meaningful context from your tools; Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions; Poka-yoke your tools; Tool safeguards | OpenAI; Anthropic |
 | 1·10 Retrieval | Embedding-based pre-inference time retrieval (classic RAG); Hybrid strategy; agentic search; "just in time" loading by reference | Anthropic |
 | 1·11 Memory | Memory (an augmentation of the LLM); pause for human feedback at checkpoints; Structured note-taking, or agentic memory; a memory tool | Anthropic |
@@ -301,9 +302,9 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | 1·13 Guardrails: output validation | Output validation; PII filter; Continuous monitoring; Chain safeguards | OpenAI; Anthropic |
 | 1·14 Human intervention | High-risk actions; Exceeding failure thresholds; checkpoints; Human-AI configuration | OpenAI; Anthropic; NIST AI 600-1 |
 | X1 Evals | Task, trial, grader, transcript, outcome, evaluation harness; code-based, model-based and human graders; capability evals and regression evals; pass@k and pass^k; 20-50 simple tasks drawn from real failures; production monitoring; A/B testing; user feedback; manual transcript review; systematic human studies | Anthropic |
-| X2 Evaluating tools | Building a prototype; Running an evaluation; Collaborating with agents | Anthropic |
+| X2 Writing effective tools for agents | Building a prototype; Running an evaluation; Collaborating with agents | Anthropic |
 | X3 Stopping conditions | Stopping conditions (such as a maximum number of iterations); maximum number of turns | Anthropic; OpenAI |
-| X4 Agentic security risks | ASI01 to ASI10; Confused deputy, Token passthrough, Server-Side Request Forgery (SSRF), Session hijacking, Local MCP server compromise, Scope minimization, OAuth authorization URL validation | OWASP; MCP specification |
+| X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices | ASI01 to ASI10; Confused deputy, Token passthrough, Server-Side Request Forgery (SSRF), Session hijacking, Local MCP server compromise, Scope minimization, OAuth authorization URL validation | OWASP; MCP specification |
 
 In a real system you switch on only what the problem needs ("start with the simplest pattern"). This story switches everything on so you can see each concept at work once.
 
@@ -322,4 +323,4 @@ Every name in this story is taken from these pages, checked on 29 Nov 2026.
 - [MCP specification, Security best practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices)
 - [NIST AI 600-1, Generative AI Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf): Human-AI configuration
 
-One label is ours, not official: "T · Trigger and interface" and the 1·1 to 1·14 numbering come from our index.html framework. Every concept inside them is official.
+Ours, not official: the label "T · Trigger and interface", the 1·1 to 1·14 numbering, the runtime order and the combined labels "Guardrails: input validation" and "Guardrails: output validation". Every concept and option name inside them is official.

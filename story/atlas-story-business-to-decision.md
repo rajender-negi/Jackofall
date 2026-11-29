@@ -53,19 +53,19 @@ The layering is our framework, mapped to official sources. Every name on the flo
 **Building: 1·2 Routing**
 
 - **What happens:** a small, fast model reads the screened request and sends it down the right path, for example "error spike after a deployment" or "slow database".
-- **In → out:** screened request → request on a specialized path → 1·3.
+- **In → out:** screened request → request on a specialized path → 1·8.
 - **Why it is needed:** distinct input types are handled better by separate, specialized follow-ups (Anthropic, Building effective agents, Workflow: Routing). On its floors: 2B·2 Synchronous vs asynchronous, 2B·5 Message queue.
 - **Interview line:** "Routing lets a cheap model pick the path so the expensive model only does the hard part."
 
 ## Chapter 4: The agent loop and the augmented LLM
 
-**Building: 1·8 Agents: the run loop**, with **1·6 Augmented LLM** beside it. This is where the investigation happens, floor by floor.
+**Building: 1·8 Agents**, with **1·6 Augmented LLM** beside it. This is where the investigation happens, floor by floor.
 
 1. **1·3 Instructions:** route → system prompt for the step. Clear routines reduce ambiguity and errors. In the story: "Find what changed before checkout errors rose, cite every claim."
 2. **1·4 Context engineering:** instructions, history, tool results → the smallest high-signal context. Context is a finite attention budget; extra tokens degrade results (context rot).
-3. **1·5 Selecting models:** context and task type → a model call sized to the task. Balance accuracy against cost and latency.
+3. **1·5 Selecting your models:** context and task type → a model call sized to the task. Balance accuracy against cost and latency.
 4. **1·6 Augmented LLM** (its own building): model call → a model that can retrieve, call tools and keep memory. The base unit every workflow and agent is built from; every model call in the run goes through it.
-5. **1·8 Agents: the run loop:** context and tools → tool calls, then a final output. Each turn picks the next step from ground truth.
+5. **1·8 Agents:** context and tools → tool calls, then a final output. Each turn picks the next step from ground truth.
 6. **1·9 Tools:** tool call → high-signal results or actionable errors. In the story: read-only Dynatrace queries for the errors, the traces and the last deployment.
 7. **1·10 Retrieval:** query → context loaded at runtime, so answers rest on current data, not model memory.
 8. **1·11 Memory:** results, plans, decisions → state carried to the next step, so the work stays coherent.
@@ -119,9 +119,9 @@ Some index.html rows are not one building: they apply across many. In the atlas 
 | Principles | Maintain simplicity; show the agent's planning steps; craft the agent-computer interface; Model, Tools, Instructions | Applies to every building | The rules every building follows (Anthropic; OpenAI) |
 | 1·7 Orchestration | Sets the control flow for the run | The task → control flow → 1·8 | Start with the simplest pattern; add complexity only when it improves results |
 | X1 Evals | Tasks, trials and graders score the agent | Tasks, trials, transcripts → scores, regressions | Catch problems before users do; set a baseline for new models |
-| X2 Evaluating tools | Measures the agent using each tool | Tool eval transcripts → refined tools and descriptions → 1·9 | Tools improve by measuring agents that use them |
+| X2 Writing effective tools for agents | Measures the agent using each tool | Tool eval transcripts → refined tools and descriptions → 1·9 | Tools improve by measuring agents that use them |
 | X3 Stopping conditions | Maximum number of turns, calls and time | Turns, calls, time → continue or stop → 1·8 | Autonomy raises cost and the risk of compounding errors |
-| X4 Agentic security risks | OWASP ASI01 to ASI10 and MCP security best practices | Credentials, requests, tool output → least-scope access; untrusted data contained | Agents widen the attack surface |
+| X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices | OWASP ASI01 to ASI10 and MCP security best practices | Credentials, requests, tool output → least-scope access; untrusted data contained | Agents widen the attack surface |
 | 6 Operate and govern | Lives on the Operate and govern floor of each building | Production use → audited, budgeted, compliant runs | Run it safely, cheaply and lawfully: NIST AI RMF (Govern, Map, Measure, Manage), ISO/IEC 42001, EU AI Act |
 
 ## Switched off, ready for the next problem
@@ -140,6 +140,6 @@ The same rule holds on every floor: an item is on, next or off. A different busi
 
 ## The one-minute interview version
 
-> A business problem arrives as an event, the T trigger. 1·1 Guardrails screen it. 1·2 Routing sends it down the right path. Inside 1·8 Agents, 1·3 Instructions, 1·4 Context engineering and 1·5 Selecting models prepare each step. Every model call goes through the 1·6 Augmented LLM, and the loop uses 1·9 Tools, 1·10 Retrieval and 1·11 Memory until the evidence is enough. 1·12 Evaluator-optimizer keeps only claims with evidence. 1·13 Guardrails check the output. At 1·14 Human intervention, a person decides. X1 to X4 and Operate and govern apply everywhere, and every building stands on the same floors: cloud, components, code, system design, integration, the agentic concept, then governance.
+> A business problem arrives as an event, the T trigger. 1·1 Guardrails screen it. 1·2 Routing sends it down the right path. Inside 1·8 Agents, 1·3 Instructions, 1·4 Context engineering and 1·5 Selecting your models prepare each step. Every model call goes through the 1·6 Augmented LLM, and the loop uses 1·9 Tools, 1·10 Retrieval and 1·11 Memory until the evidence is enough. 1·12 Evaluator-optimizer keeps only claims with evidence. 1·13 Guardrails check the output. At 1·14 Human intervention, a person decides. X1 to X4 and Operate and govern apply everywhere, and every building stands on the same floors: cloud, components, code, system design, integration, the agentic concept, then governance.
 
 Say it once in order, then go deep on whichever building the interviewer picks.
