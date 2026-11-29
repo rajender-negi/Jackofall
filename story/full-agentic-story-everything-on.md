@@ -178,8 +178,8 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **In → out:** results, plans, decisions → state carried to the next step → back to 1·8.
 - **Why:** the agent decides what to retain so the work stays coherent.
 - **Options at work:**
-  - **Working memory within the run:** what the Case manager learned this turn ("charge 2 is a duplicate").
-  - **Pause and resume at checkpoints:** the run pauses while waiting for Rita and resumes exactly where it stopped.
+  - **Memory (an augmentation of the LLM):** what the Case manager learned this turn ("charge 2 is a duplicate").
+  - **Pause for human feedback at checkpoints:** the run pauses while waiting for Rita and resumes exactly where it stopped.
   - **Structured note-taking (agentic memory):** the case-notes file outside the context window, updated after each step.
   - **Memory tool across sessions:** next month, when the customer writes again, the agent recalls "had a damaged item and a duplicate charge in November" and their preferred language.
 - **Sources:** Anthropic, the augmented LLM (memory); Effective context engineering.
