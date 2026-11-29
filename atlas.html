@@ -62,7 +62,11 @@ details{margin:6px 0 10px}summary{cursor:pointer;color:#B9B0FF;font-size:12.5px}
 .uc{margin-top:5px;font-size:12.5px;padding:3px 7px;border-radius:6px;background:rgba(61,220,151,.12)}.uc.off{background:rgba(91,100,117,.25)}.uc.next{background:rgba(245,185,66,.14)}
 #focusExit{display:none;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));background:rgba(16,20,29,.85)}
 body.focus header.ui,body.focus #key,body.focus #city{display:none!important}body.focus #focusExit{display:block}
-body.focus #play .t>div:nth-child(n+3){display:none}body.focus #play{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 24px))!important;opacity:.92}
+body.focus #play{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:calc(100vw - 24px);padding:5px 8px!important;opacity:.9;border-radius:999px}
+body.focus #play #prange,body.focus #play #pspeed,body.focus #play #follow,body.focus #play .n{display:none}
+body.focus #play .t{display:none}body.focus.playing #play .t{display:block;max-width:min(560px,calc(100vw - 60px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:0 6px}
+body.focus.playing #play .t>div:nth-child(n+2){display:none}body.focus.playing #play .t .g,body.focus.playing #play .t .wt{display:none}
+body.focus #play .pc{justify-content:center}
 body.focus #card{top:calc(56px + env(safe-area-inset-top,0px))!important}
 #nogl{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px}
 </style>
@@ -1323,7 +1327,7 @@ const pk=new THREE.Mesh(new THREE.SphereGeometry(0.6,20,16),new THREE.MeshBasicM
 let pl=null;function payload(t){if(pl){pk.remove(pl);pl.material.map.dispose()}pl=sprite(['Carrying: '+t],{s:5,f:44,col:'#FFFFFF',bg:'rgba(83,74,183,.95)',max:2});pl.material.depthTest=false;pl.renderOrder=999;pl.position.set(0,2.2,0);pk.add(pl)}
 let follow=true;const fb=document.getElementById('follow');if(fb){fb.onclick=()=>{follow=!follow;fb.setAttribute('aria-pressed',follow);fb.textContent=follow?'Follow: on':'Follow: off';if(!follow)fit(bb,true)}}
 let on=false,si=-1,from=null,mt=0,hold=0,SPD=1;const HOLD=3.2,MOVE=1.0;
-function setOn(v){on=v;pbtn.textContent=v?'❚❚ Pause':'▶ Play';pbtn.setAttribute('aria-pressed',v)}
+function setOn(v){document.body.classList.toggle('playing',v);on=v;pbtn.textContent=v?'❚❚ Pause':'▶ Play';pbtn.setAttribute('aria-pressed',v)}
 function pause(){if(on)setOn(false)}pbtn.onclick=()=>{if(!on&&!card.hidden)closeCard();setOn(!on)};setOn(false);
 const sb=document.getElementById('pspeed');sb.onclick=()=>{SPD=SPD===1?0.5:SPD===0.5?2:1;sb.textContent=SPD+'×'};
 const rp=R=>{const p=R.m.getWorldPosition(new THREE.Vector3());p.y+=FH*0.45;return p};
