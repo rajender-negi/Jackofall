@@ -80,7 +80,7 @@ pre.mermaid {{ overflow-x:auto; background:var(--bg); }}
 {''.join(secs)}
 <p class="foot">Built from the markdown files in the story folder. Names follow index.html and its sources.</p>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+{'<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>' if any('class="mermaid"' in x for x in secs) else ''}
 <script>
 const K = {[k for k,_,_,_ in STORIES]!r};
 let drawn = false;

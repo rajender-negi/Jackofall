@@ -23,8 +23,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** the request → an allowed request, or a refusal → 1·2.
 - **Why:** catch unsafe or manipulative input before the agent acts.
-- **Chosen here:** Rules-based protections, Safety classifier, a harmlessness screen with a lightweight model.
-- **Other options:** Relevance classifier (when users send off-topic asks), Moderation (for public-facing content).
+- **Chosen here:** Rules-based protections; Safety classifier; Harmlessness screens: a lightweight model pre-screens input.
+- **Other options:** Relevance classifier (when users send off-topic asks); Moderation (for public-facing content).
 - **Sources:** OpenAI, Guardrails; Anthropic, Input validation.
 
 ## 1·2 Routing
@@ -33,8 +33,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** screened request → request on a specialized path → 1·8.
 - **Why:** distinct input types are handled better by separate, specialized follow-ups.
-- **Chosen here:** classify the input and send it to a specialized path; rules or a classic classifier before an LLM.
-- **Other options:** one path for every input (weaker per-type handling); LLM-only routing (a classifier can be enough).
+- **Chosen here:** Routing classifies an input and directs it to a specialized followup task; Classification by a more traditional classification model/algorithm.
+- **Other options:** Without routing: optimizing for one kind of input can hurt performance on other inputs (the risk Routing avoids); Classification by an LLM (a traditional classifier is enough here).
 - **Source:** Anthropic, Workflow: Routing.
 
 ## 1·3 Instructions
@@ -43,8 +43,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** route → system prompt for the step → used inside every 1·8 turn.
 - **Why:** clear routines with a defined action per step reduce ambiguity and errors.
-- **Chosen here:** routines built from existing documents; small steps with a clear action per step; edge cases as conditional branches; a system prompt at the right altitude.
-- **Other options:** few-shot canonical examples (add once real cases exist). Avoid hardcoded brittle logic (fails on edge cases) and vague high-level guidance (gives no concrete signal).
+- **Chosen here:** Use existing documents; Prompt agents to break down tasks; Define clear actions; Capture edge cases; System prompt at the right altitude.
+- **Other options:** Few-shot prompting: diverse, canonical examples (next: add once real cases exist); Hardcode complex, brittle logic in their prompts (one failure mode at the wrong altitude); Vague, high-level guidance (the other failure mode at the wrong altitude).
 - **Sources:** OpenAI, Configuring instructions; Anthropic, Effective context engineering.
 
 ## 1·4 Context engineering
@@ -53,8 +53,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** instructions, history, tool results → the smallest high-signal context → used inside every 1·8 turn.
 - **Why:** context is a finite attention budget; extra tokens can degrade results (context rot).
-- **Chosen here:** the smallest set of high-signal tokens; just-in-time retrieval through tools; clear old tool results.
-- **Other options:** Compaction (for long-horizon tasks), Structured note-taking (for long tasks), Sub-agent architectures (a clean window per sub-task).
+- **Chosen here:** The smallest possible set of high-signal tokens; "Just in time" context: dynamically load data into context at runtime using tools; Tool result clearing.
+- **Other options:** Compaction (next: for long-horizon tasks); Structured note-taking (for long tasks); Sub-agent architectures (clean window per sub-task).
 - **Source:** Anthropic, Effective context engineering for AI agents.
 
 ## 1·5 Selecting your models
@@ -63,8 +63,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** context and task type → a model call sized to the task → used inside every 1·8 turn.
 - **Why:** balance accuracy against cost and latency for each task.
-- **Chosen here:** prototype with the most capable model; evals set a baseline; smaller models where they pass.
-- **Other options (avoid):** one model for every task (ignores cost and latency trade-offs); smallest model first (no accuracy baseline).
+- **Chosen here:** Set up evals to establish a performance baseline; Focus on meeting your accuracy target with the best models available; Optimize for cost and latency by replacing larger models with smaller ones where possible.
 - **Source:** OpenAI, Selecting your models.
 
 ## 1·6 Augmented LLM
@@ -73,7 +72,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** model call → a model that can retrieve, call tools and keep memory → used by every model call.
 - **Why:** this is the base unit that every workflow and agent is built from.
-- **Chosen here:** an LLM with retrieval, tools and memory; the model picks queries, tools and what to keep.
+- **Chosen here:** An LLM enhanced with augmentations such as retrieval, tools, and memory; Generating their own search queries, selecting appropriate tools, and determining what information to retain.
 - **Other option:** an optimized single LLM call, often enough for simple tasks.
 - **Source:** Anthropic, Building block: The augmented LLM.
 
@@ -83,7 +82,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** the task → control flow around every step.
 - **Why:** start with the simplest pattern; add complexity only when it improves results.
-- **Chosen here:** Single-agent systems; simple, composable patterns. (Routing and Evaluator-optimizer are also on: chapters 1·2 and 1·12.)
+- **Chosen here:** Single-agent systems; Simple, composable patterns.
 
 **Every official option, and when to use it**
 
@@ -106,8 +105,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** context and tools → tool calls, then a final output → 1·12.
 - **Why:** open-ended tasks need the next step chosen from ground truth each turn.
-- **Chosen here:** uses tools on environment feedback, in a loop; ground truth from tool results each step; exit through a final-output tool with a specific output type (structured output); exit on errors or maximum turns.
-- **Other options:** a fully autonomous agent (needs a sandbox and guardrails; cost and compounding errors); exit on a reply without tool calls (a free-text end, harder to check).
+- **Chosen here:** LLMs using tools based on environmental feedback in a loop; Gain "ground truth" from the environment at each step; A final-output tool is invoked, defined by a specific output type; Errors, or reaching a maximum number of turns.
+- **Other options:** Autonomous agents, after extensive testing in sandboxed environments, along with the appropriate guardrails (higher costs and the potential for compounding errors); The model returns a response without any tool calls (free-text end, harder to check).
 - **Sources:** Anthropic, Agents; OpenAI, run and exit conditions.
 
 ## 1·9 Tools
@@ -116,8 +115,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** tool call → high-signal results or actionable errors → back to 1·8.
 - **Why:** tools are how the agent sees and acts; the interface needs the care of a UI.
-- **Chosen here:** Data tools; few, purpose-built tools; namespacing your tools; token efficiency (pagination, filtering, truncation); errors that suggest the fix; poka-yoke your tools; Tool safeguards (each tool rated low risk because it is read-only).
-- **Other options:** Action tools (high-risk; gate them behind human approval); Orchestration tools (only for the manager pattern). Avoid many overlapping tools (they confuse tool choice).
+- **Chosen here:** Data tools; Choosing the right tools for agents; Namespacing your tools; Returning meaningful context from your tools; Optimizing tool responses for token efficiency: pagination, filtering, truncation; Error responses with specific and actionable improvements; Prompt-engineering your tool descriptions; Poka-yoke your tools; Tool safeguards: each tool rated low risk (read-only).
+- **Other options:** Action tools (high-risk; gate behind human approval); Orchestration tools (only for the manager pattern); Too many tools or overlapping tools (can distract agents from efficient strategies).
 - **Sources:** OpenAI, Defining tools; Anthropic, Writing effective tools for agents.
 
 ## 1·10 Retrieval
@@ -126,8 +125,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** query from the agent → context loaded at runtime → back to 1·4.
 - **Why:** ground answers in current data instead of model memory.
-- **Chosen here:** the agent writes its own search queries; just-in-time loading by reference.
-- **Other options:** pre-inference embedding retrieval, classic RAG (context loaded up front, can go stale); hybrid retrieval (some up front, then explore).
+- **Chosen here:** Generating their own search queries (agentic search); "Just in time": lightweight identifiers (file paths, stored queries, web links).
+- **Other options:** Embedding-based pre-inference time retrieval (classic RAG) (context up front, can go stale); Hybrid strategy (some data up front, then explore).
 - **Sources:** Anthropic, the augmented LLM (retrieval); Effective context engineering.
 
 ## 1·11 Memory
@@ -136,8 +135,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** results, plans, decisions → state carried to the next step → back to 1·8.
 - **Why:** the agent decides what to retain so the work stays coherent.
-- **Chosen here:** working memory within the run; pause and resume at checkpoints.
-- **Other options:** structured note-taking, agentic memory (notes outside the window); a memory tool across sessions (for long-running projects).
+- **Chosen here:** Memory (an augmentation of the LLM): within the run; Pause for human feedback at checkpoints: the run resumes where it stopped.
+- **Other options:** Structured note-taking, or agentic memory (next: notes outside the window); Memory tool: across sessions (for long-running projects).
 - **Sources:** Anthropic, the augmented LLM (memory); Effective context engineering.
 
 ## 1·12 Evaluator-optimizer
@@ -146,8 +145,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** draft output and its evidence → kept claims, or feedback for another loop → 1·13.
 - **Why:** a second evaluation with clear criteria improves output; unsupported claims are retracted.
-- **Chosen here:** an evaluator LLM gives feedback in a loop; claims backed by quotes, unsupported ones retracted; permission to say "I don't know".
-- **Other options:** Best-of-N verification (N runs, compare); chain-of-thought verification (explain, then check); Voting (the same task run several times).
+- **Chosen here:** One LLM call generates a response while another provides evaluation and feedback in a loop; Use direct quotes for factual grounding; Verify with citations: retract claims without a supporting quote; Allow Claude to say "I don't know".
+- **Other options:** Best-of-N verification (N runs, compare); Chain-of-thought verification (explain, then check); Iterative refinement (output fed back as input); External knowledge restriction (only the given documents); Voting (same task run several times).
 - **Sources:** Anthropic, Workflow: Evaluator-optimizer; Reduce hallucinations.
 
 ## 1·13 Guardrails: output validation
@@ -156,8 +155,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** final output → output safe to show → 1·14.
 - **Why:** validate the output against policy before anyone relies on it.
-- **Chosen here:** Output validation, PII filter.
-- **Other options:** Moderation (for public-facing content); continuous monitoring (review outputs over time).
+- **Chosen here:** Output validation; PII filter.
+- **Other options:** Continuous monitoring (next: review outputs over time); Chain safeguards (combine several safeguards).
 - **Source:** OpenAI, Output validation, PII filter.
 
 ## 1·14 Human intervention
@@ -166,8 +165,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 - **In → out:** output and any proposed action → approve or reject.
 - **Why:** high-risk actions need a person; the agent pauses when it is blocked.
-- **Chosen here:** high-risk actions: a person approves; pause for human feedback at checkpoints; human-AI configuration risk managed (NIST AI 600-1).
-- **Other options:** exceeding failure thresholds: hand over (after repeated failure); fully autonomous action (only with a sandbox and guardrails).
+- **Chosen here:** High-risk actions: a person approves; Pause for human feedback at checkpoints; Human-AI configuration (a NIST AI 600-1 risk).
+- **Other options:** Exceeding failure thresholds: hand over (next: after repeated failure); Autonomous agents: only after extensive testing in sandboxed environments, with the appropriate guardrails (a person approves today).
 - **Sources:** OpenAI, Plan for human intervention; Anthropic; NIST AI 600-1.
 
 ## The rules around the whole story
@@ -176,20 +175,19 @@ Four rows are not one step: they watch over every chapter.
 
 **X3 Stopping conditions.** The loop cannot run forever. Autonomy raises cost and the risk of compounding errors.
 
-- Chosen: a maximum number of iterations or turns; spend latency and cost only for real gains.
-- Avoid: unbounded loops.
+- Chosen: Maximum number of iterations or turns; Trade latency and cost for better task performance: only where it pays.
 - Sources: Anthropic, stopping conditions; OpenAI, maximum number of turns.
 
 **X1 Evals.** Before release and after every change, the agent is tested on real tasks. Evals catch problems before users do and set a baseline for new models.
 
-- Chosen: tasks, trials, graders, harness; code-based graders first; model graders calibrated by people; capability and regression suites; pass^k when consistency matters; start with 20 to 50 real failures.
-- Other options: production monitoring, A/B testing, user feedback, systematic human studies.
+- Chosen: Tasks, trials, graders, transcripts, outcomes, evaluation harness; Code-based graders: first, where possible; Model-based graders, calibrated by human graders; Capability evals and regression evals; pass@k and pass^k (consistency); 20-50 simple tasks drawn from real failures.
+- Other options: Production monitoring (next: real behaviour at scale); A/B testing (needs real traffic); User feedback (sparse, self-selected); Manual transcript review (builds intuition, slow); Systematic human studies (gold standard, slow).
 - Source: Anthropic, Demystifying evals for AI agents.
 
 **X2 Writing effective tools for agents.** Tools get better by measuring agents that use them.
 
-- Chosen: prototype, then evaluate on realistic tasks; refine descriptions from results.
-- Other option: agents analyse transcripts and improve the tools.
+- Chosen: Building a prototype; Running an evaluation on realistic tasks.
+- Other options: Collaborating with agents: agents analyse transcripts and improve the tools (next: faster iteration).
 - Source: Anthropic, Writing effective tools for agents.
 
 **X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices.** Agents widen the attack surface.
