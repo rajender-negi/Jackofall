@@ -76,7 +76,7 @@ body.focus #card{top:calc(56px + env(safe-area-inset-top,0px))!important}
 <canvas id="scene" aria-label="App system design city: buildings, floors and rooms in 3D"></canvas>
 <header class="ui">
  <div class="top"><h1>App system design city</h1>
-  <nav class="views" aria-label="Atlas views"><a href="start.html" data-v="start">Start here</a><a href="atlas.html" data-v="city">1 One city</a><a href="atlas-agentic.html" data-v="agentic">2 Agentic city</a><a href="atlas-sd.html" data-v="sd" aria-current="page">3 App city</a><a href="atlas-both.html" data-v="both">4 Side by side</a><a href="index.html" data-v="index">Index</a><a href="story.html" data-v="story">Stories</a></nav></div>
+  <nav class="views" aria-label="Atlas views"><a href="start.html" data-v="start">Start here</a><a href="atlas.html" data-v="city">1 One city</a><a href="atlas-agentic.html" data-v="agentic">2 Agentic city</a><a href="atlas-sd.html" data-v="sd" aria-current="page">3 App city</a><a href="atlas-both.html" data-v="both">4 Side by side</a><a href="atlas-tower.html" data-v="tower">5 One building</a><a href="index.html" data-v="index">Index</a><a href="story.html" data-v="story">Stories</a></nav></div>
  <p class="sub">Any application. Building = a part a request passes through. Floor = an official concept. Room = an official option that executes; open it for in → runs → out. Products and languages are equipment in each building. Source in brackets. Press Play to walk one request through.</p>
  <div class="bar"><input id="q" type="search" placeholder="Search a building, floor, room, product…" aria-label="Search" autocomplete="off">
   <button class="btn" id="reset">Reset view</button><button class="btn" id="focusBtn" aria-pressed="false">⛶ Focus</button><span class="count" id="count"></span></div>
@@ -1232,12 +1232,12 @@ function faceMat(name,col,w,h,when,st){const W=512,H=Math.max(140,Math.min(512,M
  return new THREE.MeshStandardMaterial({map:t,emissive:'#000000',emissiveMap:t,emissiveIntensity:0.25,transparent:true,opacity:.95,roughness:.7})}
 // ---------- buildings ----------
 const B={},ROOMS=[],picks=[];
-DATA.buildings.forEach(b=>{const W=b.big?8.4:6.2,D=b.big?7.2:5.6;const x=b.pos[0]*U,z=b.pos[1]*U;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+DATA.buildings.forEach(b=>{const W=b.wide?11:b.big?8.4:6.2,D=b.wide?8:b.big?7.2:5.6;const x=b.pos[0]*U,z=b.pos[1]*U;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const col=new THREE.Color(b.col);const pad=new THREE.Mesh(new THREE.BoxGeometry(W+1.6,0.12,D+1.6),new THREE.MeshStandardMaterial({color:'#161B26'}));pad.position.y=0.06;g.add(pad);
  const T={b,g,x,z,W,D,floors:[],col};B[b.id]=T;
  b.floors.forEach((f,k)=>{const y0=0.12+k*FH;const fl={f,y0,rooms:[],T};const fc=f.col?new THREE.Color(f.col):col,fcs=f.col||b.col;
   const sm=new THREE.MeshStandardMaterial({color:'#262D3D',roughness:.9});const sign=bandMat((f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))+f.n+`  ·  ${f.rooms.length} room${f.rooms.length>1?'s':''}`,fcs,W);const slab=new THREE.Mesh(new THREE.BoxGeometry(W,SLAB,D),[sm,sm,sm,sm,sign,sm]);slab.position.y=y0+SLAB/2;g.add(slab);
-  const glass=new THREE.Mesh(new THREE.BoxGeometry(W,FH-SLAB,D),new THREE.MeshStandardMaterial({color:fc,transparent:true,opacity:b.ours?0.05:0.08,depthWrite:false,side:THREE.DoubleSide}));glass.position.y=y0+FH/2+SLAB/2;g.add(glass);glass.userData.T=T;glass.userData.fl=fl;picks.push(glass);fl.glass=glass;
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(W,FH-SLAB,D),new THREE.MeshStandardMaterial({color:fc,transparent:true,opacity:b.wide?0.2:b.ours?0.05:0.08,depthWrite:false,side:THREE.DoubleSide}));glass.position.y=y0+FH/2+SLAB/2;g.add(glass);glass.userData.T=T;glass.userData.fl=fl;picks.push(glass);fl.glass=glass;
   glass.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry),new THREE.LineBasicMaterial({color:fc,transparent:true,opacity:.55})));
   const n=f.rooms.length,cols=n,rows=1,rw=(W-0.6)/cols,rd=(D-0.9)/rows;
   f.rooms.forEach((r,i)=>{const cx=i%cols,cz=Math.floor(i/cols);const bw=rw*0.9,bh=FH*0.62,bd=Math.min(rd*0.6,3);const side=new THREE.MeshStandardMaterial({color:fc,emissive:fc.clone().multiplyScalar(0.18),transparent:true,opacity:kindOf(r.w||'')==='alt'?.45:.9,roughness:.6});const fr=faceMat(r.n,fcs,bw,bh,r.w,r.s),tp=faceMat(r.n,fcs,bw,bd,r.w,r.s);if(r.s==='off'){side.color.set('#1A1F2B');side.emissive.set('#000000');side.opacity=.35;fr.opacity=tp.opacity=.45}else if(r.s==='next'){side.opacity=.25;fr.opacity=tp.opacity=.6}const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),[side,side,tp,side,fr,side]);m.userData.mats=[side,fr,tp];
@@ -1272,7 +1272,7 @@ if(DATA.ground){const gl=sprite(['Ground: '+DATA.ground.n],{s:16,f:46,col:'#6474
 function hdrH(){return document.querySelector('header').offsetHeight}
 let F=null;function fly(p,t,anim){if(!anim){camera.position.copy(p);controls.target.copy(t);controls.update();return}F={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,k:0}}
 function fit(box,anim){const c=box.getCenter(new THREE.Vector3());const R=box.getBoundingSphere(new THREE.Sphere()).radius;const v=camera.fov*Math.PI/360,h=Math.atan(Math.tan(v)*camera.aspect);
- const dir=(camera.aspect<1?new THREE.Vector3(0,0.85,0.6):new THREE.Vector3(0.05,0.5,0.86)).normalize();const dist=R/Math.sin(Math.min(v,h))*(camera.aspect<1?0.92:0.7);if(!fit.done){scene.fog.near=dist*1.4;scene.fog.far=dist*4;fit.done=1}c.z+=camera.aspect<1?0:R*0.08;fly(c.clone().add(dir.multiplyScalar(dist)),c,anim)}
+ const sz=box.getSize(new THREE.Vector3());const tall=sz.y>1.5*Math.max(sz.x,sz.z);const dir=(tall?new THREE.Vector3(0.45,0.28,0.85):camera.aspect<1?new THREE.Vector3(0,0.85,0.6):new THREE.Vector3(0.05,0.5,0.86)).normalize();const dist=R/Math.sin(Math.min(v,h))*(tall?(camera.aspect<1?1.0:0.95):camera.aspect<1?0.92:0.7);if(tall)c.y+=sz.y*0.05;if(!fit.done){scene.fog.near=dist*1.4;scene.fog.far=dist*4;fit.done=1}c.z+=camera.aspect<1?0:R*0.08;fly(c.clone().add(dir.multiplyScalar(dist)),c,anim)}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();document.documentElement.style.setProperty('--hdr',(hdrH()+6)+'px');const c=document.getElementById('card');c.style.top=innerWidth>640?(hdrH()+8)+'px':''}
 addEventListener('resize',resize);resize();fit(bb,false);
 function focusB(T){const b=new THREE.Box3(new THREE.Vector3(T.x-T.W,0,T.z-T.D),new THREE.Vector3(T.x+T.W,T.top+2,T.z+T.D));fit(b.expandByScalar(3),true)}
@@ -1306,7 +1306,7 @@ document.getElementById('cityBtn').onclick=e=>{const b=document.getElementById('
 // ---------- search ----------
 const qi=document.getElementById('q'),cnt=document.getElementById('count');
 function apply(){const t=qi.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;ROOMS.forEach(R=>{const s=(R.r.n+' '+R.r.src+' '+R.fl.f.n+' '+(R.fl.f.idx||'')+' '+R.T.b.n+' '+R.r.run+' '+(R.r.m||'')+' '+(R.r.idx||[]).join(' ')).toLowerCase();R.hit=!t.length||t.every(k=>s.includes(k));R.mats.forEach(m=>m.opacity=R.hit?0.92:0.1);if(R.hit)n++});
- cnt.textContent=`${DATA.buildings.length} buildings · ${DATA.buildings.reduce((a,b)=>a+b.floors.length,0)} floors · ${ROOMS.length} rooms${t.length?' · '+n+' match':''}`}
+ cnt.textContent=`${DATA.buildings.length} building${DATA.buildings.length>1?'s':''} · ${DATA.buildings.reduce((a,b)=>a+b.floors.length,0)} floors · ${ROOMS.length} rooms${t.length?' · '+n+' match':''}`}
 qi.addEventListener('input',apply);qi.addEventListener('keydown',e=>{if(e.key==='Enter'){const h=ROOMS.filter(R=>R.hit);if(h.length){const Ts=[...new Set(h.map(R=>R.T))];if(Ts.length===1){focusB(Ts[0]);openCard(Ts[0],h[0])}}qi.blur()}});apply();
 function setFocus(v){document.body.classList.toggle('focus',v);document.getElementById('focusBtn').setAttribute('aria-pressed',v);
  const d=document.documentElement;try{if(v&&d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}

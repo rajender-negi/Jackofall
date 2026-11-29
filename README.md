@@ -10,6 +10,7 @@ Agentic AI and app system design, from a business problem to a decision a person
 | `atlas-agentic.html` | 3D 2, Agentic city: 8 buildings that run, floors = official concepts, 36 rooms with in → runs → out, Play walks one request. |
 | `atlas-sd.html` | 3D 3, App city: 13 buildings, rooms with in → runs → out, products as equipment, every table 2 and 2B row with one home. |
 | `atlas-both.html` | 3D 4, Side by side: the agentic and app cities as two districts, joined by roads. |
+| `atlas-tower.html` | 3D 5, One building: every floor of city 1 stacked in one tower in request order, component colours kept. |
 | `story.html` | The stories (built from `story/*.md` with `python3 story/build.py`). |
 
 Official: every concept and option name, from Anthropic, OpenAI, OWASP, the MCP specification, NIST, AWS, Azure, Google Cloud, Twelve-Factor and Google SRE.
