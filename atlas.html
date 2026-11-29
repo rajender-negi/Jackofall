@@ -63,6 +63,7 @@ body.open #nav{display:none}
 
  #legend{font-size:11px;padding:8px 10px}
 }
+.top{flex-wrap:wrap!important}.views{display:flex;gap:4px;flex-wrap:wrap;pointer-events:auto}.views a{font-size:12.5px;color:#E8EAF0;text-decoration:none;border:1px solid #232A38;background:#161B26;border-radius:999px;padding:4px 10px}.views a[aria-current=page]{background:#8B7CF6;border-color:#8B7CF6;color:#fff}
 #card{pointer-events:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #card .more-hint{position:sticky;bottom:-14px;margin:10px -16px -14px;padding:10px;text-align:center;font-size:12px;color:#E8EAF0;background:linear-gradient(rgba(20,25,37,0),#141925 45%);pointer-events:none}
 #replay{left:max(16px,env(safe-area-inset-left,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--pw,0px));top:calc(var(--hh,120px) + 8px);background:rgba(16,20,29,.88);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -77,7 +78,7 @@ body.open #nav{display:none}
 
 <canvas id="scene" aria-label="3D city of the RCA agent: twelve capability buildings, app system design floors below, agentic design floors above"></canvas>
 <header class="ui">
-  <div class="top"><h1>RCA Agent city: app system design under agentic design</h1><button id="info" type="button" aria-label="About this view">i</button></div>
+  <div class="top"><h1>RCA Agent city: app system design under agentic design</h1><button id="info" type="button" aria-label="About this view">i</button><nav class="views" aria-label="Atlas views"><a href="atlas.html" aria-current="page">Full city</a><a href="atlas-agentic.html">Agentic only</a><a href="atlas-sd.html">App system design only</a><a href="story.html">Stories</a></nav></div>
   <p class="sub" id="sub" hidden>A business problem enters at START and leaves as a decision at END. Each building is one component that runs, named exactly as in index.html. Blue floors (app system design): Cloud, Components and tools, Code and languages, System design. Purple floors: one per index.html row. Cross-cutting rows (1·7, X1 to X4, 6) light up the buildings they apply to.</p>
   <div class="search" style="margin-top:8px"><div class="box"><input id="q" type="search" placeholder="Search anything: Redis, Kafka, EKS, routing…" aria-label="Search the architecture" autocomplete="off"><button id="clr" type="button" aria-label="Clear search">✕</button></div><button class="btn" id="reset" type="button">Reset view</button><button class="btn" id="lensbtn" type="button">Cross-cutting</button><span id="status"></span></div>
   <div id="chips" aria-label="Search results"></div>
