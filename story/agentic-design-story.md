@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · @Rajender
 
-One business problem travels through every agentic concept in index.html order. Each chapter gives the official name, what it does in the story, why it is needed, the option chosen here and the other official options.
+One business problem travels through every agentic concept. Chapters follow index.html numbering; the runtime order is in the diagram at the end. Each chapter gives the official name, what it does in the story, why it is needed, the option chosen here and the other official options.
 
 ## Prologue: the problem and the rules of the game
 
@@ -29,7 +29,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 
 ## 1·2 Routing
 
-**Story:** a small, fast model reads the request and decides which kind of incident this is, for example "errors after a deployment". It sends the request down the path built for that kind.
+**Story:** a rules-based classifier reads the request and decides which kind of incident this is, for example "errors after a deployment". It sends the request down the path built for that kind.
 
 - **In → out:** screened request → request on a specialized path → 1·8.
 - **Why:** distinct input types are handled better by separate, specialized follow-ups.
@@ -73,7 +73,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 - **In → out:** model call → a model that can retrieve, call tools and keep memory → used by every model call.
 - **Why:** this is the base unit that every workflow and agent is built from.
 - **Chosen here:** An LLM enhanced with augmentations such as retrieval, tools, and memory; Generating their own search queries, selecting appropriate tools, and determining what information to retain.
-- **Other option:** an optimized single LLM call, often enough for simple tasks.
+- **Other option:** Optimizing single LLM calls with retrieval and in-context examples (usually enough for simple tasks).
 - **Source:** Anthropic, Building block: The augmented LLM.
 
 ## 1·7 Orchestration
@@ -215,4 +215,4 @@ flowchart LR
 
 1·7 Orchestration shapes the flow around every step. Across every step: X1 Evals, X2 Writing effective tools for agents, X3 Stopping conditions, X4 OWASP Top 10 for Agentic Applications · MCP Security Best Practices.
 
-The runtime order is our framework; each link rests on a source (see index.html, What is official). The road runs left to right, then snakes back. 1·8 is the heart: it loops with 1·9 Tools, 1·10 Retrieval and 1·11 Memory every turn, and 1·12 sends weak drafts back for another loop.
+The runtime order is our framework; each link rests on a source (see index.html, What is official). 1·8 is the heart: it loops with 1·9 Tools, 1·10 Retrieval and 1·11 Memory every turn, and 1·12 sends weak drafts back for another loop.
