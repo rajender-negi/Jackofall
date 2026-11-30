@@ -4,7 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 STORIES = [
     ('full', 'full-agentic-story-everything-on.md', 'Everything On', 'One customer case, every agentic concept and option switched on. Start here for interviews.'),
     ('design', 'agentic-design-story.md', 'Agentic Design', 'T and 1·1 to 1·14, plus X1 to X4: official name, what, why, option chosen, other options.'),
-    ('atlas', 'atlas-story-business-to-decision.md', 'Atlas: Business to Decision', 'The 3D atlas view, with app layers under the agentic concepts.'),
+    ('atlas', 'atlas-story-business-to-decision.md', 'Atlas: Business to Decision', 'How to read the five 3D cities: agentic, app, side by side, one city, one building.'),
 ]
 def mer(code):
     # pre-render with mmdc when present, so the page needs no script; else let mermaid.js draw it
