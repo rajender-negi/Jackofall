@@ -96,8 +96,6 @@ for b in AG['buildings']:
     for f in b['floors']:
         for o in OPT.get(f['idx'], []):
             if any(r['n'].lower()[:28] == o['n'].lower()[:28] for r in f['rooms']): o.update(s='on', w='')
-AP['buildings'].append(copy.deepcopy(XT.NETWORK))
-AP['roads'] += [dict(f='B3', t='B14', l='Traffic enters the private network', k='call'), dict(f='B6', t='B14', l='Outbound calls: NAT and the egress allow-list', k='call')]
 # ---- 4 Agentic + App: two districts on one ground, joined by real roads ----
 BO = dict(key='both', file='atlas-both.html', title='Agentic + App: side by side',
           sub='The agentic city stands on the app city. A request comes in through the app, the Service building starts an agent run, the agent\'s tools read the app\'s data buildings (its Environment), and every building sends telemetry to Observability. Press Play to walk one request through both.',
@@ -149,12 +147,8 @@ def p1fix(rules):
     return [dict(r, idx=[i for i in r.get('idx', []) if i not in ('2·15', '2·16')], note=(r.get('note', '') + '; Config and Build, release, run live in the Delivery building').lstrip('; ')) if r['id'] == 'P1' else r for r in rules]
 def archb(pos):
     d = copy.deepcopy(_sa.ARCH); d['pos'] = pos; return d
-for _C, _p in ((AG, (0, -1.5)), (AP, (0, -1.5)), (BO, (0, -1.6))):
+for _C, _p in ((BO, (0, -1.6)),):
     _C['buildings'].append(archb(_p)); _C['roads'].append(dict(f='OPS2', t='OPS1', l='Requirements, decisions and guardrails shape every release', k='call'))
-AG['buildings'].append(delivery((1.4, -1.5))); AG['roads'].append(dict(f='OPS1', t='D', l='Release: a tested, versioned agent (prompts, tools, model pin)', k='call'))
-AP['buildings'].append(delivery((1.4, -1.5))); AP['roads'] += [dict(f='OPS1', t='B6', l='Release: a tested, versioned build', k='call'),
-    dict(f='B13', t='OPS1', l='Production monitoring and user feedback become new tests and evals', k='telemetry')]
-AP['rules'] = p1fix(AP['rules'])
 next(b for b in AP['buildings'] if b['id'] == 'B6')['floors'].append(copy.deepcopy(_sa.LANGS))
 BO['buildings'].append(delivery((1.4, -1.6))); BO['roads'] += [dict(f='OPS1', t='B6', l='Release: a tested, versioned build', k='call'),
     dict(f='OPS1', t='aD', l='Release: a tested, versioned agent', k='call'), dict(f='B13', t='OPS1', l='Production monitoring and user feedback become new eval tasks', k='telemetry')]
@@ -171,7 +165,7 @@ RC = dict(key='city', file='atlas.html', title='Agentic + App: one city',
     layout=BO['layout'], roadprops=AP['roadprops'], options=OPT, rules=BO['rules'], order_note=BO['order_note'])
 POS1 = {'B1': (0, 0), 'B2': (1, 0), 'B3': (2, 0), 'B4': (3, 0), 'B5': (3, -1.45), 'B6': (4.3, 0), 'B13': (4.3, -1.55), 'B8': (4.3, 1.6), 'B12': (4.3, 3.0),
         'aA': (5.5, 0), 'aB': (6.5, 0), 'aC': (7.5, 0), 'aD': (9.0, 0), 'aE': (9.0, -1.55), 'aF': (10.5, 0), 'aG': (11.7, 0),
-        'B14': (2.2, 1.6), 'B7': (7.6, 1.65), 'B9': (9.0, 1.75), 'B11': (10.4, 1.65), 'B10': (9.0, 3.15)}
+        'B7': (7.6, 1.65), 'B9': (9.0, 1.75), 'B11': (10.4, 1.65), 'B10': (9.0, 3.15)}
 RC['buildings'] = []
 for b in BO['buildings']:
     if b['id'] in ('OPS1', 'OPS2'): continue
@@ -221,7 +215,7 @@ dl = copy.deepcopy(spec_all.DELIVERY); dl['floors'].insert(0, spec_all.cloudfloo
 next(f for f in CB['aA']['floors'] if f['idx'] == 'T')['also'] = '6·1'
 RC['roads'].append(dict(f='OPS1', t='B6', l='Release: a tested, versioned build', k='call'))
 RC['buildings'].append(copy.deepcopy(spec_all.ARCH)); RC['roads'].append(dict(f='OPS2', t='OPS1', l='Requirements, decisions and guardrails shape every release', k='call'))
-RC['roads'] += [dict(f='B3', t='B14', l='Traffic enters the private network', k='call'), dict(f='B6', t='B14', l='Outbound calls: NAT and the egress allow-list', k='call')]
+
 RC['roads'].append(dict(f='B13', t='OPS1', l='Production monitoring and user feedback become new eval tasks', k='telemetry'))
 RC['rules'] = [dict(r, idx=[i for i in r.get('idx', []) if i not in ('2·15', '2·16')], note=(r.get('note', '') + ('; Config and Build, release, run live in the Delivery building' if r['id'] == 'P1' and 'Delivery building' not in r.get('note', '') else '')).lstrip('; '))
                for r in RC['rules']] + spec_all.GOVERN_RULES
@@ -293,7 +287,7 @@ for q, kind, rooms, rules in questions.Q:
     QB.append(dict(q=q, k=kind, rooms=[dict(b=b_, f=f_, r=r_) for b_, f_, r_ in rooms], rules=rules))
 RC['questions'] = dict(src=questions.SRC, out=questions.OUT_NOTE, items=QB)
 # ---- 5 One building: every floor of city 1 stacked in one tower, component by component in request order ----
-ORDER = ['B1', 'B2', 'B3', 'B14', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1', 'OPS2']
+ORDER = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1', 'OPS2']
 RB = {b['id']: b for b in RC['buildings']}
 assert sorted(ORDER) == sorted(RB)
 tf, FMAP = [], {}

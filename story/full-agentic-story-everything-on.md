@@ -297,7 +297,6 @@ The agent never runs alone. The same case passes through the app and the platfor
 - **Structured outputs:** `submit_resolution` always returns refund, replacement and answer in the agreed schema.
 
 **The request path (app).**
-- **Network:** the payments database sits in a private subnet; model calls use private endpoints (AWS PrivateLink, Azure Private Link, Private Service Connect); the agent may call only allowed hosts (egress allow-list, the SSRF guard).
 - **API gateway:** Gateway Routing, Gateway Offloading (TLS, authentication), **Throttling** (a bot over its limit gets 429), **Gatekeeper** (a malformed order id gets 400), and the **AI gateway** (token rate limiting and quotas, semantic caching for the public returns question, load balancer and circuit breaker across model endpoints, token metrics).
 - **API design:** versioning (/v2 adds the case id), pagination (order history, 20 per page), an OpenAPI contract, and a webhook when a refund settles.
 - **Streaming responses (SSE):** the reply streams into the chat word by word, so the first words appear in under a second (time to first token).

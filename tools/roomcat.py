@@ -30,7 +30,7 @@ sec = ('<section id="rooms">\n  <div class="bar"><div class="h"><h2>Atlas catalo
        '#rooms ul.eq{margin:6px 0;padding-left:18px;font-size:13px;color:var(--muted)}</style>\n'
        + '\n'.join(out) + '\n</section>\n')
 # table 8: every atlas floor that has no row in index tables 1 to 6 (generated, so it cannot drift)
-NEW = ('api', 'front', 'mobile', 'apidesign', 'integ', 'dpat', 'gov', 'analytics', 'itsm', 'net', 'gitops', 'iac', 'images', 'secscan', 'flags', 'req', 'decide', 'ea', 'found')  # floors added after tables 1 to 6
+NEW = ('api', 'front', 'mobile', 'apidesign', 'integ', 'dpat', 'gov', 'analytics', 'itsm', 'gitops', 'iac', 'images', 'secscan', 'flags', 'req', 'decide', 'ea', 'found')  # floors added after tables 1 to 6
 t8 = []; k = 0
 for b in D['buildings']:
     for f in b['floors']:
