@@ -147,6 +147,10 @@ def delivery(pos):
     return d
 def p1fix(rules):
     return [dict(r, idx=[i for i in r.get('idx', []) if i not in ('2·15', '2·16')], note=(r.get('note', '') + '; Config and Build, release, run live in the Delivery building').lstrip('; ')) if r['id'] == 'P1' else r for r in rules]
+def archb(pos):
+    d = copy.deepcopy(_sa.ARCH); d['pos'] = pos; return d
+for _C, _p in ((AG, (0, -1.5)), (AP, (0, -1.5)), (BO, (0, -1.6))):
+    _C['buildings'].append(archb(_p)); _C['roads'].append(dict(f='OPS2', t='OPS1', l='Requirements, decisions and guardrails shape every release', k='call'))
 AG['buildings'].append(delivery((1.4, -1.5))); AG['roads'].append(dict(f='OPS1', t='D', l='Release: a tested, versioned agent (prompts, tools, model pin)', k='call'))
 AP['buildings'].append(delivery((1.4, -1.5))); AP['roads'] += [dict(f='OPS1', t='B6', l='Release: a tested, versioned build', k='call'),
     dict(f='B13', t='OPS1', l='Production monitoring and user feedback become new tests and evals', k='telemetry')]
@@ -171,7 +175,7 @@ POS1 = {'B1': (0, 0), 'B2': (1, 0), 'B3': (2, 0), 'B4': (3, 0), 'B5': (3, -1.45)
         'B14': (2.2, 1.6), 'B7': (7.6, 1.65), 'B9': (9.0, 1.75), 'B11': (10.4, 1.65), 'B10': (9.0, 3.15)}
 RC['buildings'] = []
 for b in BO['buildings']:
-    if b['id'] == 'OPS1': continue
+    if b['id'] in ('OPS1', 'OPS2'): continue
     nb = copy.deepcopy(b); nb['pos'] = POS1[b['id']]; RC['buildings'].append(nb)
 RC['roads'] = [
     dict(f='B1', t='B2', l='Request (HTTPS)', k='flow', n=1), dict(f='B2', t='B3', l='Request to the origin', k='flow', n=2),
@@ -217,6 +221,7 @@ CB['aE']['floors'].append(spec_all.MODELS); CB['aD']['floors'].append(spec_all.E
 dl = copy.deepcopy(spec_all.DELIVERY); dl['floors'].insert(0, spec_all.cloudfloor(spec_all.CLOUD['OPS1'])); RC['buildings'].append(dl)
 next(f for f in CB['aA']['floors'] if f['idx'] == 'T')['also'] = '6·1'
 RC['roads'].append(dict(f='OPS1', t='B6', l='Release: a tested, versioned build', k='call'))
+RC['buildings'].append(copy.deepcopy(spec_all.ARCH)); RC['roads'].append(dict(f='OPS2', t='OPS1', l='Requirements, decisions and guardrails shape every release', k='call'))
 RC['roads'] += [dict(f='B3', t='B14', l='Traffic enters the private network', k='call'), dict(f='B6', t='B14', l='Outbound calls: NAT and the egress allow-list', k='call')]
 RC['roads'].append(dict(f='aG', t='B13', l='A high-risk action is recorded as a change request (ITSM)', k='call'))
 RC['roads'].append(dict(f='B13', t='OPS1', l='Production monitoring and user feedback become new eval tasks', k='telemetry'))
@@ -269,7 +274,7 @@ def dom(bid):
     return 'app' if re.fullmatch(r'B\d+', bid) else 'agentic'
 SHADE = {'A': '#F0ABFC', 'B': '#E879F9', 'C': '#C084FC', 'D': '#A855F7', 'E': '#8B5CF6', 'F': '#7C3AED', 'G': '#DDD6FE', 'H': '#FB923C',
          'B1': '#A5F3FC', 'B2': '#67E8F9', 'B3': '#22D3EE', 'B4': '#06B6D4', 'B5': '#7DD3FC', 'B6': '#38BDF8', 'B7': '#0EA5E9', 'B8': '#93C5FD',
-         'B9': '#60A5FA', 'B10': '#3B82F6', 'B11': '#BAE6FD', 'B12': '#2563EB', 'B13': '#F472B6', 'OPS1': '#FB7185', 'B14': '#0891B2'}
+         'B9': '#60A5FA', 'B10': '#3B82F6', 'B11': '#BAE6FD', 'B12': '#2563EB', 'B13': '#F472B6', 'OPS1': '#FB7185', 'B14': '#0891B2', 'OPS2': '#F9A8D4'}
 FAM = [('agentic', 'Agentic AI (violet family)'), ('app', 'App system design (blue family)'), ('ops', 'Operate and govern (pink family)'), ('env', 'Environment (orange)')]
 for C in (AG, AP, BO, RC):
     for b in C['buildings']:
@@ -290,7 +295,7 @@ for q, kind, rooms, rules in questions.Q:
     QB.append(dict(q=q, k=kind, rooms=[dict(b=b_, f=f_, r=r_) for b_, f_, r_ in rooms], rules=rules))
 RC['questions'] = dict(src=questions.SRC, out=questions.OUT_NOTE, items=QB)
 # ---- 5 One building: every floor of city 1 stacked in one tower, component by component in request order ----
-ORDER = ['B1', 'B2', 'B3', 'B14', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1']
+ORDER = ['B1', 'B2', 'B3', 'B14', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1', 'OPS2']
 RB = {b['id']: b for b in RC['buildings']}
 assert sorted(ORDER) == sorted(RB)
 tf, FMAP = [], {}

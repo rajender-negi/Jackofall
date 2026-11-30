@@ -29,10 +29,28 @@ sec = ('<section id="rooms">\n  <div class="bar"><div class="h"><h2>Atlas catalo
        '#rooms th,#rooms td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}#rooms .s{color:var(--muted);font-size:12px}'
        '#rooms ul.eq{margin:6px 0;padding-left:18px;font-size:13px;color:var(--muted)}</style>\n'
        + '\n'.join(out) + '\n</section>\n')
+# table 8: every atlas floor that has no row in index tables 1 to 6 (generated, so it cannot drift)
+NEW = ('api', 'front', 'mobile', 'apidesign', 'integ', 'dpat', 'gov', 'analytics', 'itsm', 'net', 'gitops', 'iac', 'images', 'secscan', 'flags', 'req', 'decide', 'ea', 'found')  # floors added after tables 1 to 6
+t8 = []; k = 0
+for b in D['buildings']:
+    for f in b['floors']:
+        if f['id'] not in NEW: continue
+        k += 1
+        opts = '<br>'.join(f'{e(r["n"])} <span class="s">[{e(r.get("src"))}]</span>' for r in f['rooms'])
+        t8.append(f'<tr><td>8·{k}</td><td><b>{e(f["n"])}</b><br><span class="s">{e(f.get("src"))}</span></td><td>{e(b["n"])}</td><td>{opts}</td></tr>')
+sec8 = ('<section id="beyond">\n  <div class="bar"><div class="h"><h2>8 · Concepts beyond tables 1 to 6</h2>'
+        f'<p>{k} concepts the atlas holds that have no row in tables 1 to 6: networking, API design, data patterns and governance, delivery practices, IT service management, frontend, architecture practice and more. '
+        'Each is a floor in the atlas and its rooms are the official options. Generated from the atlas on every build.</p></div></div>\n'
+        '<style>#beyond .tw{overflow-x:auto}#beyond table{border-collapse:collapse;font-size:13px;min-width:900px}#beyond th,#beyond td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}#beyond .s{color:var(--muted);font-size:12px}</style>\n'
+        '<div class="tw"><table><thead><tr><th>Row</th><th>Concept · source</th><th>Building</th><th>Official options (rooms)</th></tr></thead><tbody>'
+        + ''.join(t8) + '</tbody></table></div>\n</section>\n')
 p = J + '/index.html'; s = open(p).read()
 s = re.sub(r'<section id="rooms">.*?</section>\n', '', s, flags=re.S)
-s = s.replace('<section id="glossary">', sec + '<section id="glossary">', 1)
+s = re.sub(r'<section id="beyond">.*?</section>\n', '', s, flags=re.S)
+s = s.replace('<section id="glossary">', sec8 + sec + '<section id="glossary">', 1)
 if 'href="#rooms"' not in s:
     s = s.replace('<a href="#glossary">', '<a href="#rooms">Atlas catalogue: every room</a><a href="#glossary">', 1)
+if 'href="#beyond"' not in s:
+    s = s.replace('<a href="#rooms">', '<a href="#beyond">8 · Beyond tables 1 to 6</a><a href="#rooms">', 1)
 open(p, 'w').write(s)
-print('rooms in index:', n)
+print('rooms in index:', n, '· table 8 rows:', k)

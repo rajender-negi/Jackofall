@@ -149,3 +149,34 @@ ITSM = dict(id='itsm', n='IT service management (ITIL 4)', src='ITIL 4 (PeopleCe
       'Risky changes are reviewed and can be traced.', 'Unreviewed changes cause most outages, with no trail.'),
     P('Service configuration management (CMDB)', 'ITIL 4', 'Services, their parts and how they connect', 'Recorded as configuration items and relationships', 'A trusted map of what depends on what', 'always',
       'Shows what an incident or a change will affect.', 'Impact is guessed during every incident.')])
+
+# ---- Architecture practice: how an architect works (interview method and enterprise architecture) ----
+ARCH = dict(id='OPS2', n='Architecture practice', col='#F9A8D4', pos=(0, -1.6),
+  equip='Diagrams: Structurizr (C4), draw.io, Archi (ArchiMate) | Reviews: AWS Well-Architected Tool, Azure Well-Architected Review, Google Cloud Architecture Framework | Governance: AWS Control Tower, AWS Organizations (SCPs), Azure Policy, Google Cloud Organization Policy, Open Policy Agent | EA repositories: SAP LeanIX, Ardoq',
+  floors=[
+  dict(id='req', n='Requirements and estimation', src='ISO/IEC 25010, Google', cat='ops', idx=[], rooms=[
+    P('Functional and non-functional requirements (quality characteristics, ISO/IEC 25010)', 'ISO/IEC 25010', 'A business problem', 'What the system must do, and how well: performance, reliability, security, maintainability', 'Requirements that drive the design',
+      'always', 'The design answers the real need; quality targets are explicit.', 'A design that works but is too slow, unsafe or costly.'),
+    P('Back-of-the-envelope capacity estimation', 'Jeff Dean (Google), "Numbers everyone should know"', 'Users, requests, data sizes', 'Rough arithmetic for requests per second, storage and bandwidth', 'The scale the design must handle',
+      'always', 'You size the system before choosing parts.', 'Over-built or under-built systems.')]),
+  dict(id='decide', n='Design and decisions', src='SEI, c4model.com, Michael Nygard, AWS, Azure', cat='ops', idx=[], rooms=[
+    P('C4 model: context, containers, components, code', 'Simon Brown (c4model.com)', 'The design', 'Drawn at four zoom levels', 'Diagrams each audience can read',
+      'always', 'Executives, architects and developers each get the right level.', 'One crowded diagram nobody reads.'),
+    P('Architecture Tradeoff Analysis Method (ATAM)', 'SEI, Carnegie Mellon University', 'Quality attribute scenarios', 'The design is checked against them; trade-offs and risks are named', 'Known risks and trade-offs',
+      'if: a significant design needs review', 'Trade-offs are made on purpose, not discovered in production.', 'Hidden trade-offs surface as outages.'),
+    P('Architecture decision records (ADRs)', 'Michael Nygard; AWS Prescriptive Guidance; Azure Well-Architected', 'A significant decision', 'Context, decision and consequences written down', 'A decision log',
+      'always', 'Later readers know why, not only what.', 'Decisions are re-argued and their reasons lost.'),
+    P('Well-Architected review', 'AWS Well-Architected Tool, Azure Well-Architected Review', 'A workload', 'Checked against the framework pillars', 'Risks and an improvement plan',
+      'if: before launch and at regular intervals', 'Gaps are found against a shared standard.', 'Each team judges quality its own way.')]),
+  dict(id='ea', n='Enterprise architecture', src='The Open Group, AWS, Microsoft, Google Cloud', cat='ops', idx=[], rooms=[
+    P('TOGAF Architecture Development Method (ADM)', 'The Open Group (TOGAF Standard)', 'Business goals and the current landscape', 'Phases from vision through business, data, application and technology architecture to migration planning', 'A target architecture and a roadmap',
+      'if: change spans many systems or teams', 'Business and technology change move together.', 'Projects optimise locally and the landscape drifts.'),
+    P('ArchiMate modelling language', 'The Open Group', 'Business, application and technology elements', 'Modelled with one notation and their relationships', 'Views that connect strategy to systems',
+      'if: the enterprise landscape must be modelled', 'One shared language for the whole landscape.', 'Every team draws boxes differently.'),
+    P('Cloud adoption framework: AWS CAF · Microsoft Cloud Adoption Framework · Google Cloud Adoption Framework', 'AWS, Microsoft, Google Cloud', 'An organisation moving to the cloud', 'Guidance across business, people, governance, platform, security and operations', 'A cloud adoption plan',
+      'if: an organisation adopts or scales the cloud', 'Adoption covers people and governance, not only technology.', 'Technology moves; skills, governance and cost control lag.')]),
+  dict(id='found', n='Cloud foundation and governance', src='AWS, Azure, Google Cloud, CNCF', cat='ops', idx=[], rooms=[
+    P('Landing zone: AWS Control Tower · Azure landing zones · Google Cloud landing zones', 'AWS, Microsoft, Google Cloud', 'A new cloud estate', 'Accounts or subscriptions, networking, identity and logging set up to a standard', 'A governed starting point for every workload',
+      'always', 'Every team starts secure and consistent.', 'Each team builds its own foundation, with gaps.'),
+    P('Policy as code: Open Policy Agent · Azure Policy · AWS SCPs · Organization Policy', 'CNCF, Microsoft, AWS, Google Cloud', 'Rules for resources', 'Written as code and enforced automatically', 'Non-compliant resources blocked or flagged',
+      'always', 'Rules are enforced the same way everywhere.', 'Rules live in documents nobody checks.')])])
