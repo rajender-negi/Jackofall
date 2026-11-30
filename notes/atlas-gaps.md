@@ -53,3 +53,26 @@ These are rooms in the 3D atlas and in the generated "Atlas catalogue: every roo
 - The 5 BCG Enterprise Architect gap questions
 - Should each room get a one-line "What it is" definition?
 - Mac memory: city 1 uses about 615 MB of canvas textures at full quality; fine on most Macs, may be heavy on older ones
+
+## 7. Found on a second pass
+
+Risks in how the site is built:
+- The build code is not in any repository: city3 (specs, learner text, examples, the 3D engine), viz (index tables), wfcheck.py, site.js, roomcat.py, splice.py, headtags.py, and the towers data. It lives only in a temporary session folder and is lost when the session ends. Save it somewhere durable (a private repo, or a tools/ folder here once checked for anything private).
+- The official-name check runs before the 30 Nov extension rooms (extra.py) are added, so those rooms are not checked against index options.
+- examples.py matches by name prefix; a short key (for example "Graph", "Voting", "Python") could attach the wrong example to a new room. Add a check that each room's example key is the intended one.
+- Table 1 now says "each option is a room in the atlas"; add a build check that proves it.
+
+Interview topics not covered yet:
+- How to run a system design interview: functional vs non-functional requirements, back-of-the-envelope capacity estimation, trade-off framing
+- Enterprise architecture (relevant to the BCG Enterprise Architect role): TOGAF, ArchiMate, the C4 model, architecture decision records (ADRs), cloud adoption frameworks (AWS CAF, Azure CAF), landing zones (AWS Control Tower, Azure landing zones), policy as code (OPA, Azure Policy, AWS SCPs)
+- Agentic: reasoning models and extended thinking; planning patterns (ReAct, plan-and-execute, reflection); handoffs, supervisor and swarm multi-agent styles; memory types (semantic, episodic, procedural, as LangGraph names them); long context vs RAG trade-off
+- Guardrail products as equipment: Amazon Bedrock Guardrails, Azure AI Content Safety, Google Model Armor, NVIDIA NeMo Guardrails, Llama Guard; Spotlighting (Microsoft) for indirect prompt injection
+- RAG internals: embedding model choice, vector index types (HNSW, IVF), similarity metrics, quantization
+- LLM serving: KV cache, quantization, distillation, speculative decoding
+- Responsible AI: bias and fairness, explainability, content provenance (C2PA)
+- Data stores: database indexes (B-tree, LSM tree), quorum reads and writes (N, R, W), two-phase commit, distributed locks, unique ID generation, Bloom filters, data modelling and normalisation
+- App patterns: Backend for Frontend (BFF), micro-frontends, cell-based architecture, load shedding, backpressure, long polling, saga choreography vs orchestration, offline sync for mobile
+- Delivery: deployment strategies (blue/green, canary, rolling), trunk-based development, DORA metrics, SBOM and SLSA, artifact signing (Sigstore)
+- Operate: blameless postmortems, on-call, runbooks, AIOps; workload identity (IRSA, Workload Identity Federation)
+- Data: data mesh, data contracts, data quality
+- Learner features: one-line "What it is" per room, quizzes or flashcards per building, accessibility of the 3D view (keyboard, screen reader)
