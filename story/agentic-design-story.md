@@ -126,8 +126,8 @@ Every chapter below follows the same shape: what happens in the story, the offic
 - **In → out:** query from the agent → context loaded at runtime → back to 1·4.
 - **Why:** ground answers in current data instead of model memory.
 - **Chosen here:** Generating their own search queries (agentic search); "Just in time": lightweight identifiers (file paths, stored queries, web links).
-- **Other options:** Embedding-based pre-inference time retrieval (classic RAG) (context up front, can go stale); Hybrid strategy (some data up front, then explore).
-- **Sources:** Anthropic, the augmented LLM (retrieval); Effective context engineering.
+- **Other options:** Embedding-based pre-inference time retrieval (classic RAG) (context up front, can go stale); Hybrid strategy (some data up front, then explore); Chunking, Contextual Retrieval (Contextual Embeddings and Contextual BM25, combined by rank fusion), Reranking and Retrieval evals (recall@20) (all off: needed only for a document corpus; this agent reads live systems).
+- **Sources:** Anthropic, the augmented LLM (retrieval); Effective context engineering; Introducing Contextual Retrieval.
 
 ## 1·11 Memory
 

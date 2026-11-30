@@ -175,10 +175,14 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 - **Why:** ground answers in current data instead of model memory.
 - **Options at work:**
   - **Embedding-based pre-inference time retrieval (classic RAG):** the policy pages are split into chunks, embedded and stored in a vector index. Before the Policy agent answers, the top matching chunks for "electronics return policy" are loaded into its context.
-  - **Hybrid strategy:** keyword search (exact phrases such as "30-day") combined with vector search (meaning) gives the best policy matches. The core policy summary is loaded up front, then the agent explores for details.
+  - **Hybrid strategy:** the core policy summary is loaded up front, then the agent explores for details.
+  - **Chunking:** at ingestion, before any customer writes, the policy pages are broken into chunks of a few hundred tokens.
+  - **Contextual Retrieval: Contextual Embeddings and Contextual BM25, combined by rank fusion:** each chunk carries a line of context ("from the electronics return policy, section 3"). Embeddings find chunks by meaning; BM25 finds exact terms such as "30-day" or an order id. The two result lists are merged.
+  - **Reranking:** a reranking model scores the top 150 candidate chunks against the question and keeps the top 20 for the Policy agent.
+  - **Retrieval evals:** a test set of policy questions with known answers measures recall@20 (the top-20-chunk retrieval failure rate), so a wrong answer can be traced to retrieval or to the model.
   - **Agentic search: generating their own search queries:** the Billing agent writes its own query for charges on this card in the last 48 hours.
   - **"Just in time": lightweight identifiers (file paths, stored queries, web links):** the agent keeps only order ids and file paths, and loads the full record when it needs it.
-- **Why several:** classic RAG is fast for stable documents but can go stale. Agentic search suits live data. Hybrid balances both.
+- **Why several:** classic RAG is fast for stable documents but can go stale. Agentic search suits live data. Hybrid balances both. Contextual Retrieval and reranking make document retrieval precise; retrieval evals prove it.
 - **Sources:** Anthropic, the augmented LLM (retrieval); Effective context engineering.
 
 ## 1·11 Memory
@@ -296,7 +300,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | 1·7 Orchestration | Single-agent systems; Multi-agent systems: Manager pattern, Decentralized pattern; Workflows: Prompt chaining, Routing, Parallelization (sectioning, voting), Orchestrator-workers, Evaluator-optimizer | OpenAI; Anthropic |
 | 1·8 Agents | LLMs using tools based on environmental feedback in a loop; "ground truth" from the environment at each step; exits: a final-output tool defined by a specific output type, a response without any tool calls, errors, a maximum number of turns; autonomous agents after extensive testing in sandboxed environments | Anthropic; OpenAI |
 | 1·9 Tools | Data, Action, Orchestration tools; Choosing the right tools for agents; Namespacing your tools; Returning meaningful context from your tools; Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions; Poka-yoke your tools; Tool safeguards | OpenAI; Anthropic |
-| 1·10 Retrieval | Embedding-based pre-inference time retrieval (classic RAG); Hybrid strategy; agentic search; "just in time" loading by reference | Anthropic |
+| 1·10 Retrieval | Embedding-based pre-inference time retrieval (classic RAG); Hybrid strategy; agentic search; "just in time" loading by reference; Chunking; Contextual Retrieval (Contextual Embeddings, Contextual BM25, rank fusion); Reranking; Retrieval evals (recall@20) | Anthropic |
 | 1·11 Memory | Memory (an augmentation of the LLM); pause for human feedback at checkpoints; Structured note-taking, or agentic memory; a memory tool | Anthropic |
 | 1·12 Evaluator-optimizer | Evaluator feedback loop; Allow Claude to say "I don't know"; Use direct quotes for factual grounding; Verify with citations; Chain-of-thought verification; Best-of-N verification; Iterative refinement; External knowledge restriction; Voting | Anthropic |
 | 1·13 Guardrails: output validation | Output validation; PII filter; Continuous monitoring; Chain safeguards | OpenAI; Anthropic |
@@ -310,12 +314,13 @@ In a real system you switch on only what the problem needs ("start with the simp
 
 ## Sources
 
-Every name in this story is taken from these pages, checked on 29 Nov 2026.
+Every name in this story is taken from these pages, checked on 29 to 30 Nov 2026.
 
 - [Anthropic, Building effective agents](https://www.anthropic.com/engineering/building-effective-agents): augmented LLM, the five workflows, agents, stopping conditions, sandboxed environments, three core principles, Poka-yoke your tools
 - [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): attention budget, context rot, right altitude, just in time, hybrid strategy, pre-inference retrieval, Compaction, Structured note-taking, Sub-agent architectures, memory tool
 - [Anthropic, Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents): Building a prototype, Running an evaluation, Collaborating with agents, the five tool principles
 - [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): task, trial, grader, transcript, outcome, harness, pass@k, pass^k
+- [Anthropic, Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval): chunking, Contextual Embeddings, Contextual BM25, rank fusion, reranking, recall@20
 - [Anthropic, Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations): the seven hallucination techniques
 - [Anthropic, Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks): Harmlessness screens, Input validation, Continuous monitoring, Chain safeguards
 - [OpenAI, A practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf): Model, Tools, Instructions; tool types; guardrail types; model selection; Manager and Decentralized patterns; exit conditions; human intervention triggers
