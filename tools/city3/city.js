@@ -210,16 +210,17 @@ const swOn=k=>SWS[k]!==false,TSRC={};FAMS.forEach(F=>F.techs.forEach(t=>TSRC[t.n
 const roomOn=R=>!R.r.fam||(swOn('f:'+R.r.fam)&&swOn('t:'+R.r.tech));
 function techLine(R){const r=R.r;if(!r.tech)return '';const cl=swOn('f:'+CLOUD);const ro=cl?(r.aws||r.dflt):(r.dflt||r.aws);
  return `<div class="g" style="margin-top:4px"><b>Technology:</b> ${esc(r.tech)} (${esc(TSRC[r.tech]||'')}) · ${esc(r.fam)}${ro?` · <b>Runs on:</b> ${esc(ro)}${cl&&r.aws&&r.aws!==r.dflt?' (AWS)':''}`:''}${roomOn(R)?'':' · <b>Switched off</b>'}</div>`}
-function darken(R,d){if(!!R.dark===d)return;R.dark=d;R.mats.forEach(m=>{if(!m.userData.o)m.userData.o={c:m.color.clone(),op:m.opacity};const o=m.userData.o;if(d){m.color.set(m.map?'#2A2F3A':'#151A24');m.opacity=Math.min(o.op,m.map?0.35:0.3)}else{m.color.copy(o.c);m.opacity=o.op}m.needsUpdate=true})}
+const BLK=new THREE.Color('#000000');
+function dk(m,d,op){if(!m.userData.o)m.userData.o={c:m.color.clone(),op:m.opacity,e:m.emissive?m.emissive.clone():null};const o=m.userData.o;if(d){m.color.copy(BLK);if(m.emissive)m.emissive.copy(BLK);if(op!=null){m.transparent=true;m.opacity=op}}else{m.color.copy(o.c);if(m.emissive&&o.e)m.emissive.copy(o.e);m.opacity=o.op}m.needsUpdate=true}
+function darken(R,d){if(!!R.dark===d)return;R.dark=d;R.mats.forEach(m=>dk(m,d,d?1:null))}
 function applySw(){let off=0;ROOMS.forEach(R=>{const d=!roomOn(R);darken(R,d);if(d)off++});
- const dk=(m,d,c)=>{if(!m.userData.o)m.userData.o={c:m.color.clone(),op:m.opacity};const o=m.userData.o;if(d){m.color.set(c);m.transparent=true;m.opacity=Math.min(o.op,0.35)}else{m.color.copy(o.c);m.opacity=o.op}m.needsUpdate=true};
- Object.values(B).forEach(T=>T.floors.forEach(fl=>{const d=fl.rooms.length&&fl.rooms.every(R=>R.dark);fl.dark=d;const gm=fl.glass.material;if(d){gm.opacity=0.02}
-  fl.glass.children.forEach(c=>c.material&&dk(c.material,d,'#1F2533'));if(fl.slab)[...new Set([].concat(fl.slab.material))].forEach(m=>dk(m,d,'#20252F'))}));
- Object.values(B).forEach(T=>{const rs=T.floors.flatMap(f=>f.rooms),all=rs.length&&rs.every(R=>R.dark);T.dark=all;if(T.name){T.name.material.opacity=all?0.25:1;T.name.material.transparent=true}
-  if(T.roof){const m=T.roof.material;if(!m.userData.o)m.userData.o={c:m.color.clone(),e:m.emissive.clone()};m.color.copy(all?new THREE.Color('#151A24'):m.userData.o.c);m.emissive.copy(all?new THREE.Color('#000000'):m.userData.o.e)}});
- const cl=swOn('f:'+CLOUD);gp.material.color.set(cl?'#1B2433':'#0C0F16');if(GLS){GLS.material.opacity=cl?1:0.3;GLS.material.transparent=true}
- RD.forEach(r=>{const k=r.e.k,shown=k==='flow'||swOn('r:'+k);const A=B[r.e.f],Z=B[r.e.t];const dim=(A&&A.dark)||(Z&&Z.dark)||(SEL&&r.e.f!==SEL.b.id&&r.e.t!==SEL.b.id);
-  [r.tube,r.tip,r.lb].forEach(o=>o.visible=shown);if(r.bd)r.bd.visible=shown&&!dim;r.dots.forEach(d=>d.s.visible=shown&&!dim);
+ Object.values(B).forEach(T=>T.floors.forEach(fl=>{const d=fl.rooms.length&&fl.rooms.every(R=>R.dark);fl.dark=d;const gm=fl.glass.material;if(!gm.userData.o)gm.userData.o={c:gm.color.clone()};if(d){gm.color.copy(BLK);gm.opacity=0.9}else gm.color.copy(gm.userData.o.c);
+  fl.glass.children.forEach(c=>c.material&&dk(c.material,d,d?1:null));if(fl.slab)[...new Set([].concat(fl.slab.material))].forEach(m=>dk(m,d,d?1:null))}));
+ Object.values(B).forEach(T=>{const rs=T.floors.flatMap(f=>f.rooms),all=rs.length&&rs.every(R=>R.dark);T.dark=all;if(T.name)dk(T.name.material,all,null);if(T.roof)dk(T.roof.material,all,null)});
+ const cl=swOn('f:'+CLOUD);gp.material.color.set(cl?'#1B2433':'#000000');if(GLS)dk(GLS.material,!cl,null);
+ RD.forEach(r=>{const k=r.e.k,shown=k==='flow'||swOn('r:'+k);const A=B[r.e.f],Z=B[r.e.t];const blk=!!((A&&A.dark)||(Z&&Z.dark)),dim=!blk&&SEL&&r.e.f!==SEL.b.id&&r.e.t!==SEL.b.id;
+  [r.tube,r.tip,r.lb].forEach(o=>o.visible=shown);if(r.bd)r.bd.visible=shown&&!dim&&!blk;r.dots.forEach(d=>d.s.visible=shown&&!dim&&!blk);
+  [r.tube.material,r.tip.material,r.lb.material].forEach(m=>dk(m,blk,null));
   r.tube.material.opacity=dim?0.12:(k==='flow'?0.95:0.8);r.tip.material.transparent=true;r.tip.material.opacity=dim?0.15:1;r.lb.material.opacity=dim?0.15:1;r.lb.material.transparent=true});
  const J=document.getElementById('journey');if(J){J.querySelectorAll('li[data-r]').forEach(li=>{li.hidden=!!ROOMS[+li.dataset.r].dark});J.querySelectorAll('ol').forEach(ol=>{const h=ol.previousElementSibling;const any=[...ol.children].some(li=>!li.hidden);ol.hidden=!any;if(h&&h.tagName==='H3')h.hidden=!any});
   const nt=document.getElementById('swNote');if(nt){nt.hidden=!off;nt.textContent=`Switched off: ${off} room${off>1?'s':''} hidden. Turn them back on with the switches at the top.`}}
