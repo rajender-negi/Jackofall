@@ -224,16 +224,19 @@ function applySw(){let off=0;ROOMS.forEach(R=>{const d=!roomOn(R);darken(R,d);if
   r.tube.material.opacity=dim?0.12:(k==='flow'?0.95:0.8);r.tip.material.transparent=true;r.tip.material.opacity=dim?0.15:1;r.lb.material.opacity=dim?0.15:1;r.lb.material.transparent=true});
  const J=document.getElementById('journey');if(J){J.querySelectorAll('li[data-r]').forEach(li=>{li.hidden=!!ROOMS[+li.dataset.r].dark});J.querySelectorAll('ol').forEach(ol=>{const h=ol.previousElementSibling;const any=[...ol.children].some(li=>!li.hidden);ol.hidden=!any;if(h&&h.tagName==='H3')h.hidden=!any});
   const nt=document.getElementById('swNote');if(nt){nt.hidden=!off;nt.textContent=`Switched off: ${off} room${off>1?'s':''} hidden. Turn them back on with the switches at the top.`}}
- const sc=document.getElementById('swCount');if(sc)sc.textContent=off?`${ROOMS.length-off} of ${ROOMS.length} rooms lit`:`All ${ROOMS.length} rooms lit`;
+ const sc=document.getElementById('swCount');if(sc)sc.textContent=off?`${ROOMS.length-off}/${ROOMS.length} lit`:'all on';const ss=document.getElementById('swSum');if(ss)ss.classList.toggle('on',!!off||Object.keys(SWS).length>0);
  document.querySelectorAll('#sw [data-k]').forEach(b=>b.setAttribute('aria-pressed',swOn(b.dataset.k)?'true':'false'));
  if(SEL&&!card.hidden){card.querySelectorAll('.opt[id^=rm]').forEach(el=>{const R=ROOMS[+el.id.slice(2)];el.style.opacity=R&&R.dark?0.45:1})}}
 (function(){const el=document.getElementById('sw');if(!el||!FAMS.length)return;const cnt=f=>ROOMS.filter(R=>R.r.fam===f).length,tcnt=t=>ROOMS.filter(R=>R.r.tech===t).length;
  const chip=(k,n,c)=>`<button class="btn sc" data-k="${esc(k)}" aria-pressed="true">${esc(n)}${c!=null?` <span class="g">${c}</span>`:''}</button>`;
  const fams=FAMS.filter(F=>cnt(F.n)||F.n===CLOUD);
- el.innerHTML=`<div class="swr"><span class="g swl">Switches</span>${fams.map(F=>chip('f:'+F.n,F.n,F.n===CLOUD?null:cnt(F.n))).join('')}<button class="btn" id="swAll">All on</button><span class="g" id="swCount"></span></div>`+
-  `<details class="swd"><summary>Technologies and connectors</summary>${fams.map(F=>{const ts=F.techs.filter(t=>tcnt(t.n));return ts.length?`<div class="swr"><span class="g swl">${esc(F.n)}</span>${ts.map(t=>chip('t:'+t.n,t.n,tcnt(t.n))).join('')}</div>`:''}).join('')}`+
-  (ROADK.length?`<div class="swr"><span class="g swl">Connectors</span>${ROADK.map(k=>chip('r:'+k[0],k[1])).join('')}<span class="g">The request path always shows. Tap a building to see only its connectors.</span></div>`:'')+
-  `<div class="g">Off: the rooms go dark but stay in place. Cloud (AWS) off: the ground goes dark and each room's "Runs on" shows the default technology instead of the AWS service. Sources: AWS product categories, OpenAI (A practical guide to building agents), Anthropic, AWS Well-Architected, OpenTelemetry, FinOps Foundation.</div></details>`;
+ el.innerHTML=`<details><summary class="btn" id="swSum">Switches · <span id="swCount"></span></summary><div class="swp"><div class="swh"><b>Switch parts of the system on or off</b><button class="btn" id="swDone">Done</button></div>`+
+  `<div class="swr"><span class="g swl">Families</span>${fams.map(F=>chip('f:'+F.n,F.n,F.n===CLOUD?null:cnt(F.n))).join('')}<button class="btn" id="swAll">All on</button></div>`+
+  fams.map(F=>{const ts=F.techs.filter(t=>tcnt(t.n));return ts.length?`<div class="swr"><span class="g swl">${esc(F.n)}: technologies</span>${ts.map(t=>chip('t:'+t.n,t.n,tcnt(t.n))).join('')}</div>`:''}).join('')+
+  (ROADK.length?`<div class="swr"><span class="g swl">Connectors (the request path always shows; tap a building to see only its connectors)</span>${ROADK.map(k=>chip('r:'+k[0],k[1])).join('')}</div>`:'')+
+  `<div class="g swn">Off: rooms, floors and buildings turn black but stay in place. Cloud (AWS) off: the ground turns black and each room's "Runs on" shows the default technology instead of the AWS service. Sources: AWS product categories, OpenAI (A practical guide to building agents), Anthropic, AWS Well-Architected, OpenTelemetry, FinOps Foundation.</div></div></details>`;
+ el.querySelector('#swDone').onclick=()=>el.querySelector('details').open=false;
+ el.querySelector('details').addEventListener('toggle',e=>document.body.classList.toggle('swopen',e.target.open));
  el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;if(swOn(k))SWS[k]=false;else delete SWS[k]}else if(e.target.id==='swAll')SWS={};else return;
   try{localStorage.setItem('jaSw',JSON.stringify(SWS))}catch(x){}applySw();if(SEL&&!card.hidden){const T=SEL,st=card.scrollTop;openCard(T);card.scrollTop=st}})})();
 applySw();
