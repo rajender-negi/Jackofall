@@ -40,7 +40,7 @@ DATA.buildings.forEach(b=>{const W=b.wide?11:b.big?8.4:6.2,D=b.wide?8:b.big?7.2:
  const col=new THREE.Color(b.col);const pad=new THREE.Mesh(new THREE.BoxGeometry(W+1.6,0.12,D+1.6),new THREE.MeshStandardMaterial({color:'#161B26'}));pad.position.y=0.06;g.add(pad);
  const T={b,g,x,z,W,D,floors:[],col};B[b.id]=T;
  b.floors.forEach((f,k)=>{const y0=0.12+k*FH;const fl={f,y0,rooms:[],T};const fc=f.col?new THREE.Color(f.col):col,fcs=f.col||b.col;
-  const sm=new THREE.MeshStandardMaterial({color:'#262D3D',roughness:.9});const sign=bandMat((f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))+f.n+`  ·  ${f.rooms.length} room${f.rooms.length>1?'s':''}`,fcs,W);const sideSign=bandMat((f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))+f.n,fcs,D);const slab=new THREE.Mesh(new THREE.BoxGeometry(W,SLAB,D),[sideSign,sideSign,sm,sm,sign,sign]);slab.position.y=y0+SLAB/2;g.add(slab);
+  const sm=new THREE.MeshStandardMaterial({color:'#262D3D',roughness:.9});const sign=bandMat((f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))+f.n+`  ·  ${f.rooms.length} room${f.rooms.length>1?'s':''}`,fcs,W);const sideSign=bandMat((f.idx&&f.idx!==f.id?f.idx+' ':(f.idx?f.id+' ':''))+f.n,fcs,D);const slab=new THREE.Mesh(new THREE.BoxGeometry(W,SLAB,D),[sideSign,sideSign,sm,sm,sign,sign]);slab.position.y=y0+SLAB/2;g.add(slab);fl.slab=slab;
   const glass=new THREE.Mesh(new THREE.BoxGeometry(W,FH-SLAB,D),new THREE.MeshStandardMaterial({color:fc,transparent:true,opacity:b.wide?0.2:b.ours?0.05:0.08,depthWrite:false,side:THREE.DoubleSide}));glass.position.y=y0+FH/2+SLAB/2;g.add(glass);glass.userData.T=T;glass.userData.fl=fl;picks.push(glass);fl.glass=glass;
   glass.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry),new THREE.LineBasicMaterial({color:fc,transparent:true,opacity:.55})));
   const n=f.rooms.length,cols=n,rows=1,rw=(W-0.6)/cols,rd=(D-0.9)/rows;
@@ -212,6 +212,9 @@ function techLine(R){const r=R.r;if(!r.tech)return '';const cl=swOn('f:'+CLOUD);
  return `<div class="g" style="margin-top:4px"><b>Technology:</b> ${esc(r.tech)} (${esc(TSRC[r.tech]||'')}) · ${esc(r.fam)}${ro?` · <b>Runs on:</b> ${esc(ro)}${cl&&r.aws&&r.aws!==r.dflt?' (AWS)':''}`:''}${roomOn(R)?'':' · <b>Switched off</b>'}</div>`}
 function darken(R,d){if(!!R.dark===d)return;R.dark=d;R.mats.forEach(m=>{if(!m.userData.o)m.userData.o={c:m.color.clone(),op:m.opacity};const o=m.userData.o;if(d){m.color.set(m.map?'#2A2F3A':'#151A24');m.opacity=Math.min(o.op,m.map?0.35:0.3)}else{m.color.copy(o.c);m.opacity=o.op}m.needsUpdate=true})}
 function applySw(){let off=0;ROOMS.forEach(R=>{const d=!roomOn(R);darken(R,d);if(d)off++});
+ const dk=(m,d,c)=>{if(!m.userData.o)m.userData.o={c:m.color.clone(),op:m.opacity};const o=m.userData.o;if(d){m.color.set(c);m.transparent=true;m.opacity=Math.min(o.op,0.35)}else{m.color.copy(o.c);m.opacity=o.op}m.needsUpdate=true};
+ Object.values(B).forEach(T=>T.floors.forEach(fl=>{const d=fl.rooms.length&&fl.rooms.every(R=>R.dark);fl.dark=d;const gm=fl.glass.material;if(d){gm.opacity=0.02}
+  fl.glass.children.forEach(c=>c.material&&dk(c.material,d,'#1F2533'));if(fl.slab)[...new Set([].concat(fl.slab.material))].forEach(m=>dk(m,d,'#20252F'))}));
  Object.values(B).forEach(T=>{const rs=T.floors.flatMap(f=>f.rooms),all=rs.length&&rs.every(R=>R.dark);T.dark=all;if(T.name){T.name.material.opacity=all?0.25:1;T.name.material.transparent=true}
   if(T.roof){const m=T.roof.material;if(!m.userData.o)m.userData.o={c:m.color.clone(),e:m.emissive.clone()};m.color.copy(all?new THREE.Color('#151A24'):m.userData.o.c);m.emissive.copy(all?new THREE.Color('#000000'):m.userData.o.e)}});
  const cl=swOn('f:'+CLOUD);gp.material.color.set(cl?'#1B2433':'#0C0F16');if(GLS){GLS.material.opacity=cl?1:0.3;GLS.material.transparent=true}
