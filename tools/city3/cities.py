@@ -288,6 +288,117 @@ def lean(C):
         b['floors'] = keep
     C['reference'] = ref
 for _C in (AG, AP, BO, RC): lean(_C)
+
+# ---- AUDIT (1 Dec): split the mixed Integration floor; Harmlessness screens is a note; non-runtime rooms to index only ----
+REF2 = {'Message Batches API', 'Flow hash', 'Deployment Stamps', 'Horizontal Pod Autoscaler', 'Windowed processing'}
+def audit(C):
+    Bi = {b['id']: b for b in C['buildings']}
+    agent_ids = {'B': 'aB', 'D': 'aD', 'E': 'aE'}
+    for b in C['buildings']:
+        keep = []
+        for f in b['floors']:
+            if f['id'] == 'apidesign': C['reference'].append(dict(b=b['n'], floors=[f])); continue
+            mv = [r for r in f['rooms'] if r['n'] in REF2]
+            if mv: C['reference'].append(dict(b=b['n'], floors=[dict(f, rooms=mv)]))
+            f['rooms'] = [r for r in f['rooms'] if r['n'] not in REF2]
+            if f['id'] == 'integ':
+                st = [r for r in f['rooms'] if r['n'].startswith('Streaming responses')]
+                cf = [r for r in f['rooms'] if r['n'].startswith('External Configuration Store')]
+                f['rooms'] = [r for r in f['rooms'] if r not in st and r not in cf]; f['n'] = 'Integration'
+                if st: keep.append(dict(id='resp', n='Responses', idx=None, src='Anthropic, IETF', rooms=st))
+                if cf:
+                    dl = Bi.get('OPS1')
+                    if dl: next(x for x in dl['floors'] if x['id'] == 'brr')['rooms'].extend(cf)
+                    else: C['reference'].append(dict(b=b['n'], floors=[dict(f, rooms=cf, n='Configuration')]))
+            hs = [r for r in f['rooms'] if r['n'].startswith('Harmlessness screens')]
+            if hs:
+                f['rooms'] = [r for r in f['rooms'] if r not in hs]
+                sc = next((r for r in f['rooms'] if r['n'].startswith('Safety classifier')), None)
+                if sc: sc['m'] = ((sc.get('m') or '') + ' Anthropic calls the same idea "Harmlessness screens": a lightweight model pre-screens input.').strip()
+            if f['rooms']: keep.append(f)
+        b['floors'] = keep
+    # connectors: one model-call road from the Agent; Delivery releases the agent too; AI gateway road reads as pass-through
+    llm = next((b['id'] for b in C['buildings'] if b['n'] == 'Augmented LLM'), None)
+    agent = next((b['id'] for b in C['buildings'] if b['n'] == 'Agent'), None)
+    if llm and agent:
+        C['roads'] = [r for r in C['roads'] if not (r['t'] == llm and r.get('k', 'call') == 'call' and r['f'] != agent)]
+        for r in C['roads']:
+            if r['f'] == agent and r['t'] == llm: r['l'] = 'Model calls (screens, routing, agent, evaluator)'
+    for r in C['roads']:
+        if r['l'] == 'Model calls through the AI gateway': r['l'] = 'Model calls pass through the AI gateway to the model provider'
+    if 'OPS1' in Bi and agent and not any(r['f'] == 'OPS1' and r['t'] == agent for r in C['roads']):
+        C['roads'].append(dict(f='OPS1', t=agent, l='Release: a tested, versioned agent', k='call'))
+for _C in (AG, AP, BO, RC): audit(_C)
+
+# ---- SWITCHES (1 Dec): every room has one family + one technology (official name) and "runs on" (AWS, or the default) ----
+OA, AN = 'OpenAI', 'Anthropic'
+FAMS = [('Agentic AI', [('Orchestration', OA), ('Models', OA), ('Tools', OA), ('Instructions', OA), ('Context engineering', AN), ('Guardrails', OA), ('Human intervention', OA), ('Evals', AN)]),
+        ('App system design', [('Networking & Content Delivery', 'AWS'), ('Security & Identity', 'AWS'), ('Compute', 'AWS'), ('Reliability', 'AWS Well-Architected'), ('Application Integration', 'AWS')]),
+        ('Data', [('Databases', 'AWS'), ('Storage', 'AWS'), ('Analytics', 'AWS')]),
+        ('Operate', [('Observability', 'OpenTelemetry'), ('Developer Tools', 'AWS'), ('FinOps', 'FinOps Foundation')]),
+        ('Cloud (AWS)', [('Global infrastructure', 'AWS'), ('Disaster recovery', 'AWS')])]
+FAMOF = {t: f for f, ts in FAMS for t, _ in ts}
+CODE = ('in your code', 'in your code')
+FT = {  # (building name, floor id) -> (technology, AWS runs-on, default runs-on)
+ ('T · Trigger and interface', 'T'): ('Orchestration', 'Amazon EventBridge (events and schedules)', 'Kubernetes CronJob, webhooks'),
+ ('Routing', '1·2'): ('Orchestration',) + CODE, ('Agent', '1·8'): ('Orchestration', 'in your code or framework (LangGraph)', 'in your code or framework (LangGraph)'),
+ ('Evaluator', '1·12'): ('Orchestration',) + CODE, ('Agent', '1·3'): ('Instructions', 'prompt files in your repository', 'prompt files in your repository'),
+ ('Agent', '1·4'): ('Context engineering',) + CODE, ('Agent', '1·10'): ('Context engineering', 'Amazon OpenSearch Service, Amazon Bedrock Knowledge Bases', 'OpenSearch or pgvector'),
+ ('Agent', '1·11'): ('Context engineering', 'Amazon DynamoDB', 'PostgreSQL or Redis'), ('Agent', '1·5'): ('Models', 'Amazon Bedrock', 'Claude API direct'),
+ ('Augmented LLM', '1·6'): ('Models', 'Amazon Bedrock', 'Claude API direct, or open-weight models with vLLM or Ollama'),
+ ('Augmented LLM', 'api'): ('Models', 'Amazon Bedrock', 'Claude API direct'), ('Agent', '1·9'): ('Tools', 'MCP servers on Amazon ECS', 'MCP servers'),
+ ('Environment', 'H1'): ('Tools', 'MCP servers on Amazon ECS', 'MCP servers'), ('Environment', 'H2'): ('Tools', 'MCP servers on Amazon ECS', 'MCP servers'),
+ ('Guardrails', '1·1'): ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code with a small model'), ('Guardrails', '1·13'): ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code'),
+ ('Human', '1·14'): ('Human intervention', 'in your code or framework (LangGraph interrupt)', 'in your code or framework (LangGraph interrupt)'),
+ ('Client', 'client'): ('Networking & Content Delivery', 'the browser or app', 'the browser or app'), ('Edge', 'dns'): ('Networking & Content Delivery', 'Amazon Route 53', 'BIND or your DNS provider'),
+ ('Edge', 'cdn'): ('Networking & Content Delivery', 'Amazon CloudFront', 'NGINX as a cache, or Cloudflare'), ('Load balancer', 'l7'): ('Networking & Content Delivery', 'Application Load Balancer', 'NGINX or HAProxy'),
+ ('Load balancer', 'hc'): ('Networking & Content Delivery', 'Application Load Balancer', 'NGINX or HAProxy'), ('API gateway', 'groute'): ('Networking & Content Delivery', 'Amazon API Gateway', 'Kong or NGINX'),
+ ('API gateway', 'gagg'): ('Networking & Content Delivery', 'Amazon API Gateway', 'Kong or NGINX'), ('API gateway', 'goff'): ('Security & Identity', 'Amazon API Gateway', 'Kong or NGINX'),
+ ('API gateway', 'gk'): ('Security & Identity', 'Amazon API Gateway', 'Kong or NGINX'), ('API gateway', 'aigw'): ('Models', 'Guidance for Multi-Provider Generative AI Gateway on AWS', 'LiteLLM proxy'),
+ ('Identity provider', 'authn'): ('Security & Identity', 'Amazon Cognito', 'Keycloak'), ('Identity provider', 'authz'): ('Security & Identity', 'Amazon Cognito, AWS IAM', 'Keycloak'),
+ ('Service', 'stateless'): ('Compute', 'Amazon ECS on AWS Fargate, or Amazon EKS', 'Kubernetes'), ('Service', 'scale'): ('Compute', 'Amazon EC2 Auto Scaling, Amazon ECS', 'Kubernetes'),
+ ('Service', 'resil'): ('Reliability',) + CODE, ('Service', 'integ'): ('Application Integration',) + CODE, ('Service', 'resp'): ('Application Integration',) + CODE,
+ ('Cache', 'cstrat'): ('Databases', 'Amazon ElastiCache', 'Redis'), ('Messaging', 'mq'): ('Application Integration', 'Amazon SQS', 'RabbitMQ'),
+ ('Messaging', 'pubsub'): ('Application Integration', 'Amazon SNS', 'RabbitMQ'), ('Messaging', 'stream'): ('Application Integration', 'Amazon MSK', 'Apache Kafka'),
+ ('Messaging', 'deliv'): ('Application Integration', 'Amazon SQS', 'RabbitMQ'), ('Messaging', 'dtx'): ('Application Integration',) + CODE,
+ ('Database', 'model'): ('Databases', 'Amazon RDS, Amazon DynamoDB', 'PostgreSQL, MongoDB'), ('Database', 'repl'): ('Databases', 'Amazon RDS', 'PostgreSQL'),
+ ('Database', 'part'): ('Databases', 'Amazon DynamoDB', 'PostgreSQL or Cassandra'), ('Database', 'cons'): ('Databases', 'Amazon RDS, Amazon DynamoDB', 'PostgreSQL'),
+ ('Database', 'consensus'): ('Databases', 'managed by the database service', 'etcd or the database itself'), ('Database', 'dpat'): ('Databases', 'Amazon RDS, Amazon DynamoDB', 'PostgreSQL'),
+ ('Object storage', 'obj'): ('Storage', 'Amazon S3', 'MinIO'), ('Object storage', 'life'): ('Storage', 'Amazon S3', 'MinIO'),
+ ('Search index', 'index'): ('Analytics', 'Amazon OpenSearch Service', 'OpenSearch or Elasticsearch'), ('Search index', 'query'): ('Analytics', 'Amazon OpenSearch Service', 'OpenSearch or Elasticsearch'),
+ ('Data processing', 'batch'): ('Analytics', 'AWS Glue', 'Apache Spark or Apache Airflow'),
+ ('Observability', 'signals'): ('Observability', 'Amazon CloudWatch, AWS X-Ray', 'OpenTelemetry with Prometheus, Grafana, Jaeger (or Dynatrace)'),
+ ('Observability', 'targets'): ('Observability', 'Amazon CloudWatch Application Signals', 'Prometheus and Grafana (or Dynatrace)'), ('Observability', 'health'): ('Observability', 'Application Load Balancer health checks', 'Kubernetes probes'),
+ ('Observability', 'aiperf'): ('Observability', 'Amazon CloudWatch', 'OpenTelemetry'), ('Observability', 'cost'): ('FinOps', 'AWS Cost Explorer', 'OpenTelemetry token metrics'),
+ ('Delivery', 'brr'): ('Developer Tools', 'AWS CodePipeline, AWS CodeBuild', 'GitHub Actions or Jenkins'), ('Delivery', 'gitops'): ('Developer Tools', 'Amazon EKS with Argo CD', 'Argo CD or Flux'),
+ ('Delivery', 'iac'): ('Developer Tools', 'AWS CloudFormation', 'Terraform'), ('Delivery', 'test'): ('Developer Tools', 'AWS CodeBuild', 'pytest, Jest, Playwright'),
+ ('Delivery', 'versioning'): ('Developer Tools', 'Git', 'Git'), ('Delivery', 'deploy'): ('Security & Identity', 'AWS IAM', 'Kubernetes RBAC'),
+ ('Delivery', 'evalgate'): ('Evals', 'Amazon Bedrock Evaluations', 'in your code'), ('Delivery', 'lifecycle'): ('Models', 'Amazon Bedrock', 'Claude API direct'),
+}
+RT = {'Retrieval evals': ('Evals', 'in your code', 'in your code'), 'Optimize for cost': ('FinOps', 'Amazon Bedrock', 'Claude API direct'),
+      'Prompt caching': ('FinOps', 'Amazon Bedrock', 'Claude API direct'), 'Token rate limiting': ('FinOps', 'Guidance for Multi-Provider Generative AI Gateway on AWS', 'LiteLLM proxy'),
+      'Token metrics': ('Observability', 'Guidance for Multi-Provider Generative AI Gateway on AWS', 'LiteLLM proxy'), 'Tool safeguards': ('Guardrails', 'in your code', 'in your code'),
+      'Poka-yoke': ('Guardrails', 'in your code', 'in your code'), 'Pause for human': ('Human intervention', 'in your code or framework (LangGraph interrupt)', 'in your code or framework (LangGraph interrupt)'),
+      'Exceeding failure': ('Human intervention', 'in your code', 'in your code'), 'PII filter': ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code'),
+      'Retries with exponential': ('Reliability', 'AWS SDK retries', 'in your code'), 'Idempotency': ('Reliability', 'in your code', 'in your code'),
+      'Static Content Hosting': ('Networking & Content Delivery', 'Amazon S3 with Amazon CloudFront', 'NGINX'), 'External Configuration Store': ('Developer Tools', 'AWS AppConfig', 'a config service or Git'),
+      'Event-driven architecture style': ('Orchestration', 'Amazon EventBridge', 'webhooks, or Apache Kafka'), 'Kubernetes CronJob': ('Orchestration', 'Amazon EventBridge Scheduler', 'Kubernetes CronJob'),
+      'A command from, or interactive': ('Orchestration', 'the chat widget in the app', 'the chat widget in the app'), 'Memory tool': ('Context engineering', 'Amazon S3', 'files'),
+      'Multi-AZ deployment': ('Global infrastructure', 'Multi-AZ on Amazon RDS, Amazon ECS', 'two data centres'), 'Disaster recovery': ('Disaster recovery', 'AWS Backup, multi-Region', 'backups and a second site')}
+AGN = {'A': 'T · Trigger and interface', 'B': 'Guardrails', 'C': 'Routing', 'D': 'Agent', 'E': 'Augmented LLM', 'F': 'Evaluator', 'G': 'Human', 'H': 'Environment'}
+def tagroom(r, key):
+    t = next((v for k_, v in RT.items() if r['n'].startswith(k_)), None) or FT.get(key)
+    if not t: ERR.append(f'switches: no technology for {key} {r["n"]}'); return
+    r['tech'], r['aws'], r['dflt'] = t; r['fam'] = FAMOF[t[0]]
+def tagcity(C):
+    for b in C['buildings']:
+        for f in b['floors']:
+            for r in f['rooms']: tagroom(r, (b['n'], f['id']))
+    for r in C['ground'].get('rooms', []): tagroom(r, ('ground', 'ground'))
+    C['ground']['fam'] = 'Cloud (AWS)'
+    have = {r.get('tech') for b in C['buildings'] for f in b['floors'] for r in f['rooms']} | {r.get('tech') for r in C['ground'].get('rooms', [])}
+    C['switches'] = [dict(n=fm, techs=[dict(n=t, src=s) for t, s in ts if t in have]) for fm, ts in FAMS if any(t in have for t, _ in ts) or fm == 'Cloud (AWS)']
+for _C in (AG, AP, BO, RC): tagcity(_C)
 for _rows in OPT.values():
     for _o in _rows: _o.update(s='on', w='')
 RC['sub'] = ('Every concept in one generic city: the components of the agentic city (violet shades) and the app city (blue shades) build the system together, end to end. '
@@ -346,7 +457,7 @@ TW = dict(key='tower', file='atlas-tower.html', title='All concepts: one buildin
           sub='The whole system as one building, fully integrated. Floors climb in request order, component by component: Client at the bottom, then Edge, Load balancer, API gateway, Identity provider, Service, the agentic components, the data buildings, Evaluator, Human, Observability and Delivery at the top. '
               'Each floor keeps its component colour. Press Play to climb with one request.',
           ground=RC['ground'], layout=RC['layout'], roadprops=RC['roadprops'], options=OPT, rules=RC['rules'], order_note=RC['order_note'],
-          legend=RC['legend'], floorcats=RC.get('floorcats'), coverage=RC['coverage'], roads=[],
+          legend=RC['legend'], floorcats=RC.get('floorcats'), coverage=RC['coverage'], roads=[], switches=RC.get('switches'),
           buildings=[dict(id='ALL', n='The system', col='#94A3B8', pos=(0, 0), big=True, wide=True, dom='Every area',
                           equip='Every component of the agentic and app cities, one floor block each', floors=tf)])
 TW['walk'] = [dict(w, b='ALL', f=FMAP[(w['b'], w['f'])]) for w in RC['walk']]

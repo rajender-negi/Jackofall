@@ -84,7 +84,8 @@ body.focus #journey,body.focus #toJourney{display:none}body.focus{overflow:hidde
 #journey .ex{color:#C8F5DD}#journey .exn{color:#FFD1D1}#journey .kv b.ok{color:#3DDC97}#journey .kv b.no{color:#F87171}
 #journey .part{font-size:13px;margin-top:2px}#journey .part b{color:var(--fg)}
 #nogl{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px}
-ul.eq{margin:4px 0 0;padding-left:18px}ul.eq li{margin:2px 0}#fzoom{display:none;position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px}#fzoom .btn{font-size:20px;min-width:44px;min-height:44px}body.focus #fzoom{display:flex}</style>
+ul.eq{margin:4px 0 0;padding-left:18px}ul.eq li{margin:2px 0}#fzoom{display:none;position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px}#fzoom .btn{font-size:20px;min-width:44px;min-height:44px}body.focus #fzoom{display:flex}#sw{margin-top:6px}#sw .swr{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}#sw .swl{min-width:0;font-size:11.5px;margin-right:2px}#sw .sc{padding:4px 9px;font-size:12px}#sw .sc[aria-pressed="false"]{background:#0C0F16;color:#5B6475;border-color:#1F2533;text-decoration:line-through}#sw .swd summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:5px}#sw .swd>.g{font-size:11.5px;margin-top:6px;max-width:70ch}#sw .g{color:var(--muted)}#sw .sc .g{color:inherit;opacity:.75;font-size:11px}body.focus #sw{display:none}@media(max-width:700px){#sw>.swr{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#sw .sc{white-space:nowrap}}
+</style>
 </head>
 <body>
 <canvas id="scene" aria-label="/*TITLE*/: buildings, floors and rooms in 3D"></canvas>
@@ -94,6 +95,7 @@ ul.eq{margin:4px 0 0;padding-left:18px}ul.eq li{margin:2px 0}#fzoom{display:none
  <p class="sub">/*SUB*/</p>
  <div class="bar"><input id="q" type="search" placeholder="Search a building, floor, room, product…" aria-label="Search" autocomplete="off">
   <button class="btn" id="zin" aria-label="Zoom in">＋</button><button class="btn" id="zout" aria-label="Zoom out">－</button><button class="btn" id="reset">Reset view</button><button class="btn" id="focusBtn" aria-pressed="false">⛶ Focus</button><button class="btn" id="toJourney">↓ Journey</button><span class="count" id="count"></span></div>
+ <div id="sw"></div>
  <p class="hint">Zoom: pinch or scroll, it zooms where the pointer is · Rotate: drag · Move: Shift-drag or arrow keys · Fly in: double-click · Keys: + and −</p>
 </header>
 <div id="play" class="ui" role="status"><div class="pc"><button class="btn" id="pprev" aria-label="Previous step">◀</button><button class="btn" id="pplay">▶ Play</button><button class="btn" id="pnext" aria-label="Next step">▶</button><button class="btn" id="pspeed" aria-label="Speed">1×</button><button class="btn" id="follow" aria-pressed="true">Follow: on</button><span class="n">Step 0</span><input type="range" id="prange" min="1" max="1" value="1" aria-label="Jump to step"></div><div class="t">Press Play: one request walks its real path. Tap a building to open it.</div></div>

@@ -19,7 +19,7 @@ CLEAN = {'Tool safeguards: each tool rated low risk (read-only)': 'Tool safeguar
          'Egress allow-list for docs fetch (SSRF guard)': 'Egress allow-list (SSRF guard)',
          'AI risks mapped: Govern, Map, Measure, Manage': 'NIST AI RMF functions: Govern, Map, Measure, Manage',
          'Pinned supply chain (MCP server versions)': 'Pinned supply chain (dependency and MCP server versions)',
-         'Event and scheduled triggers (our label; for example Amazon EventBridge rules and schedules, Dynatrace Workflows)': 'Event and scheduled triggers (our label; for example Amazon EventBridge rules and schedules, Dynatrace Workflows)'}
+         'Event-driven architecture style (Azure); Kubernetes CronJob for schedules': 'Event-driven architecture style (Azure); Kubernetes CronJob for schedules'}
 def rca(s): s = ' ' + (s or '').lower() + ' '; return any(t in s for t in RCA)
 def generic(rows, keep_first=0):
     out = []

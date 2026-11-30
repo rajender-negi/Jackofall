@@ -90,10 +90,10 @@ AGENTIC = [
   'always', 'People approve on evidence, not blind trust (automation bias).', 'People rubber-stamp whatever the AI proposes.',
   'Rita sees both cited charges and why the agent proposes the refund.', 'Rita sees only "Approve refund?" and approves on trust.'),
  # T: triggers (AWS EventBridge terms)
- ('A', 'T', 'Event trigger (webhook or event)', 'Our label (common terms; products: Amazon EventBridge rules, webhooks)', 'An event from another system', 'A rule matches it and starts a run', 'A run with an id',
+ ('A', 'T', 'Event-driven architecture style: an event producer publishes, a consumer starts the run', 'Azure Architecture Center', 'An event from another system', 'A rule matches it and starts a run', 'A run with an id',
   'if: work should start when something happens', 'The agent starts without anyone typing.', 'Someone must notice the event and start the run by hand.',
   'A payment dispute event from the payment provider starts a Billing run.', 'No trigger: disputes wait until a person sees them the next day.'),
- ('A', 'T', 'Scheduled trigger', 'Our label (common terms; products: Amazon EventBridge Scheduler, cron)', 'A schedule', 'Starts a run at set times', 'A run with an id',
+ ('A', 'T', 'Kubernetes CronJob: a job on a repeating schedule', 'Kubernetes', 'A schedule', 'Starts a run at set times', 'A run with an id',
   'if: work should run at set times', 'Regular work runs on time, unattended.', 'Regular checks are forgotten.',
   'Every night a run checks for unresolved duplicate charges older than 2 days.', 'No schedule: stuck cases are found only when customers complain.'),
  # E: model API features (Anthropic)

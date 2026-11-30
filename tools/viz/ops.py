@@ -17,7 +17,7 @@ OPS = [
   "A user message, an event or a schedule","A run started with an id → 1·1",
   "Every run needs a clear start and an id, so it can be traced, resumed and audited",
   [("A command from, or interactive discussion with, the human user","A1")],
-  [("Event and scheduled triggers (our label; for example Amazon EventBridge rules and schedules, Dynatrace Workflows)","start runs without a person typing","DC",N)]),
+  [("Event-driven architecture style (Azure); Kubernetes CronJob for schedules","start runs without a person typing","Z2",N)]),
  ("6·2","Deployment and least privilege",'K1 "Least privilege" · F1 · W2',
   "Container image, service accounts","A running instance with minimal rights",
   "Each part holds only the rights it needs; action rights only where an action is allowed",

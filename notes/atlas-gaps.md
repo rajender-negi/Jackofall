@@ -1,6 +1,10 @@
 # Atlas and index: what is still missing
 
-Updated 30 Nov 2026. A list to think about later.
+Updated 1 Dec 2026. A list to think about later.
+
+**Done on 1 Dec:** on/off switches in every atlas view. Five families with official technology names (Agentic AI: OpenAI's agent guide plus Anthropic's context engineering and evals; App system design, Data, Operate: AWS product categories, AWS Well-Architected, OpenTelemetry, FinOps Foundation; Cloud (AWS)). Off turns rooms dark but keeps them in place; Cloud (AWS) off darkens the ground and switches each room's "Runs on" from the AWS service to the default technology. Connector types (calls and data, approval, feedback, telemetry) switch separately; the request path always shows; tapping a building fades every connector not touching it. Audit: API design and five more rooms moved to index only; the Integration floor split (Responses floor for streaming); Harmlessness screens folded into the safety classifier note; model-call roads merged into one; triggers renamed to official names (Event-driven architecture style, Kubernetes CronJob).
+
+**Open:** visitor analytics and an admin page (GoatCounter, Cloudflare Web Analytics, or a custom AWS Lambda + DynamoDB counter); waiting on the owner's choice.
 
 **Removed on 30 Nov (to keep the atlas simple):** the Network building (virtual network and subnets, private endpoints, security groups and network policies, NAT and egress allow-list, hybrid connectivity). Its rooms and examples are still in tools/city3/extra.py (NET) if wanted later. Delivery and Architecture practice now appear only in views 1, 4 and 5.
 
@@ -51,7 +55,6 @@ These are rooms in the 3D atlas and in the generated "Atlas catalogue: every roo
 
 - Product names added on 30 Nov that were not each checked page by page: Twilio, Clerk, Wiz, LaunchDarkly, Pulumi, Infrastructure Manager, Cloud Deploy, Karpenter, KEDA, Temporal, Weaviate Cloud, Qdrant
 - Google Cloud renames: Agent Search (formerly Vertex AI Search), Agent Retrieval (formerly Vector Search 2.0)
-- Trigger room names come from AWS EventBridge terms; check if Anthropic or OpenAI name triggers
 
 ## 6. Open questions
 

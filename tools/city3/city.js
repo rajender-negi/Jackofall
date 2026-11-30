@@ -49,7 +49,7 @@ DATA.buildings.forEach(b=>{const W=b.wide?11:b.big?8.4:6.2,D=b.wide?8:b.big?7.2:
    const room={r,m,fl,T,lit:0,i:ROOMS.length,base:side.emissive.clone(),mats:[...new Set([side,fr,tp,lr])]};m.userData.room=room;picks.push(m);fl.rooms.push(room);ROOMS.push(room)});
   
   T.floors.push(fl)});
- T.top=0.12+b.floors.length*FH;const roof=new THREE.Mesh(new THREE.BoxGeometry(W,SLAB,D),new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(0.62),emissive:col.clone().multiplyScalar(0.18)}));roof.position.y=T.top;g.add(roof);
+ T.top=0.12+b.floors.length*FH;const roof=new THREE.Mesh(new THREE.BoxGeometry(W,SLAB,D),new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(0.62),emissive:col.clone().multiplyScalar(0.18)}));roof.position.y=T.top;g.add(roof);T.roof=roof;
  const name=sprite([b.n,(b.dom?b.dom+(b.equip?' · ':''):'')+(b.equip?'Equipment: '+eqShort(b.equip):(b.ours?'Our label':''))],{s:Math.max(7,W*1.15),f:50,col:b.col,max:2});name.position.set(0,T.top+0.4,0);g.add(name);T.name=name});
 // ---------- roads ----------
 const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemetry:'#F472B6',join:'#F8FAFC'};const RD=[];
@@ -61,9 +61,9 @@ const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemet
  const tube=new THREE.Mesh(new THREE.TubeGeometry(c,40,e.k==='flow'?0.18:0.1,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:e.k==='flow'?0.95:0.8}));scene.add(tube);
  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.42,1,12),new THREE.MeshBasicMaterial({color:col}));tip.position.copy(c.getPoint(0.97));tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),c.getTangent(0.97).normalize());scene.add(tip);
  const lb=sprite([e.l],{s:6.4,f:38,fg:col,bg:'rgba(10,13,19,.8)',max:1});lb.position.copy(c.getPoint(0.5)).add(new THREE.Vector3(0,0.5,0));scene.add(lb);
- if(e.n){const bd=badge(e.n,col);bd.position.copy(c.getPoint(e.k==='flow'&&!blocked?0.5:0.35)).add(new THREE.Vector3(0,2.3,0));scene.add(bd)}
+ let bd=null;if(e.n){bd=badge(e.n,col);bd.position.copy(c.getPoint(e.k==='flow'&&!blocked?0.5:0.35)).add(new THREE.Vector3(0,2.3,0));scene.add(bd)}
  const dots=[];for(let i=0;i<(e.k==='flow'?3:2);i++){const s=new THREE.Mesh(new THREE.SphereGeometry(e.k==='flow'?0.28:0.2,10,8),new THREE.MeshBasicMaterial({color:col}));scene.add(s);dots.push({s,u:i/3})}
- RD.push({e,c,dots,tube})});
+ RD.push({e,c,dots,tube,tip,lb,bd:e.n?bd:null})});
 // districts (combined view)
 (DATA.districts||[]).forEach(d=>{const w=d.box[2]*U,h=d.box[3]*U;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:d.col,transparent:true,opacity:.07}));p.rotation.x=-Math.PI/2;p.position.set((d.box[0]+d.box[2]/2)*U,0.02,(d.box[1]+d.box[3]/2)*U);scene.add(p);
  const lb=sprite([d.n,d.sub||''],{s:14,f:56,col:d.col,max:2});lb.position.set(d.box[0]*U+7.5,0.2,d.box[1]*U+1);lb.center.set(0.5,0);scene.add(lb)});
@@ -71,7 +71,7 @@ const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemet
 const bb=new THREE.Box3();Object.values(B).forEach(T=>{bb.expandByPoint(new THREE.Vector3(T.x-T.W,0,T.z-T.D));bb.expandByPoint(new THREE.Vector3(T.x+T.W,T.top+3,T.z+T.D))});
 const gw=bb.max.x-bb.min.x+26,gd=bb.max.z-bb.min.z+26;const gp=new THREE.Mesh(new THREE.BoxGeometry(gw,0.6,gd),new THREE.MeshStandardMaterial({color:'#1B2433'}));gp.position.set((bb.min.x+bb.max.x)/2,-0.3,(bb.min.z+bb.max.z)/2);scene.add(gp);
 gp.add(new THREE.LineSegments(new THREE.EdgesGeometry(gp.geometry),new THREE.LineBasicMaterial({color:'#2A3350'})));
-if(DATA.ground){const gl=sprite(['Ground: '+DATA.ground.n],{s:16,f:46,col:'#64748B',max:1});gl.position.set(bb.min.x-6,0.1,bb.min.z-9);gl.center.set(0,0);scene.add(gl)}
+let GLS=null;if(DATA.ground){const gl=sprite(['Ground: '+DATA.ground.n],{s:16,f:46,col:'#64748B',max:1});gl.position.set(bb.min.x-6,0.1,bb.min.z-9);gl.center.set(0,0);scene.add(gl);GLS=gl}
 // ---------- camera ----------
 function hdrH(){return document.querySelector('header').offsetHeight}
 let F=null;function fly(p,t,anim){if(!anim){camera.position.copy(p);controls.target.copy(t);controls.update();return}F={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,k:0}}
@@ -84,20 +84,20 @@ function focusB(T){const b=new THREE.Box3(new THREE.Vector3(T.x-T.W,0,T.z-T.D),n
 const card=document.getElementById('card');let SEL=null,roomLabels=[];
 function qFor(R){const Q=(DATA.questions||{}).items||[];return Q.filter(q=>q.rooms.some(x=>x.b===R.T.b.id&&x.f===R.fl.f.id&&R.r.n.startsWith(x.r))).map(q=>q.q)}
 function roomHtml(R){const r=R.r;const qs=qFor(R);return `<div class="opt on" id="rm${R.i}"><span class="n">${esc(r.n)}</span> <span class="g">(${esc(r.src)})</span>
- <div style="margin-top:4px">${whenTag(r.w||'always')}</div>${r.s?`<div class="uc ${r.s}">For this agent: <b>${r.s.toUpperCase()}</b>${r.uw?' · '+esc(r.uw):''}${r.ux?' <span class="g">('+esc(r.ux)+')</span>':''}</div>`:''}<div class="io"><span>In</span>${esc(r.i)}<span>Runs</span>${esc(r.run)}<span>Out</span>${esc(r.out)}<span>Why</span>${esc(r.y||'')}<span>Without</span>${esc(r.wo||'')}${r.ex?`<span>✓ Positive</span>${esc(r.ex)}`:''}${r.exn?`<span>✗ Negative</span>${esc(r.exn)}`:''}</div>${r.m?`<div class="w">Method: ${esc(r.m)}</div>`:''}${r.idx&&r.idx.length?`<div class="g">Index: ${esc(r.idx.join(', '))}</div>`:''}${qs.length?`<div class="qs"><b>Interview questions this room answers</b>${qs.map(q=>`<div>• ${esc(q)}</div>`).join('')}</div>`:''}</div>`}
+ <div style="margin-top:4px">${whenTag(r.w||'always')}</div>${techLine(R)}${r.s?`<div class="uc ${r.s}">For this agent: <b>${r.s.toUpperCase()}</b>${r.uw?' · '+esc(r.uw):''}${r.ux?' <span class="g">('+esc(r.ux)+')</span>':''}</div>`:''}<div class="io"><span>In</span>${esc(r.i)}<span>Runs</span>${esc(r.run)}<span>Out</span>${esc(r.out)}<span>Why</span>${esc(r.y||'')}<span>Without</span>${esc(r.wo||'')}${r.ex?`<span>✓ Positive</span>${esc(r.ex)}`:''}${r.exn?`<span>✗ Negative</span>${esc(r.exn)}`:''}</div>${r.m?`<div class="w">Method: ${esc(r.m)}</div>`:''}${r.idx&&r.idx.length?`<div class="g">Index: ${esc(r.idx.join(', '))}</div>`:''}${qs.length?`<div class="qs"><b>Interview questions this room answers</b>${qs.map(q=>`<div>• ${esc(q)}</div>`).join('')}</div>`:''}</div>`}
 function optsHtml(f){const O=(DATA.options||{})[f.idx];if(!O)return '';const lab={on:'ON',next:'NEXT',off:'OFF'};
  return `<details><summary>All official options for ${esc(f.idx)} (${O.length}): on, next, off for the RCA use case</summary>`+O.map(o=>`<div class="opt ${o.s}"><span class="s ${o.s}">${lab[o.s]}</span><span class="n">${esc(o.n)}</span>${o.w?`<div class="w">${esc(o.w)}</div>`:''}</div>`).join('')+'</details>'}
 function homes(f){const H=(f.idx_rows||[]);return H.length?`<div class="meta"><b>Index rows homed here:</b> ${H.map(esc).join(' · ')}</div>`:''}
 function openCard(T,R){SEL=T;const b=T.b;card.innerHTML=`<button class="btn x" aria-label="Close">✕</button><h2>${esc(b.n)}</h2>${b.dom?`<div class="meta"><i class="sw" style="background:${b.col}"></i><b>Area:</b> ${esc(b.dom)}</div>`:''}${b.ours?'<div class="meta">Our label</div>':''}${b.equip?`<div class="meta"><b>Equipment:</b>${eqList(b.equip)}</div>`:''}`+
  roadsHtml(b.id)+T.floors.map(fl=>`<h3>${fl.f.col?`<i class="sw" style="background:${fl.f.col}"></i>`:''}Floor ${esc(fl.f.idx&&fl.f.idx!==fl.f.id?fl.f.idx:(fl.f.idx||''))} ${esc(fl.f.n)} <span class="g">(${esc(fl.f.src)})</span></h3>`+homes(fl.f)+fl.rooms.map(roomHtml).join('')+optsHtml(fl.f)).join('');
  card.hidden=false;card.scrollTop=0;document.body.classList.add('carded');card.querySelector('.x').onclick=closeCard;
- Object.values(B).forEach(t=>t.floors.forEach(fl=>fl.glass.material.opacity=t===T?0.16:0.05));
+  Object.values(B).forEach(t=>t.floors.forEach(fl=>fl.glass.material.opacity=t===T?0.16:0.05));applySw();
  
  if(R)hlRoom(R)}
 function roadsHtml(id){const E=(DATA.roads||[]).filter(e=>e.f===id||e.t===id);if(!E.length)return '';const nm=k=>B[k]?B[k].b.n:k;
  return '<h3>Roads</h3>'+E.map(e=>`<div class="meta">${e.f===id?'→ Out to <b>'+esc(nm(e.t))+'</b>':'← In from <b>'+esc(nm(e.f))+'</b>'}: ${esc(e.l)}</div>`).join('')}
 function hlRoom(R){const el=card.querySelector('#rm'+R.i);if(el){el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.classList.remove('hl'),1800)}R.lit=2}
-function closeCard(){card.hidden=true;document.body.classList.remove('carded');SEL=null;roomLabels.forEach(s=>s.parent.remove(s));roomLabels=[];Object.values(B).forEach(t=>t.floors.forEach(fl=>fl.glass.material.opacity=t.b.ours?0.05:0.08))}
+function closeCard(){card.hidden=true;document.body.classList.remove('carded');SEL=null;roomLabels.forEach(s=>s.parent.remove(s));roomLabels=[];Object.values(B).forEach(t=>t.floors.forEach(fl=>fl.glass.material.opacity=t.b.ours?0.05:0.08));applySw()}
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!card.hidden)closeCard();else if(document.body.classList.contains('focus'))setFocus(false)}});
 // ---------- city panel: ground, layout switch, road properties, city rules ----------
 const P=document.getElementById('city');
@@ -202,12 +202,43 @@ document.getElementById('help').onclick=()=>{ti=0;closeCard();pause();tourShow()
  (DATA.floorcats?'<div class="lg"><span class="g">Floor colours</span>'+DATA.floorcats.map(d=>`<span><i style="background:${d.col}"></i>${esc(d.n)}</span>`).join('')+'</div>':'')+'</details>';k.insertBefore(sp,k.firstChild)}
 if(DATA.usecase){const k=document.getElementById('key');const sp=document.createElement('span');sp.innerHTML='<i style="background:#1A1F2B;outline:1px solid #5B6475"></i>Dark: off for this agent';k.insertBefore(sp,document.getElementById('help'))}
 let seen=false;try{seen=!!localStorage.getItem('cityTour')}catch(e){}if(!seen)setTimeout(()=>{ti=0;tourShow()},600);
+
+// ---------- switches: a family or technology switched off turns its rooms dark; rooms stay in place ----------
+const FAMS=DATA.switches||[],CLOUD='Cloud (AWS)';let SWS={};try{SWS=JSON.parse(localStorage.getItem('jaSw')||'{}')||{}}catch(e){}
+const ROADK=[['call','Calls and data'],['approve','Approval'],['loop','Feedback'],['telemetry','Telemetry'],['join','Joins']].filter(k=>(DATA.roads||[]).some(e=>e.k===k[0]));
+const swOn=k=>SWS[k]!==false,TSRC={};FAMS.forEach(F=>F.techs.forEach(t=>TSRC[t.n]=t.src));
+const roomOn=R=>!R.r.fam||(swOn('f:'+R.r.fam)&&swOn('t:'+R.r.tech));
+function techLine(R){const r=R.r;if(!r.tech)return '';const cl=swOn('f:'+CLOUD);const ro=cl?(r.aws||r.dflt):(r.dflt||r.aws);
+ return `<div class="g" style="margin-top:4px"><b>Technology:</b> ${esc(r.tech)} (${esc(TSRC[r.tech]||'')}) · ${esc(r.fam)}${ro?` · <b>Runs on:</b> ${esc(ro)}${cl&&r.aws&&r.aws!==r.dflt?' (AWS)':''}`:''}${roomOn(R)?'':' · <b>Switched off</b>'}</div>`}
+function darken(R,d){if(!!R.dark===d)return;R.dark=d;R.mats.forEach(m=>{if(!m.userData.o)m.userData.o={c:m.color.clone(),op:m.opacity};const o=m.userData.o;if(d){m.color.set(m.map?'#2A2F3A':'#151A24');m.opacity=Math.min(o.op,m.map?0.35:0.3)}else{m.color.copy(o.c);m.opacity=o.op}m.needsUpdate=true})}
+function applySw(){let off=0;ROOMS.forEach(R=>{const d=!roomOn(R);darken(R,d);if(d)off++});
+ Object.values(B).forEach(T=>{const rs=T.floors.flatMap(f=>f.rooms),all=rs.length&&rs.every(R=>R.dark);T.dark=all;if(T.name){T.name.material.opacity=all?0.25:1;T.name.material.transparent=true}
+  if(T.roof){const m=T.roof.material;if(!m.userData.o)m.userData.o={c:m.color.clone(),e:m.emissive.clone()};m.color.copy(all?new THREE.Color('#151A24'):m.userData.o.c);m.emissive.copy(all?new THREE.Color('#000000'):m.userData.o.e)}});
+ const cl=swOn('f:'+CLOUD);gp.material.color.set(cl?'#1B2433':'#0C0F16');if(GLS){GLS.material.opacity=cl?1:0.3;GLS.material.transparent=true}
+ RD.forEach(r=>{const k=r.e.k,shown=k==='flow'||swOn('r:'+k);const A=B[r.e.f],Z=B[r.e.t];const dim=(A&&A.dark)||(Z&&Z.dark)||(SEL&&r.e.f!==SEL.b.id&&r.e.t!==SEL.b.id);
+  [r.tube,r.tip,r.lb].forEach(o=>o.visible=shown);if(r.bd)r.bd.visible=shown&&!dim;r.dots.forEach(d=>d.s.visible=shown&&!dim);
+  r.tube.material.opacity=dim?0.12:(k==='flow'?0.95:0.8);r.tip.material.transparent=true;r.tip.material.opacity=dim?0.15:1;r.lb.material.opacity=dim?0.15:1;r.lb.material.transparent=true});
+ const J=document.getElementById('journey');if(J){J.querySelectorAll('li[data-r]').forEach(li=>{li.hidden=!!ROOMS[+li.dataset.r].dark});J.querySelectorAll('ol').forEach(ol=>{const h=ol.previousElementSibling;const any=[...ol.children].some(li=>!li.hidden);ol.hidden=!any;if(h&&h.tagName==='H3')h.hidden=!any});
+  const nt=document.getElementById('swNote');if(nt){nt.hidden=!off;nt.textContent=`Switched off: ${off} room${off>1?'s':''} hidden. Turn them back on with the switches at the top.`}}
+ const sc=document.getElementById('swCount');if(sc)sc.textContent=off?`${ROOMS.length-off} of ${ROOMS.length} rooms lit`:`All ${ROOMS.length} rooms lit`;
+ document.querySelectorAll('#sw [data-k]').forEach(b=>b.setAttribute('aria-pressed',swOn(b.dataset.k)?'true':'false'));
+ if(SEL&&!card.hidden){card.querySelectorAll('.opt[id^=rm]').forEach(el=>{const R=ROOMS[+el.id.slice(2)];el.style.opacity=R&&R.dark?0.45:1})}}
+(function(){const el=document.getElementById('sw');if(!el||!FAMS.length)return;const cnt=f=>ROOMS.filter(R=>R.r.fam===f).length,tcnt=t=>ROOMS.filter(R=>R.r.tech===t).length;
+ const chip=(k,n,c)=>`<button class="btn sc" data-k="${esc(k)}" aria-pressed="true">${esc(n)}${c!=null?` <span class="g">${c}</span>`:''}</button>`;
+ const fams=FAMS.filter(F=>cnt(F.n)||F.n===CLOUD);
+ el.innerHTML=`<div class="swr"><span class="g swl">Switches</span>${fams.map(F=>chip('f:'+F.n,F.n,F.n===CLOUD?null:cnt(F.n))).join('')}<button class="btn" id="swAll">All on</button><span class="g" id="swCount"></span></div>`+
+  `<details class="swd"><summary>Technologies and connectors</summary>${fams.map(F=>{const ts=F.techs.filter(t=>tcnt(t.n));return ts.length?`<div class="swr"><span class="g swl">${esc(F.n)}</span>${ts.map(t=>chip('t:'+t.n,t.n,tcnt(t.n))).join('')}</div>`:''}).join('')}`+
+  (ROADK.length?`<div class="swr"><span class="g swl">Connectors</span>${ROADK.map(k=>chip('r:'+k[0],k[1])).join('')}<span class="g">The request path always shows. Tap a building to see only its connectors.</span></div>`:'')+
+  `<div class="g">Off: the rooms go dark but stay in place. Cloud (AWS) off: the ground goes dark and each room's "Runs on" shows the default technology instead of the AWS service. Sources: AWS product categories, OpenAI (A practical guide to building agents), Anthropic, AWS Well-Architected, OpenTelemetry, FinOps Foundation.</div></details>`;
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;if(swOn(k))SWS[k]=false;else delete SWS[k]}else if(e.target.id==='swAll')SWS={};else return;
+  try{localStorage.setItem('jaSw',JSON.stringify(SWS))}catch(x){}applySw();if(SEL&&!card.hidden){const T=SEL,st=card.scrollTop;openCard(T);card.scrollTop=st}})})();
+applySw();
 // ---------- loop ----------
 let LT=0;(function tick(){requestAnimationFrame(tick);if(document.hidden)return;const now=performance.now()/1000,dt=LT?Math.min(0.25,now-LT):0.016;LT=now;
  if(F){F.k=Math.min(1,F.k+dt*2.2);const e=1-Math.pow(1-F.k,3);camera.position.lerpVectors(F.p0,F.p1,e);controls.target.lerpVectors(F.t0,F.t1,e);if(F.k>=1)F=null}
  {const near=camera.position.distanceTo(controls.target)<45;BADGES.forEach(b=>{b.material.opacity=near?0.12:1;b.material.transparent=true})}
  RD.forEach(r=>r.dots.forEach(d=>{d.u=(d.u+dt*(r.e.k==='flow'?0.22:0.15))%1;d.s.position.copy(r.c.getPoint(d.u))}));
- ROOMS.forEach(R=>{const sd=R.mats[0],tx=R.mats.slice(1);if(R.lit>0){R.lit-=dt;const k=0.45+0.3*Math.sin(now*10);sd.emissive.set('#FFFFFF').multiplyScalar(k);tx.forEach(m=>{m.emissiveIntensity=2.4+Math.sin(now*10);m.emissive.set('#FFFFFF')});R.m.scale.set(1.06,1.15,1.06)}else{sd.emissive.copy(R.base).multiplyScalar(0.8+0.35*Math.sin(now*1.6+R.i));tx.forEach(m=>{m.emissiveIntensity=0.35;m.emissive.set('#000000')});R.m.scale.set(1,1,1)}});
+ ROOMS.forEach(R=>{const sd=R.mats[0],tx=R.mats.slice(1);if(R.dark){sd.emissive.set('#000000');tx.forEach(m=>{m.emissiveIntensity=0;m.emissive.set('#000000')});R.m.scale.set(1,1,1);return}if(R.lit>0){R.lit-=dt;const k=0.45+0.3*Math.sin(now*10);sd.emissive.set('#FFFFFF').multiplyScalar(k);tx.forEach(m=>{m.emissiveIntensity=2.4+Math.sin(now*10);m.emissive.set('#FFFFFF')});R.m.scale.set(1.06,1.15,1.06)}else{sd.emissive.copy(R.base).multiplyScalar(0.8+0.35*Math.sin(now*1.6+R.i));tx.forEach(m=>{m.emissiveIntensity=0.35;m.emissive.set('#000000')});R.m.scale.set(1,1,1)}});
  if(on&&WALK.length){if(si<0)step();else{const S=WALK[si];if(from&&hold===0){mt+=dt/MOVE;const k=Math.min(1,mt),to=rp(S.R),p=from.clone().lerp(to,k);const far=from.distanceTo(to)>3;if(far)p.y+=Math.sin(k*Math.PI)*4;pk.position.copy(p);if(k>=1){show(si);hold=1e-6}}else{hold+=dt;pk.scale.setScalar(1+0.12*Math.sin(now*8));if(hold>HOLD)step()}}}
  controls.update();renderer.render(scene,camera)})();
 resize();setTimeout(resize,300);// ---------- the journey below the city: every room, in the order the request reaches its building ----------
@@ -220,11 +251,11 @@ resize();setTimeout(resize,300);// ---------- the journey below the city: every 
   if(id!==prev){if(prev)html+='</ol>';visits[id]=(visits[id]||0)+1;const again=visits[id]>1;
    html+=`<h3 style="--b:${T.b.col}">${esc(T.b.n)}${again?' <span class="g">(back again)</span>':''}${ONPATH.has(id)?'':' <span class="g">(not on this request\'s path: used by other requests)</span>'} <span class="g">· ${esc(T.b.dom||'')}${!again&&T.b.equip?' · Equipment: '+esc(T.b.equip.split(' | ').join('; ')):''}</span></h3><ol>`;prev=id}
   n++;const x=r.r,f=r.fl.f,k=kindOf(x.w||'always'),tg=W[k];const cond=k==='always'?'':esc((x.w||'').replace(/^(if|alt): /,''));
-  html+=`<li><span class="num">${n}</span><div><span class="t">${esc(x.n)}</span><span class="wt" style="background:${tg[1]}">${tg[0]}</span>${x.s&&x.s!=='on'?` <span class="wt" style="background:#5B6475;color:#fff">${x.s.toUpperCase()}</span>`:''}
+  html+=`<li data-r="${r.i}"><span class="num">${n}</span><div><span class="t">${esc(x.n)}</span><span class="wt" style="background:${tg[1]}">${tg[0]}</span>${x.s&&x.s!=='on'?` <span class="wt" style="background:#5B6475;color:#fff">${x.s.toUpperCase()}</span>`:''}
    <div class="part">Part of <b>${esc(T.b.n)}</b> › ${esc(f.idx&&f.idx!==f.id?f.idx+' ':'')}${esc(f.n)}</div><div class="fl">source: ${esc(x.src)}${cond?' · when: '+cond:''}</div>
    <div class="kv"><b>What it does</b><span>${esc(x.run)}</span><b>Why</b><span>${esc(x.y||'')}</span><b>In</b><span>${esc(x.i)}</span><b>Out</b><span>${esc(x.out)}</span>${x.ex?`<b class="ok">✓ Positive</b><span class="ex">${esc(x.ex)}</span>`:''}${x.exn?`<b class="no">✗ Negative</b><span class="exn">${esc(x.exn)}</span>`:''}</div></div></li>`});
  if(prev)html+='</ol>';
- html+='<a class="up" href="#" id="backUp">↑ Back to the 3D city</a>';J.innerHTML=html;
+ html+='<p class="lede" id="swNote" hidden></p><a class="up" href="#" id="backUp">↑ Back to the 3D city</a>';J.innerHTML=html;applySw();
  const top=()=>scrollTo({top:0,behavior:'smooth'});document.getElementById('backUp').onclick=e=>{e.preventDefault();top()};
  const tj=document.getElementById('toJourney');if(tj)tj.onclick=()=>J.scrollIntoView({behavior:'smooth'});
 })();

@@ -44,7 +44,11 @@ ok({('B6','aA'),('aD','B7'),('B7','B9'),('aD','B11'),('aD','B10'),('aD','B8'),('
 for nm,v in (('one',city),('agentic',ag),('app',sdv),('both',bo)):
     ids={b['id'] for b in v['buildings']}
     ok(all(r['f'] in ids and r['t'] in ids for r in v['roads']),f'{nm} city: all {len(v["roads"])} connectors land on real buildings')
-ok({('B','E'),('C','E'),('D','E'),('F','E')}<={(r['f'],r['t']) for r in ag['roads']},'agentic city: Guardrails, Routing, Agent and Evaluator each call the Augmented LLM')
+tw0=data('atlas-tower.html',r'const DATA=(.*?);</script>')
+ok(any(r['f']=='D' and r['t']=='E' and all(w in r['l'] for w in ('screens','routing','agent','evaluator')) for r in ag['roads']),'agentic city: one merged road to the Augmented LLM names all four callers (screens, routing, agent, evaluator)')
+for nm,v in (('one',city),('agentic',ag),('app',sdv),('side by side',bo),('tower',tw0)):
+    R=[r for b in v['buildings'] for f in b['floors'] for r in f['rooms']]
+    ok(v.get('switches') and all(r.get('fam') and r.get('tech') and (r.get('aws') or r.get('dflt')) for r in R),f'switches: {nm} view has switches and all {len(R)} rooms carry a family, a technology and a runs-on')
 
 cols={}
 for v in (city,ag,sdv,bo):

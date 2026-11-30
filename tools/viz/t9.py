@@ -43,7 +43,7 @@ OPSN = {
  'X4':[("6·2 Least privilege",ON),("6·9 AI management system: NIST AI RMF, ISO/IEC 42001",ON)],
 }
 TRIGGER=("T","Trigger and interface",'A1 · AWS EventBridge · 6·1',"A user's message, an event or a schedule","A run with an id → 1",
- "Every run needs a clear start and an id",[("A command from, or interactive discussion with, the human user","A1"),("Event trigger (webhook or event): our label","DC"),("Scheduled trigger: our label","DC")],[])
+ "Every run needs a clear start and an id",[("A command from, or interactive discussion with, the human user","A1"),("Event-driven architecture style (Azure Architecture Center)","Z2"),("Kubernetes CronJob (Kubernetes)","K1")],[])
 SDN['T']=[("2·1 Client: web app, mobile app, CLI",ON),("2B·2 Synchronous vs asynchronous: event-driven start",ON),("2B·6 Publish-subscribe: event fan-out",ON)]
 CLN['T']=[('gw',ON)]; APPN['T']="The chat widget starts a run with a case id"
 ROWS=[('Trigger',[TRIGGER]),('Agent journey: request to result',generic(JOURNEY)),('Across every step',generic(CROSS))]
