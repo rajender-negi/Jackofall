@@ -7,7 +7,7 @@ Q = [
  ('RAG chatbot gives fluent but wrong answers', 'B', [('aD', '1·10', 'Retrieval evals'), ('aF', '1·12', 'Verify'), ('aF', '1·12', 'Allow')], []),
  ('AI agent keeps calling the wrong tool', 'A', [('aD', '1·9', 'Poka-yoke'), ('aD', '1·9', 'Tool safeguards')], ['X2']),
  ('Why can LLM training be parallel', 'OUT', [], []),
- ('Standardize LLM access for multiple teams', 'B', [('B4', 'aigw', 'Token rate limiting'), ('B4', 'aigw', 'Backend load balancing'), ('B4', 'aigw', 'Emit token metrics'), ('aE', '1·6', 'An LLM')], []),
+ ('Standardize LLM access for multiple teams', 'B', [('B4', 'aigw', 'Token rate limiting'), ('B4', 'aigw', 'Load balancer'), ('B4', 'aigw', 'Token metrics'), ('aE', '1·6', 'An LLM')], []),
  ('Can smaller models improve AI systems', 'A', [('aD', '1·5', 'Optimize'), ('aE', 'models', 'Open-weight')], []),
  ('Eval scores are high, but users still complain', 'A', [('OPS1', 'evalgate', 'Capability'), ('B13', 'signals', 'Traces')], ['X1']),
  ('Measure LLM latency in a chat app', 'B', [('B13', 'aiperf', 'Time to first token')], []),

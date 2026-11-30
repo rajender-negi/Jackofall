@@ -26,8 +26,8 @@ SRC5 = [
 ]
 # (category, options, where to get it, on[(t,tag)], off[(name, why, tag, next?)])
 ROWS = [
- ("Frontier models (API)","Claude (Anthropic), GPT (OpenAI), Gemini (Google), Grok (xAI)","Vendor APIs; Claude also on Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, Microsoft Foundry [R5]",
-  [("Best accuracy with no models to run; pick a model size per step","O1")],[("Data leaves your network","use a cloud-hosted route (Bedrock, Foundry, Agent Platform) or approved vendors","N1")]),
+ ("Frontier models (API)","Claude (Anthropic), GPT (OpenAI), Gemini (Google), Grok (xAI)","Vendor APIs; Claude also on Amazon Bedrock, Claude Platform on AWS, Gemini Enterprise Agent Platform, Microsoft Foundry [R5]",
+  [("Best accuracy with no models to run; pick a model size per step","O1")],[("Data leaves your network","check where each route processes data: Amazon Bedrock runs in AWS; Claude Platform on AWS is operated by Anthropic; Foundry offers Azure-hosted or Anthropic-hosted","N1")]),
  ("Open-weight models","Thousands of models on the Hugging Face Hub","huggingface.co/models [H1]; run locally with Ollama",
   [("Data must stay inside; fine-tuning; cost at high volume","H1")],[("You run and scale the GPUs","must match frontier models on your evals first","A4")]),
  ("Agent frameworks and SDKs","LangGraph and Deep Agents (LangChain), OpenAI Agents SDK, Microsoft Agent Framework, Google ADK, CrewAI, LlamaIndex Workflows, Mastra [L2]; Claude Agent SDK [R1]; smolagents [H2]","GitHub and each publisher's docs",
@@ -38,7 +38,7 @@ ROWS = [
   [("Vendor and official servers, pinned to a version","W1")],[("Unvetted community servers","supply-chain risk","W1")]),
  ("Agent interoperability","MCP for agent-to-tool; Agent2Agent (A2A) protocol for agent-to-agent, a Linux Foundation project [LF1]","modelcontextprotocol.io; github.com/a2aproject",
   [("MCP: agent-to-tool, for every system the agent reads or acts on","M2"),("A2A: agent-to-agent, for agents built by other teams","LF1")],[("Custom integrations per system","every change breaks something","M2")]),
- ("Open-source RCA agents","HolmesGPT (CNCF Sandbox, October 2025) [H3]; K8sGPT (CNCF Sandbox, December 2023) [K8]","GitHub",
+ ("Open-source agents","HolmesGPT (CNCF Sandbox, October 2025) [H3]; K8sGPT (CNCF Sandbox, December 2023) [K8]","GitHub",
   [("Learn from them, or adopt for Kubernetes and Prometheus incidents","H3")],[("Adopt as is","check they reach your own data and meet your guardrails; run them on your evals first","A4")]),
  ("Datasets and eval assets","Hugging Face datasets; public agent benchmarks","huggingface.co/datasets [H1]",
   [("20 to 50 tasks drawn from real failures","A4"),("Public benchmarks to compare models","H1")],[("Public benchmarks alone","do not reflect your own cases","A4")]),

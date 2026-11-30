@@ -21,7 +21,7 @@ CITY = dict(
         dict(id='X2', n='Writing effective tools for agents', src=A, applies='1·9 Tools', note='Build a prototype, run an evaluation, improve the tools'),
         dict(id='X3', n='Stopping conditions', src=f'{A}, {O}', applies='Agent building', note='Maximum number of iterations or turns'),
         dict(id='X4', n='OWASP Top 10 for Agentic Applications · MCP Security Best Practices', src='OWASP, MCP', applies='every building',
-             note='Each ASI risk is enforced by a room: ASI01 → Tool safeguards and untrusted tool output; ASI02 → Poka-yoke your tools; ASI09 → Output validation; ASI10 → High-risk actions')],
+             note='Our mapping, not OWASP\'s: each ASI risk is enforced by a room: ASI01 → Tool safeguards and untrusted tool output; ASI02 → Poka-yoke your tools; ASI09 → Output validation; ASI10 → High-risk actions')],
  buildings=[
   dict(id='A', n='T · Trigger and interface', col='#F2A7C3', pos=(0, 0), floors=[
    dict(id='T', n='Trigger and interface', idx='T', src=f'Our label. Source wording: {A}', rooms=[
@@ -72,7 +72,7 @@ CITY = dict(
     R('Retrieval evals: recall@20, top-20-chunk retrieval failure rate', 'Anthropic', 'Test queries with known answers', 'Measure how often the right chunk is in the top 20', 'A retrieval quality score')]),
    dict(id='1·11', n='Memory', idx='1·11', src=A, rooms=[
     R('Memory', A, 'Results, plans, decisions', 'Stored', 'State for the next step')])]),
-  dict(id='E', n='Augmented LLM', col='#5EEAD4', pos=(3.6, -1.35), equip='AWS: Amazon Bedrock, Claude Platform on AWS | Azure: Microsoft Foundry | Google Cloud: Google Cloud\'s Agent Platform | Self-managed or other: Claude API (Anthropic), open-weight models (for example with Ollama)', floors=[
+  dict(id='E', n='Augmented LLM', col='#5EEAD4', pos=(3.6, -1.35), equip='AWS: Amazon Bedrock, Claude Platform on AWS | Azure: Microsoft Foundry | Google Cloud: Gemini Enterprise Agent Platform (Claude on Google Cloud) | Self-managed or other: Claude API (Anthropic), open-weight models (for example with Ollama)', floors=[
    dict(id='1·6', n='Augmented LLM', idx='1·6', src=A, rooms=[
     R('An LLM enhanced with augmentations such as retrieval, tools, and memory', A, 'A model call from Guardrails, Routing, Agent or Evaluator', 'The LLM reasons', 'A tool call, a query, or an answer')])]),
   dict(id='F', n='Evaluator', col='#C4B5FD', pos=(5.2, 0), floors=[

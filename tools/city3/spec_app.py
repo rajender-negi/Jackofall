@@ -52,14 +52,15 @@ CITY = dict(
    F('goff', 'Gateway Offloading', AZ, [
     R('TLS termination', AZ, 'An encrypted request', 'Decrypted at the gateway', 'A plain request inside'),
     R('Authentication', AZ, 'A token', 'Validated with the Identity provider', 'An identity, or 401'),
-    R('Rate Limiting (Azure) · Throttling (AWS)', f'{AZ}, {AWS}', 'A request', 'Counted against a limit', 'Allow, or 429', 'Token bucket (AWS) · Leaky bucket · Fixed window · Sliding window', idx=['2·5', '2B·20']),
-    R('Gatekeeper', AZ, 'A request', 'Validated against schema and policy', 'A clean request, or 400', idx=['2·6']),
+    R('Throttling (Azure, AWS)', f'{AZ}, {AWS}', 'A request', 'Counted against the caller\'s limit (the client-side counterpart is the Rate Limiting pattern, Azure)', 'Allow, or 429', 'Token bucket (AWS) · Leaky bucket · Fixed window · Sliding window', idx=['2·5', '2B·20']),
     R('API caching', AWS, 'A repeat request', 'Served from the gateway cache', 'A fast response')]),
+   F('gk', 'Gatekeeper', AZ, [
+R('Gatekeeper', AZ, 'A request', 'Validated against schema and policy', 'A clean request, or 400', idx=['2·6'])]),
    F('aigw', 'AI gateway', 'Azure, Google Cloud, AWS', [
     R('Token rate limiting and quotas', AZ, 'A model call from a team', 'Tokens counted against the team quota', 'Allowed, or 429'),
     R('Semantic caching', AZ, 'A prompt similar to an earlier one', 'Answered from the semantic cache', 'A cached response, no model call'),
-    R('Backend load balancing and circuit breaker', AZ, 'A model call', 'Spread across model endpoints; a failing endpoint is skipped', 'A healthy model endpoint'),
-    R('Emit token metrics', AZ, 'Each model call', 'Token use recorded per team and model', 'Cost and usage per team')]),
+    R('Load balancer · Circuit breaker', AZ, 'A model call', 'Spread across model endpoints; a failing endpoint is skipped', 'A healthy model endpoint'),
+    R('Token metrics (emit token metric policy)', AZ, 'Each model call', 'Token use recorded per team and model', 'Cost and usage per team')]),
    F('gagg', 'Gateway Aggregation', AZ, [
     R('Aggregate calls', AZ, 'One client request', 'Fans out to several services', 'One combined response')])]),
   dict(id='B5', n='Identity provider', col='#FCA5A5', pos=(3, -1.35), equip='AWS: Amazon Cognito, AWS IAM, AWS Secrets Manager | Azure: Microsoft Entra ID, Azure Key Vault | Google Cloud: Identity Platform, Identity and Access Management (IAM), Secret Manager | Self-managed or other: Keycloak, Okta, Auth0, Clerk, HashiCorp Vault', floors=[
@@ -84,7 +85,7 @@ CITY = dict(
     R('Cache-Aside (Azure) · Lazy loading (AWS)', f'{AZ}, {AWS}', 'A read', 'On a miss, load from the database and fill the cache', 'The data'),
     R('Write-through', AWS, 'A write', 'Cache and database updated together', 'A consistent cache'),
     R('Adding TTL · eviction', AWS, 'An entry ages', 'Expired, or evicted (LRU)', 'Fresh data on the next read')], idx=['2·9', '2B·19'])]),
-  dict(id='B8', n='Messaging', col='#FDE68A', pos=(5.8, 1.45), equip='AWS: Amazon SQS (queue), Amazon SNS (pub/sub), Amazon Kinesis Data Streams and Amazon MSK (streaming), Amazon MQ (managed RabbitMQ) | Azure: Azure Service Bus (queues and topics), Azure Event Hubs (streaming) | Google Cloud: Cloud Tasks (queue), Pub/Sub (pub/sub), Google Cloud Managed Service for Apache Kafka (streaming) | Self-managed or other: RabbitMQ, Apache Kafka', floors=[
+  dict(id='B8', n='Messaging', col='#FDE68A', pos=(5.8, 1.45), equip='AWS: Amazon SQS (queue), Amazon SNS (pub/sub), Amazon Kinesis Data Streams and Amazon MSK (streaming), Amazon MQ (managed ActiveMQ and RabbitMQ) | Azure: Azure Service Bus (queues and topics), Azure Event Hubs (streaming) | Google Cloud: Cloud Tasks (queue), Pub/Sub (pub/sub), Google Cloud Managed Service for Apache Kafka (streaming) | Self-managed or other: RabbitMQ, Apache Kafka', floors=[
    F('mq', 'Message queue', AWS, [
     R('Competing Consumers', AZ, 'A message', 'One of many consumers takes it', 'Processed once'),
     R('Queue-Based Load Leveling · Priority Queue', AZ, 'A burst of work', 'Buffered; high priority first', 'A steady load', idx=['2B·11']),
@@ -115,7 +116,7 @@ CITY = dict(
     R('Storage classes · Lifecycle rules (AWS) · Access tiers (Azure)', f'{AWS}, {AZ}', 'An object ages', 'Moved to a cheaper class', 'Lower cost')])]),
   dict(id='B11', n='Search index', col='#FBCFE8', pos=(8.6, 0), equip='AWS: Amazon OpenSearch Service | Azure: Azure AI Search | Google Cloud: Agent Search (formerly Vertex AI Search), Agent Retrieval (formerly Vector Search 2.0) | Self-managed: OpenSearch, Elasticsearch, pgvector (PostgreSQL), Qdrant, Weaviate | SaaS: Elastic Cloud, Pinecone, Weaviate Cloud', floors=[
    F('index', 'Indexing', AWS, [
-    R('Inverted index · Index Table (Azure)', f'Common term, {AZ}', 'Documents', 'Tokenized and indexed', 'Searchable data')], idx=['2B·17']),
+    R('Inverted index', 'Common term (OpenSearch, Elasticsearch)', 'Documents', 'Tokenized and indexed', 'Searchable data')], idx=['2B·17']),
    F('query', 'Query', AWS, [
     R('Full-text search · Vector search', AWS, 'A query', 'Ranked matching', 'Results')])]),
   dict(id='B12', n='Data processing', col='#A5B4FC', pos=(8.6, 1.45), equip='AWS: AWS Glue, Amazon EMR, Amazon Managed Service for Apache Flink, Amazon Redshift, AWS Lake Formation | Azure: Azure Data Factory, Azure Databricks, Microsoft Fabric, Azure Synapse Analytics | Google Cloud: Dataflow, Dataproc, BigQuery | Self-managed: Apache Spark, Apache Flink, Apache Airflow | SaaS: Databricks, Snowflake', floors=[
@@ -141,7 +142,7 @@ CITY = dict(
  order_note='The request path order is our framework; every name on it is official.',
 )
 W = [('B1', 'client', 'Web app'), ('B2', 'dns', 'Routing policies'), ('B2', 'cdn', 'Edge locations'), ('B3', 'hc', 'Health checks'), ('B3', 'l7', 'Round robin'),
-     ('B4', 'goff', 'TLS'), ('B4', 'goff', 'Authentication'), ('B5', 'authn', 'Federated'), ('B5', 'authz', 'OAuth'), ('B4', 'goff', 'Rate Limiting'), ('B4', 'goff', 'Gatekeeper'),
+     ('B4', 'goff', 'TLS'), ('B4', 'goff', 'Authentication'), ('B5', 'authn', 'Federated'), ('B5', 'authz', 'OAuth'), ('B4', 'goff', 'Throttling'), ('B4', 'gk', 'Gatekeeper'),
      ('B4', 'groute', 'Route by'), ('B6', 'stateless', 'Processes'), ('B6', 'resil', 'Timeouts'), ('B7', 'cstrat', 'Cache-Aside'), ('B9', 'part', 'Sharding'),
      ('B9', 'cons', 'CAP'), ('B9', 'repl', 'Read replicas'), ('B7', 'cstrat', 'Write-through'), ('B6', 'resil', 'Retry'), ('B6', 'resil', 'Idempotency'),
      ('B8', 'dtx', 'Transactional'), ('B8', 'mq', 'Competing'), ('B8', 'deliv', 'At-least-once'), ('B10', 'obj', 'Buckets'), ('B9', 'model', 'Relational'), ('B11', 'index', 'Inverted'),

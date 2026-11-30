@@ -76,7 +76,7 @@ G=[
 ('Raft','Consensus that progresses while a majority of servers is up. [RF]','2B·16'),
 ('Write-through / TTL','Cache updated with the database / keys expire after a set time. [CB]','2B·19'),
 ('LRU eviction (Redis)','When memory is full, drop the least recently used keys. [RD]','2B·19'),
-('Thundering herd','Many simultaneous cache misses hit the database at once. [CB]','2B·19'),
+('Thundering herd','Many simultaneous cache misses hit the database at once; add randomness to TTLs and prewarm the cache. [CB]','2B·19'),
 ('Token bucket','Rate refills tokens, burst is bucket size; excess gets 429. [TB]','2B·20'),
 ('Backoff with jitter','Wait longer after each retry, with randomness to spread retries. [BJ]','2B·21'),
 ('Horizontal vs vertical scaling','More Pods vs more CPU or memory per Pod. [HP]','2B·22'),

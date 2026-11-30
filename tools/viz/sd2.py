@@ -86,7 +86,7 @@ MSG = [
   [("None: the agent writes nothing","DC")],
   [("Transactional Outbox","event saved in the same transaction, published by a worker","OB"),("Saga with compensating transactions","only if the agent ever applies multi-step fixes","Z1")]),
  ("2B·11","Load leveling and priority",'Z1 "Queue-Based Load Leveling", "Priority Queue" · S2',
-  "Bursts of incidents","A steady rate the service can handle",
+  "Bursts of work","A steady rate the service can handle",
   "Overload causes cascading failure",
   [("This app: see 2·5 (count limits per run)","DC")],
   [("Queue-Based Load Leveling","absorb bursts of runs","Z1",N),("Priority Queue","severe incidents first","Z1",N)]),
@@ -133,7 +133,7 @@ CACHE = [
   "Repeated reads","Fast reads from memory",
   "Cut latency and load; risk serving stale data",
   [("This app: see 2·9 (no cache)","DC")],
-  [("Cache-aside (lazy loading)","fills on first read","CB"),("Write-through","cache updated with the database","CB"),("TTL on every key","limits staleness","CB"),("Redis maxmemory with allkeys-lru","only for non-evidence data such as product config","RD"),("Thundering herd guard","many misses hit the database at once","CB")]),
+  [("Cache-aside (lazy loading)","fills on first read","CB"),("Write-through","cache updated with the database","CB"),("TTL on every key","limits staleness","CB"),("Redis maxmemory with allkeys-lru","only for non-evidence data such as product config","RD"),("The thundering herd: add randomness to the TTL, prewarm the cache","many misses hit the database at once","CB")]),
 ]
 REL = [
  ("2B·20","Rate limiting algorithm",'TB "token bucket"',

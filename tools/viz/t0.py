@@ -57,7 +57,7 @@ arrow([(294,220),(358,y1+46)]); arrow([(294,365),(330,365),(330,y1+70),(358,y1+7
 # Zone C model provider
 zone(1380,120,580,300,'Model provider: approved vendor  2·11',RED,'#FCF3F3')
 box(1400,165,540,96,'Frontier model via vendor API',['Small model: routing, screening · capable model: Manager agent, Evaluator','Retries with backoff on 429 and 5xx'],'teal')
-box(1400,275,540,70,'Same models through your cloud (table 4)',["Amazon Bedrock · Microsoft Foundry · Google Cloud's Agent Platform"],'teal')
+box(1400,275,540,70,'Same models through your cloud (table 4)',["Amazon Bedrock · Microsoft Foundry · Gemini Enterprise Agent Platform (check where each processes data)"],'teal')
 box(1400,355,540,52,'Open-weight models self-hosted (vLLM, Ollama) where data must stay inside',[],'teal',ts=12.5)
 arrow([(1320,420),(1378,260)])
 # Zone D systems of record

@@ -23,7 +23,7 @@ L = {
  'Tool safeguards': ('always', 'Each tool is rated by risk; high-risk calls need a person first.', 'High-risk actions run with no one checking.'),
  'Poka-yoke your tools': ('always', 'Tool arguments are designed so mistakes are hard to make, and checked.', 'Bad arguments hit real systems.'),
  'Data tools': ('if: the agent needs data', 'Reads from systems: the agent\'s ground truth.', 'The agent can only guess.'),
- 'Action tools': ('if: the task needs a change and a person approved it', 'Lets the agent change a system, not only advise.', 'The agent can only recommend; a person does every change.'),
+ 'Action tools': ('if: the task needs a change; high-risk actions only after a person approves', 'Lets the agent change a system, not only advise.', 'The agent can only recommend; a person does every change.'),
  'Optimizing tool responses for token efficiency': ('always', 'Pagination, filtering and truncation keep each result high-signal.', 'One large result floods the context.'),
  'Embedding-based pre-inference time retrieval (classic RAG)': ('if: answers come from a stable document corpus', 'The model answers from your documents, not from memory; fast for stable content.', 'The model guesses from training data, or the documents flood the context.'),
  'Hybrid strategy': ('alt: combine classic RAG up front with agentic search', 'Stable knowledge is ready at once; live data is fetched when needed.', 'Either stale up-front context, or slow exploration for everything.'),

@@ -164,7 +164,6 @@ for _C in (AP, BO):
     _b = {b['id']: b for b in _C['buildings']}
     _b['B1']['floors'] += [copy.deepcopy(_sa.FRONT), copy.deepcopy(_sa.MOBILE)]
     _b['B12']['floors'].append(copy.deepcopy(_sa.ANALYTICS)); _b['B13']['floors'].append(copy.deepcopy(_sa.ITSM))
-BO['roads'].append(dict(f='aG', t='B13', l='A high-risk action is recorded as a change request (ITSM)', k='call'))
 # ---- 1 One city: generic agentic + app system, interleaved on one road in request order; colour = area ----
 RC = dict(key='city', file='atlas.html', title='Agentic + App: one city',
     sub='One generic system: an app with an agent inside it. A request walks one road through app buildings (blue) and agentic buildings (violet); the agent\'s Environment is the app\'s own data buildings; telemetry goes to Observability (pink). Colour = area. Press Play to walk one request.',
@@ -223,9 +222,8 @@ next(f for f in CB['aA']['floors'] if f['idx'] == 'T')['also'] = '6·1'
 RC['roads'].append(dict(f='OPS1', t='B6', l='Release: a tested, versioned build', k='call'))
 RC['buildings'].append(copy.deepcopy(spec_all.ARCH)); RC['roads'].append(dict(f='OPS2', t='OPS1', l='Requirements, decisions and guardrails shape every release', k='call'))
 RC['roads'] += [dict(f='B3', t='B14', l='Traffic enters the private network', k='call'), dict(f='B6', t='B14', l='Outbound calls: NAT and the egress allow-list', k='call')]
-RC['roads'].append(dict(f='aG', t='B13', l='A high-risk action is recorded as a change request (ITSM)', k='call'))
 RC['roads'].append(dict(f='B13', t='OPS1', l='Production monitoring and user feedback become new eval tasks', k='telemetry'))
-RC['rules'] = [dict(r, idx=[i for i in r.get('idx', []) if i not in ('2·15', '2·16')], note=(r.get('note', '') + ('; Config and Build, release, run live in the Delivery building' if r['id'] == 'P1' else '')).lstrip('; '))
+RC['rules'] = [dict(r, idx=[i for i in r.get('idx', []) if i not in ('2·15', '2·16')], note=(r.get('note', '') + ('; Config and Build, release, run live in the Delivery building' if r['id'] == 'P1' and 'Delivery building' not in r.get('note', '') else '')).lstrip('; '))
                for r in RC['rules']] + spec_all.GOVERN_RULES
 RC['roadprops'] = RC['roadprops'] + [spec_all.INTEROP]
 RC['layout'] = dict(RC['layout'], idx='1·7 · 2B·1')

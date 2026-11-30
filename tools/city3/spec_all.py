@@ -81,11 +81,20 @@ ECO = dict(id='eco', n='Agent ecosystem', src='Index table 5 sources', cat='mode
     t5room('Ready-made agents', 'A task', 'A vendor\'s finished agent does it', 'A result', 'alt: use an agent instead of building one', 'You build every agent yourself.',
            'Examples: ' + ' · '.join(o[0] for o in t5.OTHERS[:4])),
     t5room('Tool connectors (MCP servers)', 'A tool call', 'An MCP server reaches the system', 'Results', 'always', 'Custom integration code for every system.'),
-    dict(t5room('Open-source RCA agents', 'An incident', 'A community agent investigates', 'Findings', 'alt: adopt or study an open-source agent', 'No reference design to learn from.',
+    dict(t5room('Open-source agents', 'An incident', 'A community agent investigates', 'Findings', 'alt: adopt or study an open-source agent', 'No reference design to learn from.',
            'Examples: ' + ' · '.join(o[0] for o in t5.OTHERS[4:5])), n='Open-source agents (e.g. HolmesGPT, K8sGPT)')])
+T6RUN = {
+ '6·2': ('Each part gets only the rights it needs; privileged tokens are minimised and reviewed', 'Broad rights everywhere: one leak or one mistake reaches everything.'),
+ '6·3': ('Unit, integration and system tests run on every change', 'Regressions reach users.'),
+ '6·4': ('Capability and regression evals run before each release; a drop blocks it', 'Prompt or model changes ship untested and behaviour silently gets worse.'),
+ '6·5': ('Model ids are pinned; replacements are tested before retirement', 'A retired or silently changed model breaks or changes answers.'),
+ '6·6': ('Prompts and config are reviewed and versioned with the code', 'Unreviewed prompt edits with no history and no rollback.'),
+ '6·7': ('Tokens, model and cost are recorded for every call', 'Cost is invisible until the bill arrives.'),
+}
 def t6room(key, n=None):
     r = T6[key]
-    return R(n or r[1], r[2], r[3], r[1], r[4], 'always', r[5] + '.', 'Not done: ' + r[5][0].lower() + r[5][1:] + '.', [key])
+    run, wo = T6RUN.get(key, (r[1], 'Not done: ' + r[5][0].lower() + r[5][1:] + '.'))
+    return R(n or r[1], r[2], r[3], run, r[4], 'always', r[5] + '.', wo, [key])
 DELIVERY = dict(id='OPS1', n='Delivery', col='#F472B6', pos=(1.4, -1.6), equip='AWS: AWS CodePipeline, AWS CodeBuild, AWS CodeDeploy, AWS CloudFormation, Amazon ECR, AWS AppConfig | Azure: Azure DevOps (Azure Pipelines), GitHub Enterprise, Bicep, Azure Container Registry | Google Cloud: Cloud Build, Cloud Deploy, Infrastructure Manager, Artifact Registry | Self-managed or other: GitHub Actions, GitLab CI/CD, Jenkins, Argo CD, Flux, Terraform, Pulumi, Docker, Docker Compose, Helm, SonarQube, Playwright, k6, Snyk, Trivy, GitHub Advanced Security, Wiz, LaunchDarkly, npm and PyPI', floors=[
     dict(id='brr', n='Build, release, run', src='Twelve-Factor', cat='ops', idx=[], rooms=[
         R('Build, release, run (V)', 'Twelve-Factor', 'Code', 'Build, then release with config, then run', 'A versioned release', 'always',
@@ -104,8 +113,8 @@ DELIVERY = dict(id='OPS1', n='Delivery', col='#F472B6', pos=(1.4, -1.6), equip='
     dict(id='secscan', n='Security scanning', src='OWASP', cat='ops', idx=[], rooms=[
         R('Static application security testing (SAST) · Software composition analysis (SCA) · image scanning', 'OWASP', 'Code, dependencies and images', 'Scanned for flaws and known vulnerabilities (CVEs) in the pipeline', 'Pass, or the build is blocked',
           'always', 'Vulnerable code and libraries are found before release.', 'A known vulnerability ships to production.', [])]),
-    dict(id='flags', n='Feature flags', src='AWS AppConfig, Martin Fowler (Feature Toggles)', cat='ops', idx=[], rooms=[
-        R('Feature toggles (feature flags) · gradual rollout', 'Martin Fowler, AWS AppConfig', 'A new feature, deployed but off', 'Turned on for a few users, then more; turned off at once if it misbehaves', 'A safe release with a kill switch',
+    dict(id='flags', n='Feature flags', src='AWS AppConfig, Pete Hodgson (Feature Toggles, martinfowler.com)', cat='ops', idx=[], rooms=[
+        R('Feature toggles (feature flags) · gradual rollout', 'Pete Hodgson (martinfowler.com), AWS AppConfig', 'A new feature, deployed but off', 'Turned on for a few users, then more; turned off at once if it misbehaves', 'A safe release with a kill switch',
           'if: a risky change needs a gradual rollout', 'Release and deploy are separate: no redeploy to switch a feature off.', 'Every change reaches every user at once; rollback needs a redeploy.', [])]),
     dict(id='deploy', n='Deployment and least privilege', src='Kubernetes (K1), Twelve-Factor, AWS', cat='ops', idx=[], rooms=[t6room('6·2', 'Least privilege')]),
     dict(id='test', n='Testing', src='Google SRE', cat='ops', idx=[], rooms=[t6room('6·3', 'Unit · Integration · System tests')]),

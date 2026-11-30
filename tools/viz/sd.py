@@ -35,7 +35,7 @@ SD_PATH = [
   "Requests per user and per service","Allowed or limited → 6",
   "Protects the service and its backing services from overload",
   [("Per-run budgets: 6 turns, 12 calls, 180 s","S2"),("Scan cap per query and per session","DC")],
-  [("Rate Limiting per user","for shared use","Z1",N),("Throttling under load","degrade instead of failing","Z1")]),
+  [("Throttling per user or per client (server side)","for shared use","Z1",N),("Rate Limiting (client side): stay within a service's throttling limits","calls to model and partner APIs","Z1")]),
  ("6","Gatekeeper (request validation)",'Z1 "Gatekeeper"',
   "Request bodies and parameters","Validated input → 7",
   "Validate and sanitize input before it reaches trusted code",

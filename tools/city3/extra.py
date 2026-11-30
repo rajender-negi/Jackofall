@@ -41,7 +41,7 @@ AGENTIC = [
   'The Policy agent replies in plain text with the 30-day policy: its loop ends.', 'The reply is treated as a failure and the loop runs again.'),
  ('D', '1·8', 'Autonomous agents, after extensive testing in sandboxed environments, along with the appropriate guardrails', A, 'An open-ended task', 'The agent plans and acts on its own over many turns', 'The task done, within limits',
   'if: tested in a sandbox, with guardrails and limits', 'Autonomy is earned by testing, not assumed.', 'An untested agent acting on its own causes real damage.',
-  'After sandbox testing on recorded cases, refunds under the limit run without Rita.', 'Full autonomy from day one: an untested agent refunds the wrong charges.'),
+  'After sandbox testing on recorded cases, low-value replacements run without Rita; refunds above the limit still need her.', 'Full autonomy from day one: an untested agent refunds the wrong charges.'),
  # 1·9 Tools (OpenAI tool types; Anthropic, Writing effective tools for agents)
  ('D', '1·9', 'Orchestration tools', O, 'A sub-task for another agent', 'That agent is called as a tool', 'The agent\'s result',
   'if: agents call other agents', 'One agent can use others with a clear contract.', 'Agents call each other ad hoc; results come back in any shape.',
@@ -78,9 +78,6 @@ AGENTIC = [
  ('F', '1·12', 'External knowledge restriction', A, 'The task and the provided documents', 'The model is told to use only those documents', 'An answer from your sources only',
   'if: answers must come only from your sources', 'No mixing in general knowledge that may be wrong for you.', 'Rules from elsewhere leak into the answer.',
   'The Policy agent answers only from the retrieved policy.', 'It mixes in another retailer\'s 14-day rule from its training data.'),
- ('F', '1·12', 'Voting', A, 'An output to judge', 'Several model calls judge it; the majority decides', 'A more reliable verdict',
-  'if: one judgment is not reliable enough', 'One wrong judgment is outvoted.', 'A single mistaken check decides.',
-  'Three evaluator calls vote on whether the reply is supported: 3 of 3 yes.', 'One evaluator call wrongly passes an unsupported claim.'),
  # 1·13 Guardrails: output validation (Anthropic)
  ('B', '1·13', 'Continuous monitoring', A, 'Outputs in production', 'Regularly analysed for jailbreaks and unsafe output', 'Prompts and guardrails updated',
   'always', 'New attacks and failure patterns are found and fixed.', 'A new attack works for weeks unnoticed.',
@@ -93,10 +90,10 @@ AGENTIC = [
   'always', 'People approve on evidence, not blind trust (automation bias).', 'People rubber-stamp whatever the AI proposes.',
   'Rita sees both cited charges and why the agent proposes the refund.', 'Rita sees only "Approve refund?" and approves on trust.'),
  # T: triggers (AWS EventBridge terms)
- ('A', 'T', 'Event trigger (webhook or event)', 'AWS (Amazon EventBridge)', 'An event from another system', 'A rule matches it and starts a run', 'A run with an id',
+ ('A', 'T', 'Event trigger (webhook or event)', 'Our label (common terms; products: Amazon EventBridge rules, webhooks)', 'An event from another system', 'A rule matches it and starts a run', 'A run with an id',
   'if: work should start when something happens', 'The agent starts without anyone typing.', 'Someone must notice the event and start the run by hand.',
   'A payment dispute event from the payment provider starts a Billing run.', 'No trigger: disputes wait until a person sees them the next day.'),
- ('A', 'T', 'Scheduled trigger', 'AWS (Amazon EventBridge Scheduler)', 'A schedule', 'Starts a run at set times', 'A run with an id',
+ ('A', 'T', 'Scheduled trigger', 'Our label (common terms; products: Amazon EventBridge Scheduler, cron)', 'A schedule', 'Starts a run at set times', 'A run with an id',
   'if: work should run at set times', 'Regular work runs on time, unattended.', 'Regular checks are forgotten.',
   'Every night a run checks for unresolved duplicate charges older than 2 days.', 'No schedule: stuck cases are found only when customers complain.'),
  # E: model API features (Anthropic)
@@ -149,9 +146,9 @@ APP = [
   'if: the service runs on Kubernetes', 'The cluster scales the service by itself.', 'Pods are fixed: peak traffic queues up.',
   'Support-service pods go from 4 to 12 at the evening peak (KEDA can scale on queue length).', 'Fixed 4 pods: evening requests time out.'),
  # B7 Cache
- ('B7', 'cstrat', 'Thundering herd guard: request coalescing · jittered TTL', AWS, 'Many misses for the same key at once', 'One request refills the cache; expiry times are spread', 'The database is protected',
+ ('B7', 'cstrat', 'The thundering herd: add randomness to the TTL · prewarm the cache', 'AWS (Caching best practices)', 'Many misses for the same keys at once', 'Expiry times are randomised and popular keys are loaded before traffic arrives', 'The database is protected',
   'if: popular keys expire', 'Avoids a stampede on the database.', 'Thousands of misses hit the database at the same moment.',
-  'When the return-policy summary expires, one request refills it; the others wait for it.', 'Every chat reloads the policy at once and the database stalls.'),
+  'Policy summaries expire at slightly different times and are prewarmed after each deploy, so they never all miss at once.', 'Every chat reloads the policy at once and the database stalls.'),
  # B9 Database
  ('B9', 'repl', 'Synchronous replication · Asynchronous replication', AWS, 'A write', 'Confirmed after the replica has it (synchronous), or before (asynchronous)', 'No data loss, or lower latency',
   'alt: choose by how much data loss is acceptable', 'Synchronous: no lost writes. Asynchronous: faster writes.', 'The wrong choice: lost writes on failover, or slow writes.',
@@ -175,7 +172,7 @@ APP = [
  # B12 Data processing: data governance
  ('B12', 'gov', 'Data catalog', 'AWS, Databricks, Microsoft, Google Cloud', 'Datasets', 'Registered with owners, schema and access rules', 'Data people can find and trust',
   'always', 'Data is findable, owned and governed.', 'Nobody knows which table is the right one.',
-  'Case and payment tables are in AWS Glue Data Catalog, Unity Catalog, Microsoft Purview or Dataplex, each with an owner.', 'Three "refunds" tables, nobody knows which is correct.'),
+  'Case and payment tables are in AWS Glue Data Catalog, Unity Catalog, Microsoft Purview or Knowledge Catalog (formerly Dataplex Universal Catalog), each with an owner.', 'Three "refunds" tables, nobody knows which is correct.'),
  ('B12', 'gov', 'Change data capture (CDC)', 'Debezium, AWS DMS', 'Changes in a database', 'Captured from its log and streamed out', 'Other systems updated in near real time',
   'if: other systems need database changes quickly', 'No nightly copy; changes flow as they happen.', 'Reports and search are a day behind.',
   'Each new refund row streams to the warehouse and the search index within seconds.', 'A nightly export: today\'s refunds are invisible until tomorrow.'),
@@ -244,7 +241,7 @@ OPS = {
           'Staging uses the same PostgreSQL and Redis versions as production, with test cards.', 'Staging uses SQLite; the refund query fails only in production.')],
  'test': [('Load testing', 'AWS, Grafana k6', 'Expected peak traffic', 'Simulated against a test environment', 'Known limits before customers find them',
            'if: before a launch or a peak', 'Capacity limits are found in a test, not in production.', 'The first real peak is the load test.',
-           'k6 or Azure Load Testing simulates the evening peak of 2,000 chats.', 'Black Friday is the first time 2,000 chats arrive at once.'),
+           'k6 or Azure Load Testing simulates the evening peak of 2,000 chats an hour.', 'Black Friday is the first time the evening peak of 2,000 chats an hour is reached.'),
           ('Chaos engineering', 'AWS Fault Injection Service, Azure Chaos Studio', 'A hypothesis about a failure', 'A controlled fault is injected', 'Proof the system recovers',
            'if: the system must survive failures', 'Recovery is proven, not assumed.', 'Recovery paths fail when first needed.',
            'The payments database is failed over on purpose; the chat keeps working.', 'The first failover happens during a real outage and fails.'),

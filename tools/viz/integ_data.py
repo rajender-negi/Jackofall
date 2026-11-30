@@ -2,15 +2,15 @@ import sys; sys.path.insert(0,'.')
 ON,OFF,NX='on','off','next'
 # Table 4 rows, names exactly as in table 4
 CL = {
- 'model':("Claude model hosting","Amazon Bedrock","Microsoft Foundry","Google Cloud's Agent Platform"),
- 'obj':("Object storage","AWS Simple Storage Service (S3)","Azure Blob Storage","Cloud Storage"),
+ 'model':("Claude model hosting","Amazon Bedrock","Microsoft Foundry","Gemini Enterprise Agent Platform"),
+ 'obj':("Object storage","Amazon Simple Storage Service (Amazon S3)","Azure Blob Storage","Cloud Storage"),
  'lb':("Load balancing","Elastic Load Balancing","Azure Load Balancer","Cloud Load Balancing"),
  'gw':("API gateway","Amazon API Gateway","Azure API Management","API Gateway"),
  'redis':("Cache (Redis)","Amazon ElastiCache","Azure Managed Redis","Memorystore"),
  'queue':("Queues","Amazon SQS","Azure Service Bus","Cloud Tasks"),
- 'pubsub':("Pub/sub","Amazon Kinesis Data Streams, Amazon MQ","Azure Service Bus","Pub/Sub"),
+ 'pubsub':("Pub/sub","Amazon SNS","Azure Service Bus","Pub/Sub"),
  'wf':("Workflow orchestration","AWS Step Functions","Azure Logic Apps","Workflows"),
- 'svl':("Serverless containers","AWS App Runner; AWS Fargate","Azure Container Apps","Cloud Run"),
+ 'svl':("Serverless containers","AWS Fargate; Amazon ECS Express Mode","Azure Container Apps","Cloud Run"),
  'k8s':("Managed Kubernetes","Amazon EKS","Azure Kubernetes Service (AKS)","Google Kubernetes Engine (GKE)"),
  'sec':("Secrets and keys","AWS Secrets Manager; AWS KMS","Azure Key Vault","Secret Manager; Cloud KMS"),
  'iam':("Identity and access","AWS IAM","Microsoft Entra ID; Azure RBAC","Identity and Access Management (IAM)"),
@@ -20,7 +20,7 @@ CL = {
  'cdn':("CDN","Amazon CloudFront","Azure Front Door","Cloud CDN"),
  'pg':("Relational (PostgreSQL)","Amazon RDS; Amazon Aurora","Azure Database for PostgreSQL","Cloud SQL; AlloyDB for PostgreSQL"),
  'vec':("Vector search","Amazon Aurora (pgvector)","Azure AI Search","AlloyDB AI"),
- 'search':("Search","Amazon OpenSearch Service","Azure AI Search","—"),
+ 'search':("Search","Amazon OpenSearch Service","Azure AI Search","Agent Search (formerly Vertex AI Search)"),
 }
 # per agentic layer: system design concepts (table 2 and 2B) that serve it, cloud rows, and the Everything On case. Generic: all on.
 SDN = {

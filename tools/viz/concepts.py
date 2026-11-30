@@ -83,7 +83,7 @@ JOURNEY = [
   "Draft output and its evidence","Kept claims, or feedback for another loop → 13",
   "A second evaluation with clear criteria improves output; unsupported claims are retracted",
   [("One LLM call generates a response while another provides evaluation and feedback in a loop","A1"),("Verify with citations: retract claims without a supporting quote","A7"),('Allow Claude to say "I don\'t know"',"A7")],
-  [("Use direct quotes for factual grounding","claims cite evidence ids and exact numbers, not quotes","A7"),("Best-of-N verification","N runs, compare","A7"),("Chain-of-thought verification","explain, then check","A7"),("Iterative refinement","output fed back as input","A7"),("External knowledge restriction","only the given documents","A7"),("Voting","same task run several times","A1")]),
+  [("Use direct quotes for factual grounding","claims cite evidence ids and exact numbers, not quotes","A7"),("Best-of-N verification","N runs, compare","A7"),("Chain-of-thought verification","explain, then check","A7"),("Iterative refinement","output fed back as input","A7"),("External knowledge restriction","only the given documents","A7")]),
  ("13","Guardrails: output validation",'O1 "Output validation", "PII filter"',
   "Final output","Output safe to show → 14",
   "Validate the output against policy before anyone relies on it",
