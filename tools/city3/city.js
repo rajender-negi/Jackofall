@@ -132,6 +132,16 @@ function zoomAt(P,f){const d=camera.position.distanceTo(P);const nd=Math.max(2.5
 cv.addEventListener('wheel',e=>{e.preventDefault();const px=e.deltaMode===1?e.deltaY*16:e.deltaY;
  const k=e.ctrlKey?0.012:0.0022;zoomAt(pointAt(e.clientX,e.clientY),Math.exp(Math.max(-60,Math.min(60,px))*k))},{passive:false});
 function zoomBtn(f){zoomAt(controls.target.clone(),f)}
+ /* pinch on phones and tablets (the library's own zoom is off so the wheel can zoom to the pointer) */
+ {let pd=0;const T=e=>e.touches;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  cv.addEventListener('touchstart',e=>{if(T(e).length===2)pd=dist(T(e))},{passive:true});
+  cv.addEventListener('touchmove',e=>{if(T(e).length!==2||!pd)return;e.preventDefault();const d=dist(T(e));if(d<1)return;
+   const mx=(T(e)[0].clientX+T(e)[1].clientX)/2,my=(T(e)[0].clientY+T(e)[1].clientY)/2;zoomAt(pointAt(mx,my),Math.max(0.5,Math.min(2,pd/d)));pd=d},{passive:false});
+  cv.addEventListener('touchend',e=>{if(T(e).length<2)pd=0},{passive:true});
+ /* trackpad pinch in Safari on Mac sends gesture events, not ctrl+wheel */
+  let gs=1;cv.addEventListener('gesturestart',e=>{e.preventDefault();gs=1},{passive:false});
+  cv.addEventListener('gesturechange',e=>{e.preventDefault();const s=e.scale||1;zoomAt(pointAt(e.clientX||innerWidth/2,e.clientY||innerHeight/2),Math.max(0.5,Math.min(2,gs/s)));gs=s},{passive:false});
+  cv.addEventListener('gestureend',e=>{e.preventDefault()},{passive:false});}
 function pan(dx,dz){const d=camera.position.distanceTo(controls.target)*0.08;const fw=new THREE.Vector3().subVectors(controls.target,camera.position);fw.y=0;fw.normalize();const rt=new THREE.Vector3(-fw.z,0,fw.x);
  const m=rt.multiplyScalar(dx*d).add(fw.multiplyScalar(dz*d));camera.position.add(m);controls.target.add(m);controls.update()}
 addEventListener('keydown',e=>{if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key;
