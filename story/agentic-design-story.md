@@ -146,7 +146,7 @@ Every chapter below follows the same shape: what happens in the story, the offic
 - **In → out:** draft output and its evidence → kept claims, or feedback for another loop → 1·13.
 - **Why:** a second evaluation with clear criteria improves output; unsupported claims are retracted.
 - **Chosen here:** One LLM call generates a response while another provides evaluation and feedback in a loop; Verify with citations: retract claims without a supporting quote; Allow Claude to say "I don't know".
-- **Other options:** Use direct quotes for factual grounding (claims cite evidence ids and exact numbers, not quotes); Best-of-N verification (N runs, compare); Chain-of-thought verification (explain, then check); Iterative refinement (output fed back as input); External knowledge restriction (only the given documents); Voting (same task run several times).
+- **Other options:** Use direct quotes for factual grounding (claims cite evidence ids and exact numbers, not quotes); Best-of-N verification (N runs, compare); Chain-of-thought verification (explain, then check); Iterative refinement (output fed back as input); External knowledge restriction (only the given documents).
 - **Sources:** Anthropic, Workflow: Evaluator-optimizer; Reduce hallucinations.
 
 ## 1·13 Guardrails: output validation
@@ -195,6 +195,10 @@ Four rows are not one step: they watch over every chapter.
 - OWASP Top 10 for Agentic Applications: ASI01 Agent Goal Hijack, ASI02 Tool Misuse, ASI03 Identity & Privilege Abuse, ASI04 Agentic Supply Chain Vulnerabilities, ASI05 Unexpected Code Execution, ASI06 Memory & Context Poisoning, ASI07 Insecure Inter-Agent Communication, ASI08 Cascading Failures, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue Agents.
 - MCP specification, Security best practices: Confused deputy, Token passthrough, Server-Side Request Forgery (SSRF), Session hijacking, Local MCP server compromise, Scope minimization.
 - In the story: tool output is wrapped as untrusted data, tools are read-only, MCP servers are pinned, and a person decides.
+
+## Also in the atlas now
+
+The options added after this story was written (for example event and scheduled triggers, prompt caching, structured outputs, sub-agent architectures, structured note-taking, orchestration tools, a memory tool, Best-of-N and chain-of-thought verification, continuous monitoring, chain safeguards and Human-AI configuration) are told in the Everything On story, chapter "Around the agent", and each is a room in the 3D atlas.
 
 ## The whole story on one page
 

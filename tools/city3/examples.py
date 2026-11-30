@@ -31,7 +31,7 @@ EX = {
                               'Using the LLM for "charged twice" too: slower and costlier when a keyword would do.'),
  'System prompt at the right altitude': ('Billing playbook: "1. Find both charges. 2. Same order: the second is a duplicate. 3. Refund it. 4. Above the limit, ask Rita."',
                                          'Too vague: "Be helpful" (it guesses). Too rigid: 40 if-then rules (it breaks on a new case).'),
- 'Few-shot prompting': ('Two good past duplicate-charge replies are added; the reply follows the same clear shape.',
+ 'Few-shot prompting': ('Three solved duplicate-charge cases are added; the reply follows the same clear shape.',
                         'Ten near-identical examples: the agent copies them word for word, even for the damaged item.'),
  'The smallest possible set of high-signal tokens': ('Billing gets the message, its playbook and the two relevant charges, nothing more.',
                                                      'Dumping every past order and all policy pages: slower, and the duplicate charge gets lost.'),

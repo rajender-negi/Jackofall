@@ -179,7 +179,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
   - **Chunking:** at ingestion, before any customer writes, the policy pages are broken into chunks of a few hundred tokens.
   - **Contextual Retrieval: Contextual Embeddings and Contextual BM25, combined by rank fusion:** each chunk carries a line of context ("from the electronics return policy, section 3"). Embeddings find chunks by meaning; BM25 finds exact terms such as "30-day" or an order id. The two result lists are merged.
   - **Reranking:** a reranking model scores the top 150 candidate chunks against the question and keeps the top 20 for the Policy agent.
-  - **Retrieval evals:** a test set of policy questions with known answers measures recall@20 (the top-20-chunk retrieval failure rate), so a wrong answer can be traced to retrieval or to the model.
+  - **Retrieval evals:** a test set of policy questions with known answers measures recall@20 (how often the right chunk is in the top 20; the top-20-chunk retrieval failure rate is 1 minus recall@20), so a wrong answer can be traced to retrieval or to the model.
   - **Agentic search: generating their own search queries:** the Billing agent writes its own query for charges on this card in the last 48 hours.
   - **"Just in time": lightweight identifiers (file paths, stored queries, web links):** the agent keeps only order ids and file paths, and loads the full record when it needs it.
 - **Why several:** classic RAG is fast for stable documents but can go stale. Agentic search suits live data. Hybrid balances both. Contextual Retrieval and reranking make document retrieval precise; retrieval evals prove it.
@@ -208,9 +208,8 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
   - **One LLM call generates a response while another provides evaluation and feedback in a loop:** the Evaluator returns specific feedback until the reply passes.
   - **Use direct quotes for factual grounding; Verify with citations:** every promise in the reply quotes the policy or the payment record.
   - **Allow Claude to say "I don't know":** for the replacement's delivery date, the reply says it will confirm by email instead of guessing.
-  - **Best-of-N verification:** three reply drafts are produced and the Evaluator picks the one with the most supported claims.
+  - **Best-of-N verification:** the same prompt is run several times and the outputs are compared; if the runs disagree on which charge is the duplicate, the reply is flagged as a likely hallucination, not sent.
   - **Chain-of-thought verification:** the Evaluator explains its reasoning step by step, then checks each step. Iterative refinement: the corrected draft is fed back as the next input. External knowledge restriction: the Policy agent answers only from the policy pages, never from general knowledge.
-  - **Voting:** the damage assessment from 1·7 (three runs, majority wins).
 - **Sources:** Anthropic, Workflow: Evaluator-optimizer; Reduce hallucinations.
 
 ## 1·13 Guardrails: output validation
@@ -286,6 +285,49 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
   - **Scope minimization:** tokens carry only the scopes each tool needs.
   - **OAuth authorization URL validation:** the client checks every authorization URL before opening it.
 
+## Around the agent: the system it runs in
+
+The agent never runs alone. The same case passes through the app and the platform around it. Each item below is a building, floor or room in the 3D atlas, with its official name; "our label" marks a name the sources do not give.
+
+**How a run starts (T).** Besides the chat widget, two more starts (our labels): an **event trigger** (a payment dispute from the payment provider starts a Billing run) and a **scheduled trigger** (every night, unresolved duplicate charges older than two days are checked).
+
+**Model API features (Anthropic).**
+- **Prompt caching:** the Billing playbook and tool definitions are cached, so each new case pays only for its own message.
+- **Message Batches API:** last month's cases are re-scored with a new evaluator overnight, at lower cost.
+- **Structured outputs:** `submit_resolution` always returns refund, replacement and answer in the agreed schema.
+
+**The request path (app).**
+- **Network:** the payments database sits in a private subnet; model calls use private endpoints (AWS PrivateLink, Azure Private Link, Private Service Connect); the agent may call only allowed hosts (egress allow-list, the SSRF guard).
+- **API gateway:** Gateway Routing, Gateway Offloading (TLS, authentication), **Throttling** (a bot over its limit gets 429), **Gatekeeper** (a malformed order id gets 400), and the **AI gateway** (token rate limiting and quotas, semantic caching for the public returns question, load balancer and circuit breaker across model endpoints, token metrics).
+- **API design:** versioning (/v2 adds the case id), pagination (order history, 20 per page), an OpenAPI contract, and a webhook when a refund settles.
+- **Streaming responses (SSE):** the reply streams into the chat word by word, so the first words appear in under a second (time to first token).
+- **Resilience:** timeouts, retry with backoff and jitter, circuit breaker, an idempotency key on `refund_issue`, and graceful degradation: if policy search is down, the refund is answered and the policy answer follows.
+
+**Data.**
+- **Data patterns (Azure):** the case is stored as events (**Event Sourcing**: opened, charge found, refund proposed, approved by Rita, refunded); Rita's queue reads a **Materialized View**; refund commands and support-screen queries are split (**CQRS**); refund and replacement run as a **Saga** with compensating steps.
+- **Cache:** Cache-Aside for order summaries, with TTLs; against **the thundering herd**, TTLs carry randomness and the policy summary is prewarmed (AWS caching best practices).
+- **Data governance:** tables are registered in a data catalog with owners; each new refund streams out by change data capture; EU customers' data stays in EU regions (data residency).
+- **Analytics storage:** resolved cases load into a data warehouse for the weekly duplicate-charge report; a lakehouse serves both that report and a model that predicts duplicate charges.
+
+**Delivery.**
+- **CI/CD** builds and tests every change; **evals are the release gate**; **GitOps** (OpenGitOps: declarative, versioned and immutable, pulled automatically, continuously reconciled): Argo CD or Flux applies the new version from Git.
+- **Infrastructure as code:** the payments queue is added with a reviewed Terraform plan.
+- **Container images and registries**, **security scanning** (SAST, SCA, image scanning) and **feature toggles** (the new refund flow reaches 5% of customers first).
+- **Testing:** unit, integration and system tests, end-to-end tests of the chat, load testing for the evening peak, and chaos engineering (the payments database is failed over on purpose).
+
+**Operate.**
+- **Golden signals** (latency, traffic, errors, saturation), SLOs and error budgets; OpenTelemetry traces with gen_ai.* attributes.
+- **IT service management (ITIL 4):** three payment failures raise an alert and a ServiceNow **incident**; the new Billing playbook release goes through **change enablement**; the CMDB shows what the refund service depends on.
+- **FinOps:** budgets and cost anomaly alerts, and cost allocation tags per team.
+
+**Frontend.** The chat widget is built with a web framework (React, Angular, Vue.js or Next.js); the mobile app is native or cross-platform.
+
+**Architecture practice (how the architect works).**
+- **Requirements:** functional (resolve damage, double charges, refunds and policy questions) and non-functional (first words in under a second; no card numbers stored), using the ISO/IEC 25010 quality characteristics.
+- **Back-of-the-envelope estimation:** 2,000 chats an hour at peak × 6 model calls = about 3.3 calls a second; the AI gateway quota is sized from that.
+- **Decisions:** a C4 model for each audience; ATAM to name the trade-offs; an ADR records "refunds above the limit need Rita"; a Well-Architected review before launch.
+- **Enterprise architecture:** TOGAF ADM plans the move to AI-assisted support across teams; ArchiMate links the "resolve a case" process to the systems; the cloud adoption framework, a landing zone and policy as code (no public storage buckets) set the foundation.
+
 ## Checklist: every concept, every option, all on
 
 | Concept | Options, all on in this story (official names) | Source |
@@ -302,7 +344,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 | 1·9 Tools | Data, Action, Orchestration tools; Choosing the right tools for agents; Namespacing your tools; Returning meaningful context from your tools; Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions; Poka-yoke your tools; Tool safeguards | OpenAI; Anthropic |
 | 1·10 Retrieval | Embedding-based pre-inference time retrieval (classic RAG); Hybrid strategy; agentic search; "just in time" loading by reference; Chunking; Contextual Retrieval (Contextual Embeddings, Contextual BM25, rank fusion); Reranking; Retrieval evals (recall@20) | Anthropic |
 | 1·11 Memory | Memory (an augmentation of the LLM); pause for human feedback at checkpoints; Structured note-taking, or agentic memory; a memory tool | Anthropic |
-| 1·12 Evaluator-optimizer | Evaluator feedback loop; Allow Claude to say "I don't know"; Use direct quotes for factual grounding; Verify with citations; Chain-of-thought verification; Best-of-N verification; Iterative refinement; External knowledge restriction; Voting | Anthropic |
+| 1·12 Evaluator-optimizer | Evaluator feedback loop; Allow Claude to say "I don't know"; Use direct quotes for factual grounding; Verify with citations; Chain-of-thought verification; Best-of-N verification; Iterative refinement; External knowledge restriction | Anthropic |
 | 1·13 Guardrails: output validation | Output validation; PII filter; Continuous monitoring; Chain safeguards | OpenAI; Anthropic |
 | 1·14 Human intervention | High-risk actions; Exceeding failure thresholds; checkpoints; Human-AI configuration | OpenAI; Anthropic; NIST AI 600-1 |
 | X1 Evals | Task, trial, grader, transcript, outcome, evaluation harness; code-based, model-based and human graders; capability evals and regression evals; pass@k and pass^k; 20-50 simple tasks drawn from real failures; production monitoring; A/B testing; user feedback; manual transcript review; systematic human studies | Anthropic |
