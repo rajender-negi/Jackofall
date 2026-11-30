@@ -2,7 +2,8 @@
 import markdown, re, html, os, subprocess, tempfile, shutil
 D = os.path.dirname(os.path.abspath(__file__))
 STORIES = [
-    ('full', 'full-agentic-story-everything-on.md', 'Everything On', 'One customer case, every agentic concept and option switched on. Start here for interviews.'),
+    ('plain', 'agentic-flow-in-plain-words.md', 'In Plain Words', 'The whole agentic flow as a shop help desk: 7 steps, 7 helpers, 5 rules. Start here.'),
+    ('full', 'full-agentic-story-everything-on.md', 'Everything On', 'One customer case, every agentic concept and option switched on. The full detail for interviews.'),
     ('design', 'agentic-design-story.md', 'Agentic Design', 'T and 1·1 to 1·14, plus X1 to X4: official name, what, why, option chosen, other options.'),
     ('atlas', 'atlas-story-business-to-decision.md', 'Atlas: Business to Decision', 'How to read the five 3D cities: agentic, app, side by side, one city, one building.'),
 ]
