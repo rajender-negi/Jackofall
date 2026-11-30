@@ -127,7 +127,7 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 controls.enableZoom=false;controls.zoomSpeed=1;
 const GP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function pointAt(cx,cy){mv.set(cx/innerWidth*2-1,-cy/innerHeight*2+1);ray.setFromCamera(mv,camera);const h=ray.intersectObjects(picks,false)[0];if(h)return h.point.clone();const p=new THREE.Vector3();return ray.ray.intersectPlane(GP,p)?p:controls.target.clone()}
-function zoomAt(P,f){const d=camera.position.distanceTo(P);const nd=Math.max(2.5,Math.min(900,d*f));f=nd/d;F=null;
+function zoomAt(P,f){if(typeof bb!=='undefined'){const _r=bb.getBoundingSphere(new THREE.Sphere()).radius;if(!P||!bb.clone().expandByScalar(_r*0.05).containsPoint(P))P=controls.target.clone()}const d=camera.position.distanceTo(P);const nd=Math.max(2.5,Math.min(900,d*f));f=nd/d;F=null;
  camera.position.sub(P).multiplyScalar(f).add(P);controls.target.sub(P).multiplyScalar(f).add(P);controls.update()}
 cv.addEventListener('wheel',e=>{e.preventDefault();const px=e.deltaMode===1?e.deltaY*16:e.deltaY;
  const k=e.ctrlKey?0.012:0.0022;zoomAt(pointAt(e.clientX,e.clientY),Math.exp(Math.max(-60,Math.min(60,px))*k))},{passive:false});
@@ -139,15 +139,25 @@ function zoomBtn(f){zoomAt(controls.target.clone(),f)}
    const mx=(T(e)[0].clientX+T(e)[1].clientX)/2,my=(T(e)[0].clientY+T(e)[1].clientY)/2;zoomAt(pointAt(mx,my),Math.max(0.5,Math.min(2,pd/d)));pd=d},{passive:false});
   cv.addEventListener('touchend',e=>{if(T(e).length<2)pd=0},{passive:true});
  /* trackpad pinch in Safari on Mac sends gesture events, not ctrl+wheel */
-  let gs=1;cv.addEventListener('gesturestart',e=>{e.preventDefault();gs=1},{passive:false});
+  if(!('ontouchstart' in window)){let gs=1;cv.addEventListener('gesturestart',e=>{e.preventDefault();gs=1},{passive:false});
   cv.addEventListener('gesturechange',e=>{e.preventDefault();const s=e.scale||1;zoomAt(pointAt(e.clientX||innerWidth/2,e.clientY||innerHeight/2),Math.max(0.5,Math.min(2,gs/s)));gs=s},{passive:false});
-  cv.addEventListener('gestureend',e=>{e.preventDefault()},{passive:false});}
+  cv.addEventListener('gestureend',e=>{e.preventDefault()},{passive:false})}}
+/* keep the camera near the city: a fast pinch or a zoom toward the sky can no longer fly it away */
+function guard(){if(typeof bb==='undefined'||!bb)return;const c=bb.getCenter(new THREE.Vector3());const R=bb.getBoundingSphere(new THREE.Sphere()).radius;
+ const t=controls.target;const lim=bb.clone().expandByScalar(R*0.25);if(!lim.containsPoint(t)){const n=lim.clampPoint(t,new THREE.Vector3());camera.position.add(n.clone().sub(t));t.copy(n)}
+ const d=camera.position.distanceTo(c),mx=R*4;if(d>mx){camera.position.sub(c).multiplyScalar(mx/d).add(c)}
+ if(camera.position.y<0.5)camera.position.y=0.5}
+controls.addEventListener('change',guard);
+/* iOS can unload the 3D view when memory is short: offer a reload instead of a black screen */
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();let m=document.getElementById('glLost');if(!m){m=document.createElement('button');m.id='glLost';m.className='btn ui';
+ m.textContent='The browser unloaded the 3D view. Tap to reload it.';m.style.cssText='position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:60;font-size:16px;padding:14px 18px';
+ m.onclick=()=>location.reload();document.body.appendChild(m)}},false);
 function pan(dx,dz){const d=camera.position.distanceTo(controls.target)*0.08;const fw=new THREE.Vector3().subVectors(controls.target,camera.position);fw.y=0;fw.normalize();const rt=new THREE.Vector3(-fw.z,0,fw.x);
  const m=rt.multiplyScalar(dx*d).add(fw.multiplyScalar(dz*d));camera.position.add(m);controls.target.add(m);controls.update()}
 addEventListener('keydown',e=>{if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key;
  if(k==='+'||k==='=')zoomBtn(0.8);else if(k==='-'||k==='_')zoomBtn(1.25);else if(k==='ArrowLeft')pan(-1,0);else if(k==='ArrowRight')pan(1,0);else if(k==='ArrowUp')pan(0,1);else if(k==='ArrowDown')pan(0,-1);else return;e.preventDefault()});
 cv.addEventListener('dblclick',e=>{{const P=pointAt(e.clientX,e.clientY);const dir=camera.position.clone().sub(controls.target).normalize();fly(P.clone().add(dir.multiplyScalar(18)),P,true)}});
-{const zi=document.getElementById('zin'),zo=document.getElementById('zout');if(zi)zi.onclick=()=>zoomBtn(0.7);if(zo)zo.onclick=()=>zoomBtn(1.4);const fi=document.getElementById('fzin'),fo=document.getElementById('fzout');if(fi)fi.onclick=()=>zoomBtn(0.7);if(fo)fo.onclick=()=>zoomBtn(1.4)}
+{const zi=document.getElementById('zin'),zo=document.getElementById('zout');if(zi)zi.onclick=()=>zoomBtn(0.7);if(zo)zo.onclick=()=>zoomBtn(1.4);const fr=document.getElementById('fzreset');if(fr)fr.onclick=()=>document.getElementById('reset').click();const fi=document.getElementById('fzin'),fo=document.getElementById('fzout');if(fi)fi.onclick=()=>zoomBtn(0.7);if(fo)fo.onclick=()=>zoomBtn(1.4)}
 
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6){down=null;return}down=null;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);
