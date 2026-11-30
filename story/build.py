@@ -67,6 +67,7 @@ th, td {{ text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1
 th {{ background:var(--tint); }}
 tr:last-child td {{ border-bottom:0; }}
 pre.mermaid {{ overflow-x:auto; background:var(--bg); }}
+.vmenu {{ position:relative; }} .vmenu>summary {{ list-style:none; cursor:pointer; color:var(--accent); }} .vmenu>summary::-webkit-details-marker {{ display:none; }} .vmenu .vm {{ position:absolute; z-index:20; top:calc(100% + 6px); left:0; display:flex; flex-direction:column; gap:6px; min-width:170px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; box-shadow:0 8px 24px rgba(0,0,0,.15); }}
 .mmd {{ overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin:1em 0; }}
 .mmd svg {{ max-width:100%; height:auto; }}
 .foot {{ margin-top:40px; font-size:13px; color:var(--muted); }}
@@ -74,7 +75,7 @@ pre.mermaid {{ overflow-x:auto; background:var(--bg); }}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="start.html">Start here</a><a href="index.html">Index</a><a href="atlas.html">3D 1 One city</a><a href="atlas-agentic.html">3D 2 Agentic city</a><a href="atlas-sd.html">3D 3 App city</a><a href="atlas-both.html">3D 4 Side by side</a><a href="atlas-tower.html">3D 5 One building</a></div>
+<div class="top"><a href="start.html">Start</a><a href="atlas.html">City</a><a href="story.html#plain" aria-current="page"><b>Stories</b></a><details class="vmenu"><summary>Views ▾</summary><div class="vm"><a href="atlas-agentic.html">Agentic city</a><a href="atlas-sd.html">App city</a><a href="atlas-both.html">Side by side</a><a href="atlas-tower.html">One building</a><a href="index.html">Index</a></div></details></div>
 <h1 class="site">Agentic Stories</h1>
 <p class="lede">Every concept told as one story. <b>Bold</b> names are official names from the sources; case names are only this story's labels.</p>
 <nav class="tabs">{''.join(tabs)}</nav>

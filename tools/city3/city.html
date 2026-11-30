@@ -15,7 +15,7 @@ header.ui{top:0;left:0;right:0;padding:10px max(12px,env(safe-area-inset-right,0
 header.ui>*{pointer-events:auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.01em}
-.views{display:flex;gap:4px;flex-wrap:wrap}
+.views{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .views a{font-size:12.5px;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 10px}
 .views a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .sub{color:var(--muted);margin:4px 0 0;font-size:12.5px;max-width:110ch}
@@ -85,13 +85,14 @@ body.focus #journey,body.focus #toJourney{display:none}body.focus{overflow:hidde
 #journey .part{font-size:13px;margin-top:2px}#journey .part b{color:var(--fg)}
 #nogl{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px}
 ul.eq{margin:4px 0 0;padding-left:18px}ul.eq li{margin:2px 0}#fzoom{display:none;position:fixed;z-index:30;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px}#fzoom .btn{font-size:20px;min-width:44px;min-height:44px}body.focus #fzoom{display:flex}#sw{pointer-events:auto;display:inline-block}#sw>details>summary{list-style:none;display:inline-block}#sw>details>summary::-webkit-details-marker{display:none}#sw summary.on{border-color:#F5B942;color:#F5B942}#sw .swp{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));margin-top:6px;max-width:760px;max-height:min(60vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(14,18,27,.98);border:1px solid var(--line);border-radius:12px;padding:10px 12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.5)}#sw .swr{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}#sw .swl{font-size:11.5px;margin-right:2px;width:100%}#sw .sc{padding:4px 9px;font-size:12px}#sw .sc[aria-pressed="false"]{background:#0C0F16;color:#5B6475;border-color:#1F2533;text-decoration:line-through}#sw .swh{display:flex;justify-content:space-between;align-items:center;gap:8px}#sw .swn{font-size:11.5px;margin-top:8px;max-width:70ch}#sw .g{color:var(--muted)}#sw .sc .g{color:inherit;opacity:.75;font-size:11px}body.focus #sw{display:none}body.swopen header.ui{z-index:60}body.swopen #play,body.swopen #city,body.swopen #key,body.swopen #help{visibility:hidden}
+.vmenu{position:relative;pointer-events:auto}.vmenu>summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--fg);border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 10px}.vmenu>summary::-webkit-details-marker{display:none}.vmenu:has([aria-current]) >summary{background:var(--accent);border-color:var(--accent);color:#fff}.vmenu .vm{position:absolute;z-index:70;top:calc(100% + 6px);right:0;display:flex;flex-direction:column;gap:4px;min-width:170px;background:rgba(14,18,27,.98);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.vmenu .vm a{border-radius:8px}
 </style>
 </head>
 <body>
 <canvas id="scene" aria-label="/*TITLE*/: buildings, floors and rooms in 3D"></canvas>
 <header class="ui">
  <div class="top"><h1>/*TITLE*/</h1>
-  <nav class="views" aria-label="Atlas views"><a href="start.html" data-v="start">Start here</a><a href="atlas.html" data-v="city">1 One city</a><a href="atlas-agentic.html" data-v="agentic">2 Agentic city</a><a href="atlas-sd.html" data-v="sd">3 App city</a><a href="atlas-both.html" data-v="both">4 Side by side</a><a href="atlas-tower.html" data-v="tower">5 One building</a><a href="index.html" data-v="index">Index</a><a href="story.html" data-v="story">Stories</a></nav></div>
+  <nav class="views" aria-label="Site"><a href="start.html" data-v="start">Start</a><a href="atlas.html" data-v="city">City</a><a href="story.html#plain" data-v="story">Stories</a><details class="vmenu"><summary>Views ▾</summary><div class="vm"><a href="atlas-agentic.html" data-v="agentic">Agentic city</a><a href="atlas-sd.html" data-v="sd">App city</a><a href="atlas-both.html" data-v="both">Side by side</a><a href="atlas-tower.html" data-v="tower">One building</a><a href="index.html" data-v="index">Index</a></div></details></nav></div>
  <p class="sub">/*SUB*/</p>
  <div class="bar"><input id="q" type="search" placeholder="Search a building, floor, room, product…" aria-label="Search" autocomplete="off">
   <button class="btn" id="zin" aria-label="Zoom in">＋</button><button class="btn" id="zout" aria-label="Zoom out">－</button><button class="btn" id="reset">Reset view</button><button class="btn" id="focusBtn" aria-pressed="false">⛶ Focus</button><button class="btn" id="toJourney">↓ Journey</button><span id="sw"></span><span class="count" id="count"></span></div>
