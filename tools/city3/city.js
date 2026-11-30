@@ -137,7 +137,7 @@ function pan(dx,dz){const d=camera.position.distanceTo(controls.target)*0.08;con
 addEventListener('keydown',e=>{if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key;
  if(k==='+'||k==='=')zoomBtn(0.8);else if(k==='-'||k==='_')zoomBtn(1.25);else if(k==='ArrowLeft')pan(-1,0);else if(k==='ArrowRight')pan(1,0);else if(k==='ArrowUp')pan(0,1);else if(k==='ArrowDown')pan(0,-1);else return;e.preventDefault()});
 cv.addEventListener('dblclick',e=>{{const P=pointAt(e.clientX,e.clientY);const dir=camera.position.clone().sub(controls.target).normalize();fly(P.clone().add(dir.multiplyScalar(18)),P,true)}});
-{const zi=document.getElementById('zin'),zo=document.getElementById('zout');if(zi)zi.onclick=()=>zoomBtn(0.7);if(zo)zo.onclick=()=>zoomBtn(1.4)}
+{const zi=document.getElementById('zin'),zo=document.getElementById('zout');if(zi)zi.onclick=()=>zoomBtn(0.7);if(zo)zo.onclick=()=>zoomBtn(1.4);const fi=document.getElementById('fzin'),fo=document.getElementById('fzout');if(fi)fi.onclick=()=>zoomBtn(0.7);if(fo)fo.onclick=()=>zoomBtn(1.4)}
 
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6){down=null;return}down=null;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);

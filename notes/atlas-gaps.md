@@ -2,6 +2,8 @@
 
 Updated 30 Nov 2026. A list to think about later.
 
+**Removed on 30 Nov (to keep the atlas simple):** the Network building (virtual network and subnets, private endpoints, security groups and network policies, NAT and egress allow-list, hybrid connectivity). Its rooms and examples are still in tools/city3/extra.py (NET) if wanted later. Delivery and Architecture practice now appear only in views 1, 4 and 5.
+
 **Done on 30 Nov (evening):** section 1 is covered by index table 8 (generated from the atlas); section 4 (stories and Claude Docs) is updated; from section 7, the build code is saved in tools/, the three build checks exist, and the Architecture practice building covers requirements, estimation, C4, ATAM, ADRs, TOGAF, ArchiMate, cloud adoption frameworks, landing zones and policy as code. An independent review (Opus) was run and its findings fixed.
 
 Still open from the review: Node.js 22 is in maintenance (not checked); "request coalescing" not confirmed at AWS (removed from the room name); MCP Registry status; whether the EU AI Act Annex III date is final in the Official Journal; the Agentic Design Story keeps its own checkout-incident case.
