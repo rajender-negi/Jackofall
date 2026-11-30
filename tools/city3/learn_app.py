@@ -45,7 +45,7 @@ L = {
  'CAP theorem · PACELC · strongly vs eventually consistent reads (DynamoDB)': ('always', 'Each read makes a stated choice: consistency versus availability, or latency.', 'Surprise stale reads, or surprise downtime.'),
  'Leader Election (Azure) · Raft': ('always', 'Exactly one node writes; a new leader is chosen on failure.', 'Two writers conflict (split brain), or no one writes.'),
  'Buckets · Versioning · Presigned URLs': ('if: files are stored', 'Durable files, with safe, time-limited access.', 'Files in the database or on servers; risky sharing.'),
- 'Storage classes · Lifecycle rules (AWS) · Access tiers (Azure)': ('always', 'Old data moves to cheaper storage automatically.', 'Paying top price for cold data.'),
+ 'Storage classes · Lifecycle rules (AWS)': ('always', 'Old data moves to cheaper storage automatically.', 'Paying top price for cold data.'),
  'Inverted index': ('if: the data changes', 'Data is pre-indexed so searches are fast.', 'Every search scans everything.'),
  'Full-text search · Vector search': ('if: someone searches', 'Ranked results by words, or by meaning.', 'Only exact matches.'),
  'Scheduled jobs (ETL)': ('if: on a schedule', 'Large volumes processed in bulk, off the request path.', 'Heavy work slows live requests.'),

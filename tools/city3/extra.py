@@ -132,7 +132,7 @@ APP = [
   'An adapter turns the payment provider\'s charge format into the retailer\'s "charge" with order id and amount.', 'Provider-specific fields spread through every service.'),
  ('B6', 'integ', 'External Configuration Store', AZ, 'Settings shared by services', 'Kept in one central store, read at runtime', 'One place to change config',
   'if: several services share settings', 'Change config once, without redeploying.', 'Each service has its own copy; they drift apart.',
-  'The refund auto-approval limit lives in AWS AppConfig or Azure App Configuration.', 'The limit is hard-coded in three services with three values.'),
+  'The refund auto-approval limit lives in AWS AppConfig.', 'The limit is hard-coded in three services with three values.'),
  ('B6', 'integ', 'Streaming responses: Server-Sent Events (SSE) · WebSocket', 'Anthropic (streaming), IETF (WebSocket)', 'A long model response', 'Sent to the client token by token as it is generated', 'Text appears at once',
   'if: responses take seconds to generate', 'The user sees words in under a second (TTFT).', 'A blank screen until the whole reply is ready.',
   'The reply to the customer streams into the chat widget word by word.', 'A 9-second blank wait, then the full reply at once.'),

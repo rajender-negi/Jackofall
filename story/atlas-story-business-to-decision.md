@@ -68,11 +68,10 @@ City, building, floor, room, road and equipment are our labels. Every name on th
 
 - **One road, in request order:** Client → Edge → Load balancer → API gateway → Service → T → Guardrails → Routing → Agent → Evaluator → Guardrails → Human → Client.
 - **Each component keeps its colour** from its own city, so you see agentic and app parts building the system together.
-- **Floors by category inside each building:** a teal Cloud services floor at the base (AWS · Azure · Google Cloud), yellow languages in Service, lime models in the Augmented LLM, the lime agent ecosystem in the Agent.
-- **Delivery building:** CI/CD; build, release, run; dev/prod parity; GitOps; infrastructure as code; container images; security scanning; feature toggles; least privilege; testing (including load and chaos); evals as the release gate; model lifecycle with fine-tuning and model serving; prompt versioning.
-- **Delivery and Architecture practice appear here, in 4 Side by side and in 5 One building**, not in the part views, so 2 and 3 stay focused.
-- **Architecture practice building:** requirements (ISO/IEC 25010) and back-of-the-envelope estimation; the C4 model, ATAM, ADRs and the Well-Architected review; TOGAF ADM, ArchiMate and the cloud adoption frameworks; landing zones and policy as code.
-- **Client floors:** web frameworks (React, Angular, Vue.js, Next.js) and mobile (native, cross-platform).
+- **Equipment lines, not floors:** each building's equipment line names the AWS products and tools it runs on (AWS is the default cloud), plus languages on the Service, frameworks on the Client, models on the Augmented LLM and the agent ecosystem on the Agent.
+- **Delivery building:** build, release, run; dev/prod parity; GitOps; infrastructure as code; least privilege; testing; evals as the release gate; model lifecycle; prompt versioning.
+- **Delivery appears here, in 4 Side by side and in 5 One building**, not in the part views, so 2 and 3 stay focused.
+- **Index only (index table 8):** Architecture practice (requirements, estimation, C4, ATAM, ADRs, TOGAF, ArchiMate, landing zones, policy as code), IT service management, analytics storage, data governance, container images, security scanning, feature flags, load and chaos testing, fine-tuning and model serving, budgets and cost tags.
 - **Production feedback road:** Observability → Delivery, where production monitoring and user feedback become new eval tasks.
 - **Interview questions:** each room lists the interview questions it answers. A question with no room fails the build.
 - **Interview line:** "Design it from the request inward: the app path, the agent inside it, the data it reads, the people who decide, the signals that improve it."
@@ -81,7 +80,7 @@ City, building, floor, room, road and equipment are our labels. Every name on th
 
 **What it shows:** the same system as one tower, fully integrated.
 
-- Every floor of the one city, stacked in request order from Client at the bottom to Delivery and Architecture practice at the top.
+- Every floor of the one city, stacked in request order from Client at the bottom to Delivery at the top.
 - Each floor reads "Component · Floor" and keeps its component colour.
 - Play climbs the tower room by room with one request.
 - **Interview line:** "One request, top to bottom: every concept it touches, in the order it touches them."
@@ -100,6 +99,6 @@ City, building, floor, room, road and equipment are our labels. Every name on th
 
 ## The one-minute interview version
 
-> Requirements and an estimate come first; the decisions are recorded. A request enters through the Client, Edge, Load balancer and API gateway, and the Service starts an agent run. Guardrails screen it, Routing sends it down the right path, and the Agent loops: Instructions, Context engineering and the chosen model prepare each turn, every model call goes through the Augmented LLM, and Tools, Retrieval and Memory reach the app's own data. The Evaluator keeps only claims with evidence, Guardrails check the output, and a person decides. Observability watches every building, Delivery ships every change behind evals, and the Well-Architected pillars and X1 to X4 apply everywhere.
+> A request enters through the Client, Edge, Load balancer and API gateway, and the Service starts an agent run. Guardrails screen it, Routing sends it down the right path, and the Agent loops: Instructions, Context engineering and the chosen model prepare each turn, every model call goes through the Augmented LLM, and Tools, Retrieval and Memory reach the app's own data. The Evaluator keeps only claims with evidence, Guardrails check the output, and a person decides. Observability watches every building, Delivery ships every change behind evals, and the Well-Architected pillars and X1 to X4 apply everywhere.
 
 Say it once in order, then go deep on whichever building the interviewer picks.

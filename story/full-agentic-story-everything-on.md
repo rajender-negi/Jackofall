@@ -287,7 +287,7 @@ Every input guardrail type is on (Tool safeguards are in 1·9; PII filter and Ou
 
 ## Around the agent: the system it runs in
 
-The agent never runs alone. The same case passes through the app and the platform around it. Each item below is a building, floor or room in the 3D atlas, with its official name; "our label" marks a name the sources do not give.
+The agent never runs alone. The same case passes through the app and the platform around it. Each item below is a room in the 3D atlas or a row in index table 8 (kept out of the 3D city to keep it lean), with its official name; "our label" marks a name the sources do not give.
 
 **How a run starts (T).** Besides the chat widget, two more starts (our labels): an **event trigger** (a payment dispute from the payment provider starts a Billing run) and a **scheduled trigger** (every night, unresolved duplicate charges older than two days are checked).
 

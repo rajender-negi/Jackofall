@@ -249,6 +249,50 @@ if miss: ERR.append(f'city 1 missing: {miss}')
 if extra: ERR.append(f'city 1 unknown homes: {extra}')
 RC['coverage'] = dict(rows=len(EXP), tables='1, 2, 2B, 4, 5, 6')
 
+# ---- LEAN (1 Dec): the 3D city shows what runs. AWS is the default cloud (Azure and Google Cloud removed for now).
+# Cloud, language and model floors become equipment lines; platform practices and Architecture practice move to
+# index table 8 (DATA.reference); guidance options leave the rooms and stay on each floor's option list. ----
+FOLD = {'cloud', 'lang', 'front', 'mobile', 'models', 'eco'}
+REFF = {'itsm', 'analytics', 'gov', 'images', 'secscan', 'flags', 'req', 'decide', 'ea', 'found'}
+REFR = {'Load testing', 'Chaos engineering', 'End-to-end and API tests: Playwright · Jest · pytest · Postman', 'Fine-tuning',
+        'Model serving: vLLM · KServe · managed endpoints', 'Budgets and cost anomaly alerts', 'Cost allocation tags'}
+GUIDE = ('Use existing documents', 'Prompt agents to break down tasks', 'Define clear actions', 'Capture edge cases', 'Structured note-taking',
+         'Sub-agent architectures', 'Set up evals to establish', 'Focus on meeting your accuracy target', 'Optimizing single LLM calls',
+         'Autonomous agents, after', 'Choosing the right tools', 'Namespacing your tools', 'Returning meaningful context', 'Prompt-engineering your tool',
+         'Use direct quotes', 'Best-of-N verification', 'Chain-of-thought verification', 'Iterative refinement', 'External knowledge restriction',
+         'Continuous monitoring', 'Chain safeguards', 'Human-AI configuration')
+EQADD = {'models': 'Models', 'eco': 'Agent frameworks and ecosystem', 'front': 'Web frameworks', 'mobile': 'Mobile'}
+def aws_only(e):
+    parts = [p for p in e.split(' | ') if not p.startswith(('Azure:', 'Google Cloud:'))]
+    parts = ['AI gateway: Guidance for Multi-Provider Generative AI Gateway on AWS · LiteLLM proxy (self-managed)' if p.startswith('AI gateway:') else p for p in parts]
+    return ' | '.join(parts)
+def lean(C):
+    ref = []
+    C['buildings'] = [b for b in C['buildings'] if b['id'] != 'OPS2' or ref.append(dict(b=b['n'], floors=b['floors'], equip=b.get('equip')))]
+    C['roads'] = [r for r in C['roads'] if 'OPS2' not in (r['f'], r['t'])]
+    for b in C['buildings']:
+        if b.get('equip'): b['equip'] = aws_only(b['equip'])
+        keep = []
+        for f in b['floors']:
+            if f['id'] in FOLD:
+                if f['id'] in EQADD:
+                    add = EQADD[f['id']] + ': ' + ', '.join(r['n'] for r in f['rooms'])
+                    if add.split(':')[0] not in (b.get('equip') or ''): b['equip'] = ((b.get('equip') + ' | ') if b.get('equip') else '') + add
+                continue
+            if f['id'] in REFF:
+                ref.append(dict(b=b['n'], floors=[f])); continue
+            moved = [r for r in f['rooms'] if r['n'] in REFR]
+            if moved: ref.append(dict(b=b['n'], floors=[dict(f, rooms=moved)]))
+            f['rooms'] = [r for r in f['rooms'] if r['n'] not in REFR and not r['n'].startswith(GUIDE)]
+            if f['rooms']: keep.append(f)
+        b['floors'] = keep
+    C['reference'] = ref
+for _C in (AG, AP, BO, RC): lean(_C)
+for _rows in OPT.values():
+    for _o in _rows: _o.update(s='on', w='')
+RC['sub'] = ('Every concept in one generic city: the components of the agentic city (violet shades) and the app city (blue shades) build the system together, end to end. '
+             'Each building keeps its colour from its own city; its equipment line names the AWS products and tools it runs on. One request walks one road; press Play.')
+
 
 if ERR:
     print('\n'.join(ERR)); sys.exit(1)
@@ -272,7 +316,7 @@ for C in (AG, AP, BO, RC):
     for b in C['buildings']:
         d = dom(b['id']); b['dom'] = DOM[d][0]; b['col'] = SHADE[b['id'][1:] if re.fullmatch(r'a[A-H]', b['id']) else b['id']]
     C['legend'] = [dict(n=lab, items=[dict(n=b['n'], col=b['col']) for b in C['buildings'] if dom(b['id']) == k]) for k, lab in FAM if any(dom(b['id']) == k for b in C['buildings'])]
-    if C is RC: C['floorcats'] = [dict(n=spec_all.CAT[k][0], col=spec_all.CAT[k][1]) for k in ('cloud', 'lang', 'model')]
+    if C is RC: C['floorcats'] = [dict(n=spec_all.CAT[k][0], col=spec_all.CAT[k][1]) for k in ('cloud', 'lang', 'model') if any(f.get('cat') == k for b in C['buildings'] for f in b['floors'])]
     for d in C.get('districts', []): d['col'] = DOM['agentic'][1] if d['n'].startswith('Agentic') else DOM['app'][1]
 # ---- interview question bank: every question maps to real rooms or rules of city 1 ----
 import questions
@@ -286,8 +330,10 @@ for q, kind, rooms, rules in questions.Q:
     if kind != 'OUT' and not rooms and not rules: ERR.append(f'question has no home: {q}')
     QB.append(dict(q=q, k=kind, rooms=[dict(b=b_, f=f_, r=r_) for b_, f_, r_ in rooms], rules=rules))
 RC['questions'] = dict(src=questions.SRC, out=questions.OUT_NOTE, items=QB)
+if ERR:
+    print('\n'.join(ERR)); sys.exit(1)
 # ---- 5 One building: every floor of city 1 stacked in one tower, component by component in request order ----
-ORDER = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1', 'OPS2']
+ORDER = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1']
 RB = {b['id']: b for b in RC['buildings']}
 assert sorted(ORDER) == sorted(RB)
 tf, FMAP = [], {}
@@ -298,7 +344,7 @@ for bid in ORDER:
         nf['col'] = f.get('col') or b['col']; nf['comp'] = b['n']; FMAP[(bid, f['id'])] = nf['id']; tf.append(nf)
 TW = dict(key='tower', file='atlas-tower.html', title='All concepts: one building',
           sub='The whole system as one building, fully integrated. Floors climb in request order, component by component: Client at the bottom, then Edge, Load balancer, API gateway, Identity provider, Service, the agentic components, the data buildings, Evaluator, Human, Observability and Delivery at the top. '
-              'Each floor keeps its component colour; cloud (teal), language (yellow) and model (lime) floors show what a component runs on. Press Play to climb with one request.',
+              'Each floor keeps its component colour. Press Play to climb with one request.',
           ground=RC['ground'], layout=RC['layout'], roadprops=RC['roadprops'], options=OPT, rules=RC['rules'], order_note=RC['order_note'],
           legend=RC['legend'], floorcats=RC.get('floorcats'), coverage=RC['coverage'], roads=[],
           buildings=[dict(id='ALL', n='The system', col='#94A3B8', pos=(0, 0), big=True, wide=True, dom='Every area',

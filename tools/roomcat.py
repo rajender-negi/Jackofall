@@ -32,14 +32,14 @@ sec = ('<section id="rooms">\n  <div class="bar"><div class="h"><h2>Atlas catalo
 # table 8: every atlas floor that has no row in index tables 1 to 6 (generated, so it cannot drift)
 NEW = ('api', 'front', 'mobile', 'apidesign', 'integ', 'dpat', 'gov', 'analytics', 'itsm', 'gitops', 'iac', 'images', 'secscan', 'flags', 'req', 'decide', 'ea', 'found')  # floors added after tables 1 to 6
 t8 = []; k = 0
-for b in D['buildings']:
-    for f in b['floors']:
-        if f['id'] not in NEW: continue
+_src = [(b, f) for b in D['buildings'] for f in b['floors'] if f['id'] in NEW] + [(dict(n=x['b'] + ' (index only)'), f) for x in D.get('reference', []) for f in x['floors']]
+for b, f in [(b, f) for b, f in _src]:
+        if False: continue
         k += 1
         opts = '<br>'.join(f'{e(r["n"])} <span class="s">[{e(r.get("src"))}]</span>' for r in f['rooms'])
         t8.append(f'<tr><td>8·{k}</td><td><b>{e(f["n"])}</b><br><span class="s">{e(f.get("src"))}</span></td><td>{e(b["n"])}</td><td>{opts}</td></tr>')
 sec8 = ('<section id="beyond">\n  <div class="bar"><div class="h"><h2>8 · Concepts beyond tables 1 to 6</h2>'
-        f'<p>{k} concepts the atlas holds that have no row in tables 1 to 6: networking, API design, data patterns and governance, delivery practices, IT service management, frontend, architecture practice and more. '
+        f'<p>{k} concepts with no row in tables 1 to 6. Rows marked "(index only)" were moved out of the 3D city to keep it lean: networking, API design, data patterns and governance, delivery practices, IT service management, frontend, architecture practice and more. '
         'Each is a floor in the atlas and its rooms are the official options. Generated from the atlas on every build.</p></div></div>\n'
         '<style>#beyond .tw{overflow-x:auto}#beyond table{border-collapse:collapse;font-size:13px;min-width:900px}#beyond th,#beyond td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}#beyond .s{color:var(--muted);font-size:12px}</style>\n'
         '<div class="tw"><table><thead><tr><th>Row</th><th>Concept · source</th><th>Building</th><th>Official options (rooms)</th></tr></thead><tbody>'

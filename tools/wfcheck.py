@@ -15,7 +15,7 @@ while cur: chain.append(cur);cur=link(cur) if cur in IDX else None
 ok(chain==['T','1·1','1·2','1·8','1·12','1·13','1·14'],f'index runtime chain = {" → ".join(chain)}')
 # 1) One city: both cities' buildings on one road, in request order
 names1={b['n'] for b in city['buildings']}
-ok(names1=={b['n'] for b in ag['buildings'] if b['id']!='H'}|{b['n'] for b in sdv['buildings']}|{'Delivery','Architecture practice'},f'one city: all {len(names1)} buildings: the agentic and app cities plus Delivery; Environment = the app data buildings')
+ok(names1=={b['n'] for b in ag['buildings'] if b['id']!='H'}|{b['n'] for b in sdv['buildings']}|{'Delivery'},f'one city: all {len(names1)} buildings: the agentic and app cities plus Delivery; Environment = the app data buildings')
 ok(city.get('coverage',{}).get('rows',0)==1+14+4+44+16+8+6+9+9,f"one city: every row of index tables {city.get('coverage',{}).get('tables')} has exactly one home ({city.get('coverage',{}).get('rows')} rows, checked at build)")
 fl=sorted([r for r in city['roads'] if r.get('n')],key=lambda r:r['n']);Bn={b['id']:b['n'] for b in city['buildings']}
 chain=[Bn[fl[0]['f']]]+[Bn[r['t']] for r in fl]
@@ -37,7 +37,7 @@ allsd=['2·'+r[0] for r in sd.SD_PATH+sd.SD_PLATFORM]+['2B·%d'%i for i in range
 ok(sorted(hs)==sorted(allsd),f'app city: all {len(allsd)} rows of tables 2 and 2B have exactly one home')
 ok(all(r.get('i') and r.get('run') and r.get('out') and r.get('src') for b in sdv['buildings'] for f in b['floors'] for r in f['rooms']),'app city: every room has in, runs, out and a source')
 # 4) both: the two cities joined, no building lost
-ok(len(bo['buildings'])==len(ag['buildings'])-1+len(sdv['buildings'])+2,'agentic + app: every building of both cities (Environment becomes the app data buildings)')
+ok(len(bo['buildings'])==len(ag['buildings'])-1+len(sdv['buildings'])+1,'agentic + app: every building of both cities (Environment becomes the app data buildings)')
 ok({('B6','aA'),('aD','B7'),('B7','B9'),('aD','B11'),('aD','B10'),('aD','B8'),('aG','B1')}<={(r['f'],r['t']) for r in bo['roads']},'side by side: Service starts the run; Environment = Cache then Database, Search index, Object storage, Messaging; the decision returns to the Client')
 
 # connectors: every road lands on real buildings; every model caller reaches the Augmented LLM
@@ -77,9 +77,10 @@ def _has(t):
     for k,v in _AL.items():
         if t.startswith(k): return any(x.startswith(v) for x in _rooms)
     return any(t.lower()[:28]==x[:28] or x[:28] in t.lower() for x in _rooms)
-_miss=[t for row in _g.generic(concepts.JOURNEY) if row[0]!='7' for t,_ in row[6] if not _has(t)]
-ok(not _miss,'index table 1: every official option of rows 1 to 14 (not the 1·7 layout) is a room in the atlas'+(': missing '+'; '.join(_miss) if _miss else ''))
+_optn=[o['n'].lower() for v in city['options'].values() for o in v]
+_miss=[t for row in _g.generic(concepts.JOURNEY) if row[0]!='7' for t,_ in row[6] if not _has(t) and not any(t.lower()[:28]==x[:28] for x in _optn)]
+ok(not _miss,'index table 1: every official option of rows 1 to 14 (not the 1·7 layout) is a room or on its floor\'s option list in the atlas'+(': missing '+'; '.join(_miss) if _miss else ''))
 _NEW=('api','front','mobile','apidesign','integ','dpat','gov','analytics','itsm','gitops','iac','images','secscan','flags','req','decide','ea','found')
-_nf=sum(1 for b in city['buildings'] for f in b['floors'] if f['id'] in _NEW)
-ok(_nf==len(_NEW) and _ix.count('<td>8·')==_nf,f'index table 8: all {_nf} concepts beyond tables 1 to 6 have a row')
+_nf=sum(1 for b in city['buildings'] for f in b['floors'] if f['id'] in _NEW)+sum(len(x['floors']) for x in city.get('reference',[]))
+ok(_ix.count('<td>8·')==_nf,f'index table 8: all {_nf} concepts beyond tables 1 to 6 have a row (atlas or index only)')
 print('\n'.join('PASS  '+p for p in P));print('\n'.join('FAIL  '+f for f in F));print(len(P),'pass',len(F),'fail')

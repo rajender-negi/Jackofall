@@ -11,7 +11,7 @@ CITY = dict(
  key='sd', file='atlas-sd.html', title='App system design city',
  sub='Any application. Building = a part a request passes through. Floor = an official concept. Room = an official option that executes; open it for in → runs → out. '
      'Products and languages are equipment in each building. Source in brackets. Press Play to walk one request through.',
- ground=dict(n='Cloud: Region → Availability Zone (AWS, Azure) · zone (Google Cloud)', idx=['2B·23'], rooms=[
+ ground=dict(n='Cloud: Region → Availability Zone (AWS)', idx=['2B·23'], rooms=[
   R('Multi-AZ deployment', AWS, 'A failure in one Availability Zone', 'Traffic moves to another zone', 'The service stays up'),
   R('Disaster recovery: Backup and restore · Pilot light · Warm standby · Multi-site active/active', AWS, 'A Region fails', 'The chosen recovery strategy runs', 'Back within the RTO, losing at most the RPO')]),
  layout=dict(n='Architecture style', idx='2B·1', src=AZ, note='The city layout: it decides how many Service buildings there are.',
@@ -113,7 +113,7 @@ R('Gatekeeper', AZ, 'A request', 'Validated against schema and policy', 'A clean
    F('obj', 'Objects', AWS, [
     R('Buckets · Versioning · Presigned URLs', AWS, 'A file', 'Stored under a key', 'A durable object, with time-limited access')]),
    F('life', 'Lifecycle', f'{AWS}, {AZ}', [
-    R('Storage classes · Lifecycle rules (AWS) · Access tiers (Azure)', f'{AWS}, {AZ}', 'An object ages', 'Moved to a cheaper class', 'Lower cost')])]),
+    R('Storage classes · Lifecycle rules (AWS)', f'{AWS}, {AZ}', 'An object ages', 'Moved to a cheaper class', 'Lower cost')])]),
   dict(id='B11', n='Search index', col='#FBCFE8', pos=(8.6, 0), equip='AWS: Amazon OpenSearch Service | Azure: Azure AI Search | Google Cloud: Agent Search (formerly Vertex AI Search), Agent Retrieval (formerly Vector Search 2.0) | Self-managed: OpenSearch, Elasticsearch, pgvector (PostgreSQL), Qdrant, Weaviate | SaaS: Elastic Cloud, Pinecone, Weaviate Cloud', floors=[
    F('index', 'Indexing', AWS, [
     R('Inverted index', 'Common term (OpenSearch, Elasticsearch)', 'Documents', 'Tokenized and indexed', 'Searchable data')], idx=['2B·17']),

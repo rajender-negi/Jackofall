@@ -15,7 +15,7 @@ def R(n, src, i, run, out, w, y, wo, idx, m=''):
 
 CL = {r[0]: r for r in t4.CLOUD}; DB = {r[0]: r for r in t4.DBS}; LG = {r[0]: r for r in t4.LANGS}
 T5 = {r[0]: r for r in t5.ROWS}; T6 = {r[0]: r for r in t6.OPS}
-def eq(r): return f'{r[2]} (AWS) · {r[3]} (Azure) · {r[4]} (Google Cloud)'
+def eq(r): return f'{r[2]} (AWS)'
 CLOUD_WHY = 'The cloud provider runs and scales it for you.'; CLOUD_WO = 'You build, patch and scale it yourself.'
 def cloudroom(name, i, run, out, extra_idx=()):
     r = CL[name]
@@ -36,10 +36,10 @@ CLOUD = {
         cloudroom('Managed Kubernetes', 'Container workloads', 'Scheduled on a managed cluster', 'Running pods'),
         cloudroom('Workflow orchestration', 'A multi-step job', 'Steps run in order, with retries', 'A finished workflow')],
  'B7': [dict(cloudroom('Cache (Redis)', 'A read', 'Served from managed Redis', 'Data in milliseconds', extra_idx=['4·db·In-memory (Redis)']),
-             m='Also the In-memory (Redis) database type: ' + f'{DB["In-memory (Redis)"][2]} (AWS) · {DB["In-memory (Redis)"][3]} (Azure) · {DB["In-memory (Redis)"][4]} (Google Cloud)')],
+             m='Also the In-memory (Redis) database type: ' + f'{DB["In-memory (Redis)"][2]} (AWS)')],
  'B8': [cloudroom('Queues and pub/sub', 'A message or event', 'Queued, or fanned out to subscribers', 'Delivered messages')],
  'B10': [cloudroom('Object storage', 'A file', 'Stored durably by the provider', 'An object with a key')],
- 'B11': [R('Vector search: ' + f'{DB["Vector search"][2]} (AWS) · {DB["Vector search"][3]} (Azure) · {DB["Vector search"][4]} (Google Cloud)',
+ 'B11': [R('Vector search: ' + f'{DB["Vector search"][2]} (AWS)',
            'AWS (D2), Google Cloud (G2, G3), Anthropic (A3)', 'An embedding', 'Nearest vectors found', 'Similar items', 'alt: a managed vector store instead of running one yourself',
            'Search by meaning, managed for you.', 'You build, patch and scale it yourself.', ['4·db·Vector search'])],
  'B13': [cloudroom('Monitoring, logs, traces', 'Telemetry', 'Stored, queried and alerted on', 'Dashboards and alerts')],
@@ -49,7 +49,7 @@ CLOUD = {
 # Database: the one combined "data model" room becomes the official database types (7 here; Vector lives in Search index, In-memory in Cache)
 def dbcloud(name):
     r = DB[name]
-    return R(f'{name.split(" (")[0].split(":")[0]}: {r[2]} (AWS) · {r[3]} (Azure) · {r[4]} (Google Cloud)', 'AWS (D2), Azure (Z4), Google Cloud (G3)', 'Data', 'Stored in the provider\'s managed database',
+    return R(f'{name.split(" (")[0].split(":")[0]}: {r[2]} (AWS)', 'AWS (D2), Azure (Z4), Google Cloud (G3)', 'Data', 'Stored in the provider\'s managed database',
              'A managed database of this type', 'alt: a managed cloud service instead of running it yourself', CLOUD_WHY, CLOUD_WO, [])
 def dbroom(name):
     r = DB[name]
