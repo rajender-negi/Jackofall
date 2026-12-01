@@ -203,6 +203,8 @@ document.getElementById('help').onclick=()=>{ti=0;closeCard();pause();tourShow()
 if(DATA.usecase){const k=document.getElementById('key');const sp=document.createElement('span');sp.innerHTML='<i style="background:#1A1F2B;outline:1px solid #5B6475"></i>Dark: off for this agent';k.insertBefore(sp,document.getElementById('help'))}
 let seen=false;try{seen=!!localStorage.getItem('cityTour')}catch(e){}if(!seen)setTimeout(()=>{ti=0;tourShow()},600);
 
+// step badges sit on their own building (front-left corner of the roof), so the number never drifts to another building when the view turns
+Object.values(B).forEach(T=>{const st=T.b.step;if(!st)return;const n=parseInt(String(st).replace(/\D/g,''),10);if(!n)return;const bd=badge(n,T.col||'#8B7CF6');bd.position.set(T.x-T.W/2+0.2,T.top+1.3,T.z+T.D/2-0.2);bd.scale.set(2.1,2.1,1);scene.add(bd);T.badge=bd});
 // ---------- switches: a family or technology switched off turns its rooms dark; rooms stay in place ----------
 const FAMS=DATA.switches||[],CLOUD='Cloud (AWS)';let SWS={};try{SWS=JSON.parse(localStorage.getItem('jaSw')||'{}')||{}}catch(e){}
 const ROADK=[['call','Calls and data'],['approve','Approval'],['loop','Feedback'],['telemetry','Telemetry'],['join','Joins']].filter(k=>(DATA.roads||[]).some(e=>e.k===k[0]));
@@ -216,7 +218,7 @@ function darken(R,d){if(!!R.dark===d)return;R.dark=d;R.mats.forEach(m=>dk(m,d,d?
 function applySw(){let off=0;ROOMS.forEach(R=>{const d=!roomOn(R);darken(R,d);if(d)off++});
  Object.values(B).forEach(T=>T.floors.forEach(fl=>{const d=fl.rooms.length&&fl.rooms.every(R=>R.dark);fl.dark=d;const gm=fl.glass.material;if(!gm.userData.o)gm.userData.o={c:gm.color.clone()};if(d){gm.color.copy(BLK);gm.opacity=0.9}else gm.color.copy(gm.userData.o.c);
   fl.glass.children.forEach(c=>c.material&&dk(c.material,d,d?1:null));if(fl.slab)[...new Set([].concat(fl.slab.material))].forEach(m=>dk(m,d,d?1:null))}));
- Object.values(B).forEach(T=>{const rs=T.floors.flatMap(f=>f.rooms),all=rs.length&&rs.every(R=>R.dark);T.dark=all;if(T.name)dk(T.name.material,all,null);if(T.roof)dk(T.roof.material,all,null)});
+ Object.values(B).forEach(T=>{const rs=T.floors.flatMap(f=>f.rooms),all=rs.length&&rs.every(R=>R.dark);T.dark=all;if(T.badge)T.badge.visible=!all;if(T.name)dk(T.name.material,all,null);if(T.roof)dk(T.roof.material,all,null)});
  const cl=swOn('f:'+CLOUD);gp.material.color.set(cl?'#1B2433':'#000000');if(GLS)dk(GLS.material,!cl,null);
  RD.forEach(r=>{const k=r.e.k,shown=k==='flow'||swOn('r:'+k);const A=B[r.e.f],Z=B[r.e.t];const blk=!!((A&&A.dark)||(Z&&Z.dark)),dim=!blk&&SEL&&r.e.f!==SEL.b.id&&r.e.t!==SEL.b.id;
   [r.tube,r.tip,r.lb].forEach(o=>o.visible=shown);if(r.bd)r.bd.visible=shown&&!dim&&!blk;r.dots.forEach(d=>d.s.visible=shown&&!dim&&!blk);

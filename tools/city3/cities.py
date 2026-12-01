@@ -369,6 +369,7 @@ def relayout(C):
     chain['city'] = chain['both']
     ch = chain.get(C['key'], [])
     for r in C['roads']: r.pop('n', None)
+    C['hideNums'] = True   # the step number is drawn on the building itself
     for i, b in enumerate(ch, 1):
         Bi[b]['step'] = f'Step {i}'
         if i > 1:
