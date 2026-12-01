@@ -531,6 +531,49 @@ for C in (AG, AP, BO, RC, TW):
         r['ex'], r['exn'] = examples.example(r['n']) or (None, None)
 if ERR:
     print('\n'.join(ERR)); sys.exit(1)
+# ---- connectors start and end at the exact room: from the walk, the last room in the source building before the request reaches the target room; payload = what arrives ----
+MANUAL = {('D', 'G'): (('1·9', 'Tool safeguards'), ('1·14', 'High-risk'), 'A proposed high-risk action and its evidence'),
+          ('G', 'D'): (('1·14', 'High-risk'), ('1·9', 'Action tools'), 'The approval: the action may run'),
+          ('F', 'D'): (('1·12', 'Verify'), ('1·8', 'LLMs using tools'), 'Feedback: what to fix in the draft'),
+          ('D', 'E'): (('1·5', 'Optimize'), ('1·6', 'An LLM'), 'This turn\'s context, to the model'),
+          ('B6', 'B9'): (('stateless', 'Processes'), ('model', 'Relational'), 'A read or write (SQL)'),
+          ('B6', 'B10'): (('stateless', 'Processes'), ('obj', 'Buckets'), 'A file to upload or download'),
+          ('B9', 'B11'): (('model', 'Relational'), ('index', 'Inverted index'), 'Changed rows, to be indexed'),
+          ('B12', 'B11'): (('batch', 'Scheduled'), ('index', 'Inverted index'), 'Documents, chunked and embedded'),
+          ('B6', 'B11'): (('stateless', 'Processes'), ('query', 'Full-text'), 'A search query'),
+          ('B8', 'B12'): (('stream', 'Partitions'), ('batch', 'Scheduled'), 'Events to process'),
+          ('B6', 'B13'): (('stateless', 'Processes'), ('signals', 'Traces'), 'Traces, metrics and logs'),
+          ('D', 'B10'): (('1·10', 'Generating'), ('obj', 'Buckets'), 'A document request'),
+          ('E', 'B4'): (('1·6', 'An LLM'), ('aigw', 'Token rate'), 'The model call, through the AI gateway'),
+          ('D', 'B9'): (('1·11', 'Memory'), ('model', 'Relational'), 'Long-term memory: facts to store and recall'),
+          ('E', 'B13'): (('1·6', 'An LLM'), ('aiperf', 'Time to first'), 'Model call telemetry: tokens, latency, cost'),
+          ('OPS1', 'B6'): (('brr', 'Build, release'), ('stateless', 'Processes'), 'A tested, versioned build'),
+          ('B13', 'OPS1'): (('signals', 'Traces'), ('evalgate', 'Capability'), 'Production traces and feedback, as new eval tasks'),
+          ('OPS1', 'D'): (('evalgate', 'Capability'), ('1·3', 'System prompt'), 'A tested, versioned agent'),
+          ('G', 'B1'): (('1·14', 'High-risk'), ('client', 'Web app'), 'The decision and the reply, to the user')}
+def roomlink(C):
+    full = {}
+    for b in C['buildings']:
+        for f in b['floors']:
+            for r in f['rooms']: full.setdefault((b['id'], f['id']), []).append(r['n'])
+    def name(b, f, pre): return next((n for n in full.get((b, f), []) if n.startswith(pre)), None)
+    W = C['walk']; miss = []
+    for r in C['roads']:
+        if r.get('stub'): continue
+        k = (r['f'].lstrip('a') if re.fullmatch(r'a[A-I]', r['f']) else r['f'], r['t'].lstrip('a') if re.fullmatch(r'a[A-I]', r['t']) else r['t'])
+        hit = None
+        for i in range(1, len(W)):
+            if W[i]['b'] == r['t'] and W[i - 1]['b'] == r['f']: hit = (W[i - 1], W[i]); break
+        if hit:
+            r['fr'] = [hit[0]['f'], name(r['f'], hit[0]['f'], hit[0]['r'])]; r['tr'] = [hit[1]['f'], name(r['t'], hit[1]['f'], hit[1]['r'])]; r['w'] = hit[1].get('p') or r['l']
+        elif k in MANUAL and all(x in [b['id'] for b in C['buildings']] for x in (r['f'], r['t'])):
+            (ff, fp), (tf, tp), w = MANUAL[k]
+            if name(r['f'], ff, fp) and name(r['t'], tf, tp):
+                r['fr'] = [ff, name(r['f'], ff, fp)]; r['tr'] = [tf, name(r['t'], tf, tp)]; r['w'] = w
+        if 'fr' not in r: miss.append(f"{r['f']}->{r['t']}")
+    C['roomlink_missing'] = miss
+for _C in (AG, AP, BO, RC): roomlink(_C)
+print('room-to-room connectors:', {C['key']: f"{sum(1 for r in C['roads'] if r.get('fr'))}/{len(C['roads'])}" for C in (AG, AP, BO, RC)})
 # journey order of buildings: first as the request reaches them (Play order), then the rest in city order
 for C in (AG, AP, BO, RC, TW):
     seen = []

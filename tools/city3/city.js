@@ -53,14 +53,19 @@ DATA.buildings.forEach(b=>{const W=b.wide?11:b.big?8.4:6.2,D=b.wide?8:b.big?7.2:
  const name=sprite([(b.step?b.step+' · ':'')+b.n,(b.dom?b.dom+(b.equip?' · ':''):'')+(b.equip?'Equipment: '+eqShort(b.equip):(b.ours?'Our label':''))],{s:Math.max(7,W*1.15),f:50,col:b.col,max:2});name.position.set(0,T.top+0.4,0);g.add(name);T.name=name});
 // ---------- roads ----------
 const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemetry:'#F472B6',join:'#F8FAFC'};const RD=[];
-(DATA.roads||[]).forEach(e=>{const A=B[e.f],Z=B[e.t];if(!A||!Z)return;const col=RC[e.k]||'#D9D3FF';
+scene.updateMatrixWorld(true);const RMF=(T,ft)=>{if(!ft)return null;const fl=T.floors.find(x=>x.f.id===ft[0]);if(!fl)return null;return fl.rooms.find(x=>x.r.n===ft[1])||null};
+(DATA.roads||[]).forEach(e=>{const A=B[e.f],Z=B[e.t];if(!A||!Z)return;const col=RC[e.k]||'#D9D3FF';const RA=RMF(A,e.fr),RZ=RMF(Z,e.tr);
  const a=new THREE.Vector3(A.x,0,A.z),b=new THREE.Vector3(Z.x,0,Z.z);const d=b.clone().sub(a);const L=d.length();d.normalize();
  const ea=Math.max(A.W,A.D)/2+0.6,eb=Math.max(Z.W,Z.D)/2+0.6;const p0=a.clone().add(d.clone().multiplyScalar(ea)),p1=b.clone().sub(d.clone().multiplyScalar(eb));
  const blocked=Object.values(B).some(O=>{if(O===A||O===Z)return false;const v=new THREE.Vector3(O.x,0,O.z).sub(a);const t=Math.max(0,Math.min(L,v.dot(d)));const q=a.clone().add(d.clone().multiplyScalar(t));return q.distanceTo(new THREE.Vector3(O.x,0,O.z))<Math.max(O.W,O.D)/2+0.8});
- let c;if(e.stub){d.set(0,0,1);p0.copy(a).add(d.clone().multiplyScalar(ea));p0.y=0.35;p1.copy(p0).add(d.clone().multiplyScalar(1.4));p1.y=0.35;c=new THREE.LineCurve3(p0,p1)}else if(e.k==='flow'&&!blocked){p0.y=p1.y=0.35;c=new THREE.LineCurve3(p0,p1)}else{const side=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(e.k==='loop'?2.2:blocked?-3:0.8);p0.y=1.2;p1.y=1.2;const m=p0.clone().add(p1).multiplyScalar(.5).add(side);m.y=blocked?Math.max(A.top,Z.top,...Object.values(B).map(O=>O.top))+4:4+L*0.12;p0.add(side.clone().multiplyScalar(0.3));p1.add(side.clone().multiplyScalar(0.3));c=new THREE.QuadraticBezierCurve3(p0,m,p1)}
+ let c;if(RA&&RZ&&!e.stub){const nrm=new THREE.Vector3(-d.z,0,d.x),wa=new THREE.Vector3(),wz=new THREE.Vector3();RA.m.getWorldPosition(wa);RZ.m.getWorldPosition(wz);
+  p0.add(nrm.clone().multiplyScalar(wa.clone().sub(a).dot(nrm)));p0.y=wa.y;p1.add(nrm.clone().multiplyScalar(wz.clone().sub(b).dot(nrm)));p1.y=wz.y;
+  const side=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(e.k==='loop'?2.2:blocked?-3:e.k==='flow'?0:0.8);const m=p0.clone().add(p1).multiplyScalar(.5).add(side);
+  m.y=blocked?Math.max(A.top,Z.top,...Object.values(B).map(O=>O.top))+3:Math.max(p0.y,p1.y)+(e.k==='flow'?0.8+L*0.04:2+L*0.1);c=new THREE.QuadraticBezierCurve3(p0,m,p1);e.rooms=[RA,RZ]}
+ else if(e.stub){d.set(0,0,1);p0.copy(a).add(d.clone().multiplyScalar(ea));p0.y=0.35;p1.copy(p0).add(d.clone().multiplyScalar(1.4));p1.y=0.35;c=new THREE.LineCurve3(p0,p1)}else if(e.k==='flow'&&!blocked){p0.y=p1.y=0.35;c=new THREE.LineCurve3(p0,p1)}else{const side=new THREE.Vector3(-d.z,0,d.x).multiplyScalar(e.k==='loop'?2.2:blocked?-3:0.8);p0.y=1.2;p1.y=1.2;const m=p0.clone().add(p1).multiplyScalar(.5).add(side);m.y=blocked?Math.max(A.top,Z.top,...Object.values(B).map(O=>O.top))+4:4+L*0.12;p0.add(side.clone().multiplyScalar(0.3));p1.add(side.clone().multiplyScalar(0.3));c=new THREE.QuadraticBezierCurve3(p0,m,p1)}
  const tube=new THREE.Mesh(new THREE.TubeGeometry(c,40,e.k==='flow'?0.18:0.1,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:e.k==='flow'?0.95:0.8}));scene.add(tube);
  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.42,1,12),new THREE.MeshBasicMaterial({color:col}));tip.position.copy(c.getPoint(0.97));tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),c.getTangent(0.97).normalize());scene.add(tip);
- const lb=sprite([e.l],{s:6.4,f:38,fg:col,bg:'rgba(10,13,19,.8)',max:1});lb.position.copy(c.getPoint(0.5)).add(new THREE.Vector3(0,0.5,0));scene.add(lb);
+ const lb=sprite([e.w||e.l],{s:6.4,f:38,fg:col,bg:'rgba(10,13,19,.8)',max:1});lb.position.copy(c.getPoint(0.5)).add(new THREE.Vector3(0,0.5,0));scene.add(lb);
  let bd=null;if(e.n&&!DATA.hideNums){bd=badge(e.n,col);bd.position.copy(c.getPoint(e.k==='flow'&&!blocked?0.5:0.35)).add(new THREE.Vector3(0,2.3,0));scene.add(bd)}
  const dots=[];for(let i=0;i<(e.k==='flow'?3:2);i++){const s=new THREE.Mesh(new THREE.SphereGeometry(e.k==='flow'?0.28:0.2,10,8),new THREE.MeshBasicMaterial({color:col}));scene.add(s);dots.push({s,u:i/3})}
  RD.push({e,c,dots,tube,tip,lb,bd:e.n?bd:null})});
@@ -95,7 +100,7 @@ function openCard(T,R){SEL=T;const b=T.b;card.innerHTML=`<button class="btn x" a
  
  if(R)hlRoom(R)}
 function roadsHtml(id){const E=(DATA.roads||[]).filter(e=>e.f===id||e.t===id);if(!E.length)return '';const nm=k=>B[k]?B[k].b.n:k;
- return '<h3>Roads</h3>'+E.map(e=>`<div class="meta">${e.f===id?'→ Out to <b>'+esc(nm(e.t))+'</b>':'← In from <b>'+esc(nm(e.f))+'</b>'}: ${esc(e.l)}</div>`).join('')}
+ return '<h3>Roads</h3>'+E.map(e=>`<div class="meta">${e.f===id?'→ Out to <b>'+esc(nm(e.t))+'</b>':'← In from <b>'+esc(nm(e.f))+'</b>'}: <b>${esc(e.w||e.l)}</b>${e.fr&&e.tr?`<br><span class="g">from room ${esc(e.fr[0])} ${esc(e.fr[1])} → to room ${esc(e.tr[0])} ${esc(e.tr[1])}</span>`:''}</div>`).join('')}
 function hlRoom(R){const el=card.querySelector('#rm'+R.i);if(el){el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.classList.remove('hl'),1800)}R.lit=2}
 function closeCard(){card.hidden=true;document.body.classList.remove('carded');SEL=null;roomLabels.forEach(s=>s.parent.remove(s));roomLabels=[];Object.values(B).forEach(t=>t.floors.forEach(fl=>fl.glass.material.opacity=t.b.ours?0.05:0.08));applySw()}
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!card.hidden)closeCard();else if(document.body.classList.contains('focus'))setFocus(false)}});
