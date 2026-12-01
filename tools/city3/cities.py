@@ -356,6 +356,27 @@ def split_guard(C, pre):
         for x in C['buildings']:
             if x['id'] in POSI['city']: x['pos'] = POSI['city'][x['id']]
 for _C, _p in ((AG, ''), (BO, 'a'), (RC, 'a')): split_guard(_C, _p)
+# ---- layout pass: nothing tall hides another building; one step label per building on the request path; no road number badges ----
+def relayout(C):
+    Bi = {b['id']: b for b in C['buildings']}
+    mv = {'sd': {'B5': (3, 1.9), 'B8': (5.8, 2.0), 'B10': (7.2, 2.0), 'B12': (8.6, 2.0)},
+          'both': {'B5': (3, 1.9), 'B8': (5.8, 2.0), 'B10': (7.2, 2.0), 'B12': (8.6, 2.0), 'aE': (6.6, -4.7)},
+          'city': {'B5': (3, 1.6), 'B8': (5.4, -1.7), 'B9': (8.0, -1.7), 'B10': (11.0, 1.8)}}.get(C['key'], {})
+    for k, v in mv.items():
+        if k in Bi: Bi[k]['pos'] = v
+    app = [b for b in ('B1', 'B2', 'B3', 'B4', 'B6') if b in Bi] + (['B9'] if C['key'] == 'sd' else [])
+    ag = [b for b in ('A', 'B', 'C', 'D', 'F', 'I', 'G')]
+    if C['key'] == 'sd':
+        for i, b in enumerate(app, 1): Bi[b]['step'] = f'Step {i}'
+    elif C['key'] == 'agentic':
+        for i, b in enumerate(ag, 1): Bi[b]['step'] = f'Step {i}'
+    elif C['key'] in ('both', 'city'):
+        for i, b in enumerate(app, 1): Bi[b]['step'] = f'App step {i}'
+        for i, b in enumerate(ag, 1): Bi['a' + b]['step'] = f'Agentic step {i}'
+    C['hideNums'] = True
+    for r in C['roads']:
+        if C['key'] == 'city' and r['f'] == 'aG' and r['t'] == 'B1': r['stub'] = True; r['l'] = 'Response and the decision, back to the Client (App step 1)'
+for _C in (AG, AP, BO, RC): relayout(_C)
 
 # ---- SWITCHES (1 Dec): every room has one family + one technology (official name) and "runs on" (AWS, or the default) ----
 OA, AN = 'OpenAI', 'Anthropic'
