@@ -50,7 +50,7 @@ DATA.buildings.forEach(b=>{const W=b.wide?11:b.big?8.4:6.2,D=b.wide?8:b.big?7.2:
   
   T.floors.push(fl)});
  T.top=0.12+b.floors.length*FH;const roof=new THREE.Mesh(new THREE.BoxGeometry(W,SLAB,D),new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(0.62),emissive:col.clone().multiplyScalar(0.18)}));roof.position.y=T.top;g.add(roof);T.roof=roof;
- const name=sprite([b.n,(b.dom?b.dom+(b.equip?' · ':''):'')+(b.equip?'Equipment: '+eqShort(b.equip):(b.ours?'Our label':''))],{s:Math.max(7,W*1.15),f:50,col:b.col,max:2});name.position.set(0,T.top+0.4,0);g.add(name);T.name=name});
+ const name=sprite([(b.step?'Step '+b.step+' · ':'')+b.n,(b.dom?b.dom+(b.equip?' · ':''):'')+(b.equip?'Equipment: '+eqShort(b.equip):(b.ours?'Our label':''))],{s:Math.max(7,W*1.15),f:50,col:b.col,max:2});name.position.set(0,T.top+0.4,0);g.add(name);T.name=name});
 // ---------- roads ----------
 const RC={flow:'#D9D3FF',loop:'#C4B5FD',call:'#7DD3FC',approve:'#3DDC97',telemetry:'#F472B6',join:'#F8FAFC'};const RD=[];
 (DATA.roads||[]).forEach(e=>{const A=B[e.f],Z=B[e.t];if(!A||!Z)return;const col=RC[e.k]||'#D9D3FF';

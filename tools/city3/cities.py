@@ -329,6 +329,33 @@ def audit(C):
     if 'OPS1' in Bi and agent and not any(r['f'] == 'OPS1' and r['t'] == agent for r in C['roads']):
         C['roads'].append(dict(f='OPS1', t=agent, l='Release: a tested, versioned agent', k='call'))
 for _C in (AG, AP, BO, RC): audit(_C)
+# ---- split Guardrails into Input guardrails and Output guardrails (OpenAI Agents SDK names), so the main road runs left to right ----
+POSI = {'agentic': {'A': (0, 0), 'B': (1, 0), 'C': (2, 0), 'D': (3.6, 0), 'E': (3.0, 1.5), 'H': (4.3, 1.5), 'F': (5.2, 0), 'I': (6.4, 0), 'G': (7.6, 0)},
+        'city': {'aE': (10.2, -1.6), 'aF': (10.5, 0), 'aI': (11.7, 0), 'aG': (12.9, 0)}}
+STEP = {'A': 1, 'B': 2, 'C': 3, 'D': 4, 'F': 5, 'I': 6, 'G': 7}
+def split_guard(C, pre):
+    Bi = {b['id']: b for b in C['buildings']}; bid, nid = pre + 'B', pre + 'I'
+    b = Bi.get(bid)
+    if not b: return
+    out = [f for f in b['floors'] if f['id'] == '1·13']; b['floors'] = [f for f in b['floors'] if f['id'] != '1·13']; b['n'] = 'Input guardrails'
+    nb = copy.deepcopy(b); nb.update(id=nid, n='Output guardrails', floors=out)
+    i = next(k for k, x in enumerate(C['buildings']) if x['id'] == pre + 'F'); C['buildings'].insert(i + 1, nb)
+    for r in C['roads']:
+        if r['f'] == pre + 'F' and r['t'] == bid: r['t'] = nid; r['l'] = 'Accepted answer'
+        elif r['f'] == bid and r['t'] == pre + 'G': r['f'] = nid
+    for w in C['walk']:
+        if w['b'] == bid and w['f'] == '1·13': w['b'] = nid
+    if C['key'] == 'agentic':
+        for x in C['buildings']: x['pos'] = POSI['agentic'][x['id']]; x['step'] = STEP.get(x['id'])
+        for r in C['roads']: r.pop('n', None)
+    elif C['key'] == 'both':
+        for x in C['buildings']:
+            if re.fullmatch(r'a[A-I]', x['id']): x['pos'] = (POSI['agentic'][x['id'][1:]][0] + 0.8, POSI['agentic'][x['id'][1:]][1] - 6.2)
+        C['districts'][0]['box'] = (-0.7, -7.9, 9.9, 4.4)
+    elif C['key'] == 'city':
+        for x in C['buildings']:
+            if x['id'] in POSI['city']: x['pos'] = POSI['city'][x['id']]
+for _C, _p in ((AG, ''), (BO, 'a'), (RC, 'a')): split_guard(_C, _p)
 
 # ---- SWITCHES (1 Dec): every room has one family + one technology (official name) and "runs on" (AWS, or the default) ----
 OA, AN = 'OpenAI', 'Anthropic'
@@ -348,7 +375,7 @@ FT = {  # (building name, floor id) -> (technology, AWS runs-on, default runs-on
  ('Augmented LLM', '1·6'): ('Models', 'Amazon Bedrock', 'Claude API direct, or open-weight models with vLLM or Ollama'),
  ('Augmented LLM', 'api'): ('Models', 'Amazon Bedrock', 'Claude API direct'), ('Agent', '1·9'): ('Tools', 'MCP servers on Amazon ECS', 'MCP servers'),
  ('Environment', 'H1'): ('Tools', 'MCP servers on Amazon ECS', 'MCP servers'), ('Environment', 'H2'): ('Tools', 'MCP servers on Amazon ECS', 'MCP servers'),
- ('Guardrails', '1·1'): ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code with a small model'), ('Guardrails', '1·13'): ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code'),
+ ('Input guardrails', '1·1'): ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code with a small model'), ('Output guardrails', '1·13'): ('Guardrails', 'Amazon Bedrock Guardrails', 'in your code'),
  ('Human', '1·14'): ('Human intervention', 'in your code or framework (LangGraph interrupt)', 'in your code or framework (LangGraph interrupt)'),
  ('Client', 'client'): ('Networking & Content Delivery', 'the browser or app', 'the browser or app'), ('Edge', 'dns'): ('Networking & Content Delivery', 'Amazon Route 53', 'BIND or your DNS provider'),
  ('Edge', 'cdn'): ('Networking & Content Delivery', 'Amazon CloudFront', 'NGINX as a cache, or Cloudflare'), ('Load balancer', 'l7'): ('Networking & Content Delivery', 'Application Load Balancer', 'NGINX or HAProxy'),
@@ -385,7 +412,7 @@ RT = {'Retrieval evals': ('Evals', 'in your code', 'in your code'), 'Optimize fo
       'Event-driven architecture style': ('Orchestration', 'Amazon EventBridge', 'webhooks, or Apache Kafka'), 'Kubernetes CronJob': ('Orchestration', 'Amazon EventBridge Scheduler', 'Kubernetes CronJob'),
       'A command from, or interactive': ('Orchestration', 'the chat widget in the app', 'the chat widget in the app'), 'Memory tool': ('Context engineering', 'Amazon S3', 'files'),
       'Multi-AZ deployment': ('Global infrastructure', 'Multi-AZ on Amazon RDS, Amazon ECS', 'two data centres'), 'Disaster recovery': ('Disaster recovery', 'AWS Backup, multi-Region', 'backups and a second site')}
-AGN = {'A': 'T · Trigger and interface', 'B': 'Guardrails', 'C': 'Routing', 'D': 'Agent', 'E': 'Augmented LLM', 'F': 'Evaluator', 'G': 'Human', 'H': 'Environment'}
+AGN = {'A': 'T · Trigger and interface', 'B': 'Input guardrails', 'I': 'Output guardrails', 'C': 'Routing', 'D': 'Agent', 'E': 'Augmented LLM', 'F': 'Evaluator', 'G': 'Human', 'H': 'Environment'}
 def tagroom(r, key):
     t = next((v for k_, v in RT.items() if r['n'].startswith(k_)), None) or FT.get(key)
     if not t: ERR.append(f'switches: no technology for {key} {r["n"]}'); return
@@ -419,13 +446,13 @@ def dom(bid):
     if bid in ('H', 'aH'): return 'env'
     if bid == 'B13' or bid.startswith('OPS'): return 'ops'
     return 'app' if re.fullmatch(r'B\d+', bid) else 'agentic'
-SHADE = {'A': '#F0ABFC', 'B': '#E879F9', 'C': '#C084FC', 'D': '#A855F7', 'E': '#8B5CF6', 'F': '#7C3AED', 'G': '#DDD6FE', 'H': '#FB923C',
+SHADE = {'A': '#F0ABFC', 'B': '#E879F9', 'C': '#C084FC', 'D': '#A855F7', 'E': '#8B5CF6', 'F': '#7C3AED', 'G': '#DDD6FE', 'H': '#FB923C', 'I': '#D946EF',
          'B1': '#A5F3FC', 'B2': '#67E8F9', 'B3': '#22D3EE', 'B4': '#06B6D4', 'B5': '#7DD3FC', 'B6': '#38BDF8', 'B7': '#0EA5E9', 'B8': '#93C5FD',
          'B9': '#60A5FA', 'B10': '#3B82F6', 'B11': '#BAE6FD', 'B12': '#2563EB', 'B13': '#F472B6', 'OPS1': '#FB7185', 'B14': '#0891B2', 'OPS2': '#F9A8D4'}
 FAM = [('agentic', 'Agentic AI (violet family)'), ('app', 'App system design (blue family)'), ('ops', 'Operate and govern (pink family)'), ('env', 'Environment (orange)')]
 for C in (AG, AP, BO, RC):
     for b in C['buildings']:
-        d = dom(b['id']); b['dom'] = DOM[d][0]; b['col'] = SHADE[b['id'][1:] if re.fullmatch(r'a[A-H]', b['id']) else b['id']]
+        d = dom(b['id']); b['dom'] = DOM[d][0]; b['col'] = SHADE[b['id'][1:] if re.fullmatch(r'a[A-I]', b['id']) else b['id']]
     C['legend'] = [dict(n=lab, items=[dict(n=b['n'], col=b['col']) for b in C['buildings'] if dom(b['id']) == k]) for k, lab in FAM if any(dom(b['id']) == k for b in C['buildings'])]
     if C is RC: C['floorcats'] = [dict(n=spec_all.CAT[k][0], col=spec_all.CAT[k][1]) for k in ('cloud', 'lang', 'model') if any(f.get('cat') == k for b in C['buildings'] for f in b['floors'])]
     for d in C.get('districts', []): d['col'] = DOM['agentic'][1] if d['n'].startswith('Agentic') else DOM['app'][1]
@@ -444,7 +471,7 @@ RC['questions'] = dict(src=questions.SRC, out=questions.OUT_NOTE, items=QB)
 if ERR:
     print('\n'.join(ERR)); sys.exit(1)
 # ---- 5 One building: every floor of city 1 stacked in one tower, component by component in request order ----
-ORDER = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aG', 'B13', 'OPS1']
+ORDER = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'aA', 'aB', 'aC', 'aD', 'aE', 'B7', 'B9', 'B11', 'B10', 'B8', 'B12', 'aF', 'aI', 'aG', 'B13', 'OPS1']
 RB = {b['id']: b for b in RC['buildings']}
 assert sorted(ORDER) == sorted(RB)
 tf, FMAP = [], {}

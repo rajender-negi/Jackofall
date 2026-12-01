@@ -19,7 +19,7 @@ ok(names1=={b['n'] for b in ag['buildings'] if b['id']!='H'}|{b['n'] for b in sd
 ok(city.get('coverage',{}).get('rows',0)==1+14+4+44+16+8+6+9+9,f"one city: every row of index tables {city.get('coverage',{}).get('tables')} has exactly one home ({city.get('coverage',{}).get('rows')} rows, checked at build)")
 fl=sorted([r for r in city['roads'] if r.get('n')],key=lambda r:r['n']);Bn={b['id']:b['n'] for b in city['buildings']}
 chain=[Bn[fl[0]['f']]]+[Bn[r['t']] for r in fl]
-ok(chain==['Client','Edge','Load balancer','API gateway','Service','T · Trigger and interface','Guardrails','Routing','Agent','Evaluator','Guardrails','Human','Client'],'one city: road 1 to 12 = '+' → '.join(chain))
+ok(chain==['Client','Edge','Load balancer','API gateway','Service','T · Trigger and interface','Input guardrails','Routing','Agent','Evaluator','Output guardrails','Human','Client'],'one city: road 1 to 12 = '+' → '.join(chain))
 ok(all(any(n.startswith(w['r']) for b in city['buildings'] if b['id']==w['b'] for f in b['floors'] if f['id']==w['f'] for n in [r['n'] for r in f['rooms']]) for w in city['walk']),f'one city: all {len(city["walk"])} play steps land on real rooms')
 # 2) agentic city: every table 1 row has one home (a floor, the layout switch, or a city rule)
 bo=data('atlas-both.html',r'const DATA=(.*?);</script>')
@@ -63,7 +63,7 @@ ok(all(s in json.dumps(city,ensure_ascii=False) for s in ('Contextual Retrieval'
 ok(all(('jorder' in v) and sorted(v['jorder'])==sorted(b['id'] for b in v['buildings']) for v in (city,ag,sdv,bo,tw)),'journey: every city lists every building once, in request order, with all its rooms below the 3D view')
 def pos(v,b,f,pre):
     return next(i for i,x in enumerate(v['jroom']) if x[0]==b and x[1]==f and x[2].startswith(pre))
-ok(pos(ag,'B','1·13','Output validation')>pos(ag,'F','1·12','Verify') and pos(ag,'D','1·9','Action tools')>pos(ag,'G','1·14','High-risk'),'journey in execution order: output validation after the Evaluator; the action runs only after a person approves')
+ok(pos(ag,'I','1·13','Output validation')>pos(ag,'F','1·12','Verify') and pos(ag,'D','1·9','Action tools')>pos(ag,'G','1·14','High-risk'),'journey in execution order: output validation after the Evaluator; the action runs only after a person approves')
 ok(all(len(v['jroom'])==sum(len(f['rooms']) for b in v['buildings'] for f in b['floors']) for v in (city,ag,sdv,bo,tw)),'journey: every room listed exactly once in all 5 cities')
 _ix=open('/home/claude/jackofall/index.html').read(); _n=sum(len(f['rooms']) for b in city['buildings'] for f in b['floors'])
 ok(_ix.count('<tr><td>')>=_n and ('All %d rooms' % _n) in _ix,f'index: the atlas catalogue lists all {_n} rooms, one to one with the atlas')
