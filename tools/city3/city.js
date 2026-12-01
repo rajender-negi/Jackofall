@@ -240,6 +240,7 @@ function applySw(){let off=0;ROOMS.forEach(R=>{const d=!roomOn(R);darken(R,d);if
  el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;if(swOn(k))SWS[k]=false;else delete SWS[k]}else if(e.target.id==='swAll')SWS={};else return;
   try{localStorage.setItem('jaSw',JSON.stringify(SWS))}catch(x){}applySw();if(SEL&&!card.hidden){const T=SEL,st=card.scrollTop;openCard(T);card.scrollTop=st}})})();
 applySw();
+(function(){const pl=document.getElementById('play');if(!pl||!window.ResizeObserver)return;new ResizeObserver(()=>document.documentElement.style.setProperty('--playh',pl.offsetHeight+'px')).observe(pl)})();
 // ---------- loop ----------
 let LT=0;(function tick(){requestAnimationFrame(tick);if(document.hidden)return;const now=performance.now()/1000,dt=LT?Math.min(0.25,now-LT):0.016;LT=now;
  if(F){F.k=Math.min(1,F.k+dt*2.2);const e=1-Math.pow(1-F.k,3);camera.position.lerpVectors(F.p0,F.p1,e);controls.target.lerpVectors(F.t0,F.t1,e);if(F.k>=1)F=null}
