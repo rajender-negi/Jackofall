@@ -612,7 +612,12 @@ for C in (AG, AP, BO, RC, TW):
             rs.insert((idx[-1] + 1) if idx else len(rs), k)
     C['jroom'] = rs
     assert len(rs) == sum(len(f['rooms']) for b in C['buildings'] for f in b['floors']), C['key']
-for C in (AG, AP, BO, RC, TW):
+# Agent: Refund: the side-by-side city with each room set from the refund agent's real code (refund_map.py)
+import refund_map
+RF = refund_map.apply(copy.deepcopy(BO), ERR)
+if ERR:
+    print('\n'.join(ERR)); sys.exit(1)
+for C in (AG, AP, BO, RC, TW, RF):
     C['build'] = STAMP
     data = json.dumps(C, ensure_ascii=False).replace('</', '<\\/')
     html = (tpl.replace('/*TITLE*/', C['title']).replace('/*SUB*/', C['sub'])
