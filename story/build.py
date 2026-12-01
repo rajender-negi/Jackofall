@@ -75,7 +75,7 @@ pre.mermaid {{ overflow-x:auto; background:var(--bg); }}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="start.html">Start</a><a href="atlas.html">City</a><a href="story.html#plain" aria-current="page"><b>Stories</b></a><details class="vmenu"><summary>Views ▾</summary><div class="vm"><a href="atlas-agentic.html">Agentic city</a><a href="atlas-sd.html">App city</a><a href="atlas-both.html">Side by side</a><a href="atlas-tower.html">One building</a><a href="index.html">Index</a></div></details></div>
+<div class="top"><a href="start.html">Start</a><a href="atlas.html">City</a><a href="story.html#plain" aria-current="page"><b>Stories</b></a><details class="vmenu"><summary>Views ▾</summary><div class="vm"><a href="atlas-agentic.html">Agentic city</a><a href="atlas-sd.html">App city</a><a href="atlas-both.html">Side by side</a><a href="atlas-tower.html">One building</a><a href="index.html">Index</a></div></details><a href="qa.html">Q&amp;A</a></div>
 <h1 class="site">Agentic Stories</h1>
 <p class="lede">Every concept told as one story. <b>Bold</b> names are official names from the sources; case names are only this story's labels.</p>
 <nav class="tabs">{''.join(tabs)}</nav>

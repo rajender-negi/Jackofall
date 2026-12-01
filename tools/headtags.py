@@ -8,7 +8,8 @@ P={'index.html':('Agentic AI system design, end to end','Every agentic and app s
    'atlas-sd.html':('App system design city in 3D','13 buildings a request passes through, official concepts as floors, rooms with in, runs, out, products as equipment, source in brackets.'),
    'atlas-both.html':('Agentic + App city in 3D','The agentic city on the app city: the agent runs inside the Service, reads the app data buildings, and sends telemetry to Observability.'),
    'atlas-tower.html':('All concepts: one building, in 3D','The whole system as one fully integrated building: every floor stacked in request order, component colours kept, Play climbs it.'),
-   'story.html':('Agentic stories','One customer case with every agentic concept switched on, told step by step with official names.')}
+   'story.html':('Agentic stories','One customer case with every agentic concept switched on, told step by step with official names.'),
+   'qa.html':('Agentic Q&A','Learn every agentic step one at a time: a simple picture, the official concepts inside, our case, and questions with answers.')}
 for f,(t,d) in P.items():
     try: s=open(J+f).read()
     except FileNotFoundError: continue

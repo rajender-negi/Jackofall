@@ -24,6 +24,7 @@ cd tools/city3 && python3 cities.py /home/claude/jackofall        # 5 atlas page
 cd ../viz && for f in t0 t1 t2 t2b t3 t4 t5 t6 t7 t9; do python3 $f.py; done   # index tables (SVG)
 cd .. && python3 splice.py                                         # tables into index.html
 python3 roomcat.py                                                 # "Atlas catalogue: every room" section
+python3 qa.py                                                     # qa.html: one lesson per agentic step, questions, interview questions by category
 python3 headtags.py                                                # page head tags
 python3 wfcheck.py                                                 # 26 checks
 node site.js                                                       # every page loads on phone and desktop
@@ -31,6 +32,10 @@ node mem.js                                                        # texture mem
 ```
 
 Then update the `?v=` numbers on the atlas links in index.html, start.html and story.html, so phones load the new version.
+
+## Adding an interview question
+
+Add an entry to `IQ` in `qa.py`: the step it belongs to (its category), the question, the question in simple words, the concepts it tests, the answer points and the source. Rebuild with `python3 qa.py`.
 
 ## Notes
 
