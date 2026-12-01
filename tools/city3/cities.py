@@ -615,6 +615,7 @@ for C in (AG, AP, BO, RC, TW):
 # Agent: Refund: the side-by-side city with each room set from the refund agent's real code (refund_map.py)
 import refund_map
 RF = refund_map.apply(copy.deepcopy(BO), ERR)
+open(os.path.join(OUT, 'agent-refund-plain.html'), 'w', encoding='utf-8').write(refund_map.plain_page(RF))
 if ERR:
     print('\n'.join(ERR)); sys.exit(1)
 for C in (AG, AP, BO, RC, TW, RF):

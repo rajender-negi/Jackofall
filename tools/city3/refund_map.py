@@ -5,7 +5,7 @@
 ON, RISK, NEXT = 'on', 'risk', 'next'
 TITLE = 'Agent: Refund'
 SUB = ('The refund agent we built, room by room. Lit = it has it (with the file). Red = it has it, with a known gap. '
-       'Amber = recommended before going live. Dark = not needed for this agent today. Press Play to walk one request.')
+       'Amber = recommended before going live. Dark = not needed for this agent today. Press Play to walk one request. Simpler view: agent-refund-plain.html')
 M = {
  # ---------- agentic ----------
  ('T', 'A command from'): (ON, 'Customer chat with live replies', 'refund_agent/api.py: POST /api/chat, ui/index.html'),
@@ -95,3 +95,48 @@ def apply(city: dict, errors: list) -> dict:
             errors.append(f'refund map: no room for {k}')
     city.update(key='refund', file='agent-refund.html', title=TITLE, sub=SUB, usecase=True)
     return city
+
+
+def plain_page(city: dict) -> str:
+    """One simple page: every building of the refund agent's city, its rooms and their state, in request order."""
+    import html
+    lab = {'on': ('In use', '#3DDC97'), 'risk': ('Has it, with a gap', '#F87171'), 'next': ('Recommended', '#F5B942'), 'off': ('Not used here', '#5B6475')}
+    order = []
+    for bid, fid in city.get('jseq', []):
+        if bid not in order:
+            order.append(bid)
+    bs = {b['id']: b for b in city['buildings']}
+    rows = []
+    for n, bid in enumerate(order + [b for b in bs if b not in order], 1):
+        b = bs[bid]
+        rooms = [(f, r) for f in b['floors'] for r in f['rooms']]
+        cnt = {k: sum(1 for _, r in rooms if r.get('s') == k) for k in lab}
+        used = cnt['on'] + cnt['risk']
+        items = ''.join(
+            f'<li class="{r.get("s")}"><span class="tag" style="background:{lab[r.get("s","off")][1]}">{lab[r.get("s","off")][0]}</span>'
+            f'<b>{html.escape(r["n"])}</b> <span class="fl">{html.escape(f["n"])}</span>'
+            + (f'<div class="why">{html.escape(r.get("uw",""))}</div>' if r.get('s') != 'off' else '')
+            + (f'<div class="ev">{html.escape(r.get("ux",""))}</div>' if r.get('ux') else '') + '</li>'
+            for f, r in sorted(rooms, key=lambda x: ['risk', 'next', 'on', 'off'].index(x[1].get('s', 'off'))))
+        summ = ' · '.join(f'{cnt[k]} {lab[k][0].lower()}' for k in ('on', 'risk', 'next') if cnt[k]) or 'not used by this agent'
+        rows.append(f'<details{" open" if used or cnt["next"] else ""} class="{"used" if used else ("rec" if cnt["next"] else "unused")}">'
+                    f'<summary><span class="no">{n}</span> {html.escape(b["n"])} <span class="sum">{summ}</span></summary><ul>{items}</ul></details>')
+    tot = {k: sum(1 for b in city['buildings'] for f in b['floors'] for r in f['rooms'] if r.get('s') == k) for k in lab}
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent: Refund, building by building</title><style>
+:root{{--bg:#0B0E14;--fg:#E5E7EB;--mut:#9AA3B2;--card:#121722;--line:#232A38}}
+body{{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,Segoe UI,sans-serif}}
+main{{max-width:860px;margin:0 auto;padding:16px}}h1{{font-size:22px;margin:4px 0}}a{{color:#A5B4FC}}
+.top{{color:var(--mut);margin:6px 0 14px}}.k span{{display:inline-block;margin:2px 8px 2px 0}}.k i{{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}}
+details{{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}}details.unused{{opacity:.55}}
+summary{{cursor:pointer;padding:11px 12px;font-weight:600}}.no{{display:inline-block;min-width:22px;color:var(--mut)}}.sum{{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-left:26px}}
+ul{{list-style:none;margin:0;padding:0 12px 10px}}li{{border-top:1px solid var(--line);padding:8px 0}}li.off{{opacity:.6}}
+.tag{{color:#0B0E14;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:6px}}.fl{{color:var(--mut);font-size:12.5px}}
+.why{{margin-top:3px}}.ev{{color:var(--mut);font-size:12.5px;font-family:ui-monospace,Menlo,monospace;word-break:break-word}}
+</style></head><body><main>
+<p><a href="index.html">Home</a> · <a href="agent-refund.html">3D city</a></p>
+<h1>Agent: Refund, building by building</h1>
+<p class="top">The refund agent we built (Journey repo, refund-agent/). Buildings in the order one request passes through them. Tap a building to open it. Each room shows what this agent does there and the file that does it.</p>
+<p class="k"><span><i style="background:#3DDC97"></i>In use: {tot["on"]}</span><span><i style="background:#F87171"></i>Has it, with a gap: {tot["risk"]}</span><span><i style="background:#F5B942"></i>Recommended: {tot["next"]}</span><span><i style="background:#5B6475"></i>Not used here: {tot["off"]}</span></p>
+{"".join(rows)}
+</main></body></html>'''
