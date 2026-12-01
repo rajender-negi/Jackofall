@@ -364,18 +364,19 @@ def relayout(C):
           'city': {'B5': (3, 1.6), 'B8': (5.4, -1.7), 'B9': (8.0, -1.7), 'B10': (11.0, 1.8)}}.get(C['key'], {})
     for k, v in mv.items():
         if k in Bi: Bi[k]['pos'] = v
-    app = [b for b in ('B1', 'B2', 'B3', 'B4', 'B6') if b in Bi] + (['B9'] if C['key'] == 'sd' else [])
-    ag = [b for b in ('A', 'B', 'C', 'D', 'F', 'I', 'G')]
-    if C['key'] == 'sd':
-        for i, b in enumerate(app, 1): Bi[b]['step'] = f'Step {i}'
-    elif C['key'] == 'agentic':
-        for i, b in enumerate(ag, 1): Bi[b]['step'] = f'Step {i}'
-    elif C['key'] in ('both', 'city'):
-        for i, b in enumerate(app, 1): Bi[b]['step'] = f'App step {i}'
-        for i, b in enumerate(ag, 1): Bi['a' + b]['step'] = f'Agentic step {i}'
-    C['hideNums'] = True
+    chain = {'agentic': ['A', 'B', 'C', 'D', 'F', 'I', 'G'], 'sd': ['B1', 'B2', 'B3', 'B4', 'B6', 'B9'],
+             'both': ['B1', 'B2', 'B3', 'B4', 'B6', 'aA', 'aB', 'aC', 'aD', 'aF', 'aI', 'aG']}
+    chain['city'] = chain['both']
+    ch = chain.get(C['key'], [])
+    for r in C['roads']: r.pop('n', None)
+    for i, b in enumerate(ch, 1):
+        Bi[b]['step'] = f'Step {i}'
+        if i > 1:
+            rd = next((r for r in C['roads'] if r['f'] == ch[i - 2] and r['t'] == b), None)
+            if rd: rd['n'] = i
+            else: ERR.append(f'{C["key"]}: no road {ch[i-2]} -> {b} for step {i}')
     for r in C['roads']:
-        if C['key'] == 'city' and r['f'] == 'aG' and r['t'] == 'B1': r['stub'] = True; r['l'] = 'Response and the decision, back to the Client (App step 1)'
+        if C['key'] == 'city' and r['f'] == 'aG' and r['t'] == 'B1': r['stub'] = True; r['l'] = 'Response and the decision, back to the Client (Step 1)'
 for _C in (AG, AP, BO, RC): relayout(_C)
 
 # ---- SWITCHES (1 Dec): every room has one family + one technology (official name) and "runs on" (AWS, or the default) ----

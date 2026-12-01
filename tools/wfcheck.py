@@ -19,7 +19,7 @@ ok(names1=={b['n'] for b in ag['buildings'] if b['id']!='H'}|{b['n'] for b in sd
 ok(city.get('coverage',{}).get('rows',0)==1+14+4+44+16+8+6+9+9,f"one city: every row of index tables {city.get('coverage',{}).get('tables')} has exactly one home ({city.get('coverage',{}).get('rows')} rows, checked at build)")
 fl=sorted([r for r in city['roads'] if r.get('n')],key=lambda r:r['n']);Bn={b['id']:b['n'] for b in city['buildings']}
 chain=[Bn[fl[0]['f']]]+[Bn[r['t']] for r in fl]
-ok(chain==['Client','Edge','Load balancer','API gateway','Service','T · Trigger and interface','Input guardrails','Routing','Agent','Evaluator','Output guardrails','Human','Client'],'one city: road 1 to 12 = '+' → '.join(chain))
+ok(chain==['Client','Edge','Load balancer','API gateway','Service','T · Trigger and interface','Input guardrails','Routing','Agent','Evaluator','Output guardrails','Human'],'one city: steps 1 to 12 = '+' → '.join(chain))
 ok(all(any(n.startswith(w['r']) for b in city['buildings'] if b['id']==w['b'] for f in b['floors'] if f['id']==w['f'] for n in [r['n'] for r in f['rooms']]) for w in city['walk']),f'one city: all {len(city["walk"])} play steps land on real rooms')
 # 2) agentic city: every table 1 row has one home (a floor, the layout switch, or a city rule)
 bo=data('atlas-both.html',r'const DATA=(.*?);</script>')
